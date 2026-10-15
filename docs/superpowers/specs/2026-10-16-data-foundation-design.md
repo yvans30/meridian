@@ -87,8 +87,8 @@ select o.asset_id, o.metric_id, o.source_id, o.period_start, o.period_end,
        v.value, v.published_at, v.published_at_source, v.revision_number
 from observations o join observation_vintages v on v.observation_id = o.id
 union all
-select p.asset_id, m.id, p.source_id, p.trade_date, p.trade_date,
-       p.close, (p.trade_date + 1)::timestamptz, 'source', 0
+select p.asset_id, m.id, p.source_id, null::date, p.trade_date, p.close,
+       (p.trade_date + 1)::timestamp at time zone 'UTC', 'source', 0::smallint
 from prices p join metrics m on m.code = 'PRICE_CLOSE';
 ```
 
