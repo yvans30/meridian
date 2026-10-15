@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from meridian.domain.models import FetchRequest
-from meridian.providers.fred import FredProvider
+from meridian.providers.fred import FredError, FredProvider
 
 UTC = timezone.utc
 FIXTURE = Path(__file__).parent / "fixtures" / "fred_gdpc1_synthetic.json"
@@ -78,5 +78,16 @@ def test_unknown_ticker_is_rejected():
 
 def test_http_errors_are_raised():
     client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(500)))
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(FredError) as exc_info:
         list(FredProvider(api_key="secret", client=client).fetch(FetchRequest(ticker="US_GDP")))
+    assert "secret" not in str(exc_info.value) and "500" in str(exc_info.value)
+
+
+def test_network_errors_do_not_leak_the_key():
+    def handler(request):
+        raise httpx.ConnectError("boom", request=request)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises(FredError) as exc_info:
+        list(FredProvider(api_key="secret", client=client).fetch(FetchRequest(ticker="US_GDP")))
+    assert "secret" not in str(exc_info.value) and "ConnectError" in str(exc_info.value)

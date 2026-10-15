@@ -15,6 +15,10 @@ EARLIEST_REALTIME = "1776-07-04"
 LATEST_REALTIME = "9999-12-31"
 
 
+class FredError(Exception):
+    pass
+
+
 @dataclass(frozen=True)
 class FredSeries:
     fred_id: str
@@ -77,8 +81,12 @@ class FredProvider:
             params["observation_start"] = request.start.isoformat()
         if request.end:
             params["observation_end"] = request.end.isoformat()
-        response = self._client.get(f"{self._base_url}/series/observations", params=params)
-        response.raise_for_status()
+        try:
+            response = self._client.get(f"{self._base_url}/series/observations", params=params)
+        except httpx.RequestError as error:
+            raise FredError(f"FRED request failed for series {series.fred_id}: {type(error).__name__}") from None
+        if response.is_error:
+            raise FredError(f"FRED request failed with status {response.status_code} for series {series.fred_id}")
         return response.json()
 
     def _record(self, series: FredSeries, observation: dict) -> NormalizedRecord | None:
