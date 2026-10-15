@@ -6,7 +6,7 @@ _Dernière mise à jour : 2026-10-16_
 
 **Sous-projet 1 (socle de données) implémenté, 9 tâches relues. Sous-projet 2 (moteur d'agrégation) à brainstormer.**
 
-La preuve sur données réelles (étape 5 de la tâche 9) reste à lancer par l'utilisateur : clé API FRED dans `.env`, puis `python -m meridian.ingest US_GDP`.
+La preuve sur données réelles (étape 5 de la tâche 9) reste à lancer par l'utilisateur : clé API FRED dans `.env`, exporter les variables (`set -a; source .env; set +a`, la commande Python ne lit pas `.env`, dbmate si), puis `python -m meridian.ingest US_GDP`.
 
 ## Fait
 

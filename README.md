@@ -14,3 +14,10 @@ pip install -e "backend[dev]"
 cd backend && pytest                  # Docker doit tourner
 ruff check .                          # lint seulement, pas de formateur automatique
 ```
+
+Ingestion : dbmate lit `.env` lui-même, pas la commande Python. Exporter les variables d'abord :
+
+```bash
+set -a; source .env; set +a
+python -m meridian.ingest US_GDP
+```

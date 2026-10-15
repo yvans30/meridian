@@ -21,9 +21,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    with psycopg.connect(os.environ["DATABASE_URL"]) as conn, httpx.Client(timeout=30) as client:
+    settings = {}
+    for name in ("DATABASE_URL", "FRED_API_KEY"):
+        if name not in os.environ:
+            print(f"missing environment variable: {name}", file=sys.stderr)
+            return 2
+        settings[name] = os.environ[name]
+    with psycopg.connect(settings["DATABASE_URL"]) as conn, httpx.Client(timeout=30) as client:
         service = build_ingestion_service(conn)
-        provider = FredProvider(os.environ["FRED_API_KEY"], client)
+        provider = FredProvider(settings["FRED_API_KEY"], client)
         try:
             result = service.run(provider, FetchRequest(ticker=args.ticker, start=args.start, end=args.end))
         except Exception as error:
