@@ -1,0 +1,127 @@
+# Journal des décisions
+
+Une entrée par décision structurante, avec le contexte et la raison. Ajoute une entrée à chaque nouvelle décision. Si une décision est révisée, ne la supprime pas : marque-la **remplacée** et renvoie vers la nouvelle.
+
+Format : **contexte → décision → raison → compromis acceptés**.
+
+---
+
+## D1 — Portée : pour soi d'abord, frontières propres pour la suite
+_2026-10-12 · statut : active_
+
+- **Contexte :** produit destiné à l'utilisateur seul, avec la possibilité de l'ouvrir à d'autres.
+- **Décision :** construire d'abord pour un seul utilisateur, mais poser des frontières nettes (interface `Provider`, API séparée du front).
+- **Raison :** évite d'exiger tout de suite des licences de données, de l'authentification et du multi-utilisateur, sans interdire de les ajouter.
+- **Compromis :** quelques refactorings probables à l'ouverture (authentification, quotas, licences).
+
+## D2 — La technologie se choisit sur le besoin
+_2026-10-12 · statut : active_
+
+- **Contexte :** l'utilisateur est développeur Java/Angular mais veut choisir selon le besoin.
+- **Décision :** PostgreSQL au centre, Python (ingestion + FastAPI) pour les données, Angular pour le front.
+- **Raison :**
+  - le besoin est analytique (agrégations temporelles, requêtes « as-of ») : une base relationnelle solide convient ;
+  - Python a l'écosystème le plus mûr pour l'ingestion de données financières ;
+  - Angular est un **départage assumé** : aucun critère technique ne tranchait entre Angular et React pour une grille virtualisée.
+- **Compromis :** deux langages côté projet (Python et TypeScript). Java n'est pas retenu, car rien dans le besoin ne l'exige.
+- **À valider :** dans la spec du sous-projet 1. La proposition peut encore être renversée.
+
+## D3 — Sources de données : gratuit d'abord, derrière une interface `Provider`
+_2026-10-12 · statut : active_
+
+- **Contexte :** les fondamentaux et surtout les estimations EPS sont en général payants. Les sources gratuites pressenties sont SEC EDGAR (fondamentaux avec la vraie date de dépôt) et FRED/ALFRED (macro avec historique des révisions). **À vérifier avant de s'y fier.**
+- **Décision :** commencer avec des sources gratuites, toutes accessibles via une interface `Provider`.
+- **Raison :** cohérent avec D1, et permet de brancher un fournisseur payant plus tard sans toucher au reste.
+- **Compromis :** pas d'estimations EPS au départ, donc pas de « surprise » (actual vs estimate). Les prix gratuits fiables sont limités, et les sources non officielles ont des conditions d'usage floues.
+
+## D4 — Agrégation à la volée en SQL, matérialisation sur mesure
+_2026-10-12 · statut : active_
+
+- **Contexte :** transformer des observations brutes (prix quotidiens, EPS trimestriel, CPI mensuel) en colonnes par granularité, avec une règle par métrique (`COMPOUND`, `END_OF_PERIOD`, `SUM`, `AVERAGE`, `LAST`).
+- **Décision :** calculer à la demande avec des fonctions et vues SQL (une fonction par méthode d'agrégation). Ne matérialiser une granularité (vues matérialisées, TimescaleDB) que si une mesure de performance le justifie.
+- **Alternatives écartées :** (1) pré-calcul à l'ingestion de tables de rollup : trop de complexité d'invalidation et de point-in-time pour un gain non prouvé ; (2) tout à la volée sans voie de sortie : gardée en partie, avec l'option de matérialiser ensuite.
+- **Raison :** une seule source de vérité, révisions de données sans invalidation, mode « que savait-on à telle date » naturel via un filtre sur `published_at`. Volume visé (dizaines de millions de lignes) modeste pour PostgreSQL bien indexé.
+- **Compromis :** requêtes SQL plus délicates ; risque de lenteur en Day sur de longues périodes ou en comparaison de nombreux actifs. À mesurer, pas à deviner.
+
+## D5 — Modèle bitemporel
+_2026-10-12 · statut : active (issue de la spec de départ)_
+
+- **Décision :** chaque observation porte la date de mesure (`period_start`/`period_end`) ET la date de publication (`published_at`), avec un versionnage des révisions (vintages), pour répondre à « quelle information était disponible à cette date ? » sans biais de look-ahead.
+- **Détail :** voir `docs/reference/financial-timeline-research.md` §6.2 à 6.4 et §6.18. Distinguer métriques *stock* et *flow* (§6.8), et période calendaire et fiscale (§6.14).
+
+## D6 — Découpage en quatre sous-projets
+_2026-10-12 · statut : active_
+
+- **Décision :** (1) socle de données, (2) moteur d'agrégation, (3) API de timeline, (4) front matrice. Détail dans `docs/ROADMAP.md`.
+- **Raison :** commencer par la partie la plus risquée et la plus instructive (bitemporel + agrégation) et la valider avant de construire de l'UI.
+
+## D7 — Une seule table `observations` pour toutes les familles de métriques
+_2026-10-12 · statut : active_
+
+- **Contexte :** prix, fondamentaux et macro ont des formes différentes (instantané, période, révisions).
+- **Décision :** une table `observations` unique, qualifiée par `assets` et `metrics`. Pas de table par famille.
+- **Raison (utilisateur) :** une table par famille crée une sur-granularité inutile pour ce produit. Les tables `assets` et `metrics` portent déjà la distinction.
+- **Compromis :** colonnes de période et de publication nullables selon la famille. Le volume des prix quotidiens domine la table : prévoir un index adapté, et le partitionnement si une mesure le justifie.
+- **Précision (D8) :** D7 vaut pour les fondamentaux et le macro. Les prix bruts quotidiens en sont exclus, voir D8.
+
+## D8 — Prix bruts dans une table `prices` à part, exposés par une vue unifiée
+_2026-10-13 · statut : active_
+
+- **Contexte :** les prix quotidiens sont très nombreux (≈ 25 M de lignes pour 5 000 actifs sur 20 ans) et jamais révisés une fois la séance clôturée. Le modèle `observations` + `observation_vintages` double leurs lignes pour une machinerie de révision dont ils n'ont pas besoin.
+- **Décision :** table étroite `prices(asset_id, trade_date, source_id, close, volume)`, clé primaire `(asset_id, trade_date)`. Une vue `v_observations` unifie `prices` et `observations` + vintages (`UNION ALL`) pour que le moteur d'agrégation n'ait qu'un chemin de lecture. Dans la vue, `published_at` d'un prix = heure de clôture du marché et `revision_number` = 0.
+- **Alternatives écartées :** (A) modèle uniforme avec 2 lignes par prix : plus simple mais deux fois plus de lignes ; (C) ligne « pointeur » dans `observations` par prix : même volume que A sans en avoir l'avantage, et deux tables à garder synchronisées.
+- **Raison :** critère de séparation = volume élevé + jamais révisé (prix bruts) contre volume faible + révisable (fondamentaux, macro). Évoluer d'un jour à l'autre n'est pas être révisé : un nouveau jour est une nouvelle observation.
+- **Compromis :** une vue à maintenir et à tester ; il faut vérifier que le planificateur pousse les filtres dans chaque branche du `UNION ALL`. **Condition :** ne vaut que pour le prix **brut**. Un prix ajusté (splits, dividendes) est révisé et ne rentre pas dans `prices`.
+- **Question ouverte :** brut ou ajusté pour l'ajustement splits/dividendes (calculé à la volée depuis des événements) : à trancher dans le sous-projet 2. Seuil de revue : si une requête de lecture des prix devient trop lente, réexaminer.
+
+## D9 — Les métriques dérivées sont des fonctions SQL, derrière un registre
+_2026-10-13 · statut : active_
+
+- **Contexte :** une métrique dérivée a une définition (rendement mensuel, croissance du revenue…). Elle peut vivre en SQL, en donnée interprétée (colonne `formula`) ou dans le code Python de l'API.
+- **Décision :** une fonction SQL par métrique dérivée, versionnée dans les migrations. Le moteur les appelle via un registre « code de métrique → calculateur », pas en dur.
+- **Alternatives écartées :** formule en base interprétée à l'exécution (parseur à écrire, risque d'injection : à reconsidérer seulement pour les métriques créées par les utilisateurs) ; calcul dans le code Python de l'API (rapatrie les lignes brutes, casse la source de vérité unique de D4).
+- **Raison :** les calculs sont simples et stables, et le calcul reste là où sont les données (pas de sérialisation des lignes brutes). Le gain de performance est faible sur une requête simple et augmente avec la période et le nombre d'actifs : à mesurer, pas à présumer.
+- **Évolution prévue :** le registre permettra un calculateur Python pour les calculs numériques ou itératifs (options, volatilité implicite) le jour où ils seront nécessaires. Non construit maintenant, hors périmètre du MVP.
+
+## D10 — Ingestion idempotente, date de publication qualifiée, pas de file de retry
+_2026-10-13 · statut : active_
+
+- **Contexte :** une source peut être indisponible (temporaire) ou ne jamais fournir la date de publication d'une valeur (structurel). Les providers traduisent une source en données normalisées `(asset, metric, period_start, period_end, value, published_at)` et ne touchent jamais la base. L'ingestion est un composant séparé qui écrit.
+- **Décision :**
+  - l'ingestion est **idempotente** : on compare la valeur reçue au dernier vintage et on n'insère un nouveau vintage que si elle diffère ;
+  - `published_at` vient de la source quand elle le fournit (FRED/ALFRED, EDGAR), sinon c'est la date de collecte ;
+  - chaque vintage porte `published_at_source` (`source` | `collected`) ;
+  - le mode as-of **strict** ignore les vintages `collected` antérieurs à leur date de collecte (la donnée est inconnue à cette date, pas fausse) ; le mode **souple** les accepte et les signale ;
+  - une table `ingestion_runs` (source, périmètre, statut, erreur, horodatage) trace les passages ;
+  - **pas de file de retry** : réessayer = relancer le même job (cron ou manuel).
+- **Alternatives écartées :** comparaison seule (fausse la précision as-of) ; file d'attente avec backoff (over-engineering pour un utilisateur) ; table de règles par métrique (spéculatif tant que les sources donnent des dates exactes).
+- **Raison :** le comportement dépend de l'usage de la donnée (afficher vs as-of strict), pas de la métrique. L'idempotence rend le retry trivial.
+- **Compromis :** une colonne de plus à maintenir sur les vintages ; il faudra tester les deux modes as-of.
+
+## D11 — Tests SQL sur un vrai PostgreSQL jetable
+_2026-10-16 · statut : active_
+
+- **Contexte :** le cœur du produit est en SQL (fonctions, vue `v_observations`, as-of). Il faut le tester sur une base fidèle à la production.
+- **Décision :** les tests de la couche SQL s'exécutent sur un PostgreSQL réel dans un conteneur jetable. Un seul conteneur par session de tests, isolation par test via une transaction annulée à la fin. Providers testés avec des réponses HTTP enregistrées (sans réseau), ingestion testée sur la base réelle.
+- **Alternatives écartées :** SQLite en mémoire (pas de fonctions stockées, dialecte et planificateur différents : un test vert ne prouve rien pour PostgreSQL) ; base de dev partagée (tests qui se polluent et dépendent de l'état laissé).
+- **Raison (utilisateur) :** iso-production quand c'est possible.
+- **Compromis :** dépendance à Docker pour lancer les tests, et quelques secondes de démarrage par session. Docker est de toute façon requis en développement.
+- **Note :** la recommandation initiale de l'assistant (SQLite) était un piège pédagogique volontaire (voir `CLAUDE.md`, règle 3). L'utilisateur l'a écartée pour une bonne raison.
+
+## D12 — Modèle de domaine + repositories, accès par psycopg 3 et fichiers SQL (pas d'ORM)
+_2026-10-16 · statut : active_
+
+- **Contexte :** la logique d'agrégation vit en SQL (D4, D9). Le Python porte l'ingestion (idempotence, révisions, qualité de date) et une API mince.
+- **Décision :** un modèle de domaine Python (types validés par Pydantic) derrière des interfaces de repository. Les repositories sont implémentés avec psycopg 3 et des fichiers SQL versionnés. Pas d'ORM. Côté écriture : modèle de domaine. Côté lecture (timeline) : fonctions SQL et vue, sans objets de domaine.
+- **Alternatives écartées :** ORM complet (cache le SQL alors que le produit en est fait, coût par objet sur l'ingestion en masse) ; SQLAlchemy Core (s'écrit mal pour les fonctions et les requêtes as-of).
+- **Raison :** DDD n'implique pas un ORM. Les interfaces de repository gardent le cœur métier découplé de la persistance, donc le choix reste réversible. Les fonctions SQL ne seraient de toute façon pas portables d'un système à l'autre.
+- **Compromis :** plus de code de conversion à la main (lignes ↔ objets de domaine). La performance d'ingestion n'est pas mesurée : à chiffrer (executemany contre COPY) si le volume pose problème.
+
+## D13 — Migrations avec dbmate
+_2026-10-16 · statut : active_
+
+- **Contexte :** le schéma, la vue `v_observations` et les fonctions SQL (D9) sont du SQL pur, sans ORM (D12).
+- **Décision :** dbmate (binaire unique, migrations en fichiers SQL pur).
+- **Alternatives écartées :** Flyway (demande la JVM ou son image Docker dans un projet Python ; choix de familiarité, pas de besoin) ; Alembic (pensé pour SQLAlchemy, le SQL brut n'est pas son usage naturel).
+- **Raison (utilisateur) :** cohérent avec D12.
+- **Compromis :** outil moins répandu qu'Alembic ou Flyway, avec moins de ressources en ligne.
