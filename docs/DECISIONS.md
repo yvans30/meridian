@@ -91,7 +91,7 @@ _2026-10-13 · statut : active_
   - l'ingestion est **idempotente** : on compare la valeur reçue au dernier vintage et on n'insère un nouveau vintage que si elle diffère ;
   - `published_at` vient de la source quand elle le fournit (FRED/ALFRED, EDGAR), sinon c'est la date de collecte ;
   - chaque vintage porte `published_at_source` (`source` | `collected`) ;
-  - le mode as-of **strict** ignore les vintages `collected` antérieurs à leur date de collecte (la donnée est inconnue à cette date, pas fausse) ; le mode **souple** les accepte et les signale ;
+  - le mode as-of **strict** ignore les vintages `collected` antérieurs à leur date de collecte (la donnée est inconnue à cette date, pas fausse) ; le mode **souple** = le résultat strict ; une observation sans aucun vintage connu à D retombe sur son plus ancien vintage `collected`, signalé `date_approximate` ;
   - une table `ingestion_runs` (source, périmètre, statut, erreur, horodatage) trace les passages ;
   - **pas de file de retry** : réessayer = relancer le même job (cron ou manuel).
 - **Alternatives écartées :** comparaison seule (fausse la précision as-of) ; file d'attente avec backoff (over-engineering pour un utilisateur) ; table de règles par métrique (spéculatif tant que les sources donnent des dates exactes).

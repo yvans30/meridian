@@ -60,3 +60,20 @@ def test_prices_are_not_known_before_their_session_ends(conn, ref):
                      [ref.asset, date(2024, 3, day), ref.source, Decimal(day)])
     values = as_of(conn, at(3, 14, 12), metric_code="PRICE_CLOSE")
     assert [v.period_end.day for v in values] == [12, 13]
+
+
+def test_soft_does_not_look_ahead_when_a_collected_vintage_is_known_at_the_date(conn, ref):
+    add_observation(conn, ref, *Q1, [(Decimal("100"), at(1, 1), "collected"), (Decimal("105"), at(3, 1), "collected")])
+    assert [(v.value, v.date_approximate) for v in as_of(conn, at(2, 1), mode="soft")] == [(Decimal("100"), True)]
+    assert [v.value for v in as_of(conn, at(2, 1))] == [Decimal("100")]
+
+
+def test_soft_never_returns_a_source_vintage_published_after_the_date(conn, ref):
+    add_observation(conn, ref, *Q1, [(Decimal("100"), at(1, 1), "source"), (Decimal("105"), at(3, 1), "collected")])
+    assert [(v.value, v.date_approximate) for v in as_of(conn, at(2, 1), mode="soft")] == [(Decimal("100"), False)]
+
+
+def test_soft_falls_back_to_the_earliest_collected_vintage_when_none_is_known(conn, ref):
+    add_observation(conn, ref, *Q2, [(Decimal("7"), at(9, 1), "collected"), (Decimal("9"), at(10, 1), "collected")])
+    assert [(v.value, v.date_approximate) for v in as_of(conn, at(6, 30), mode="soft")] == [(Decimal("7"), True)]
+    assert as_of(conn, at(6, 30)) == []

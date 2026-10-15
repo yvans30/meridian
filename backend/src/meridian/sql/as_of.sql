@@ -8,6 +8,8 @@ from (
   where a.ticker = %(ticker)s and m.code = %(metric_code)s
     and (v.published_at <= %(as_of)s or (%(soft)s and v.published_at_source = 'collected'))
   order by v.asset_id, v.metric_id, v.source_id, v.period_start, v.period_end,
-           v.published_at desc, v.revision_number desc
+           (v.published_at <= %(as_of)s) desc,
+           case when v.published_at <= %(as_of)s then v.published_at end desc nulls last,
+           v.published_at asc, v.revision_number desc
 ) latest
 order by latest.period_end;

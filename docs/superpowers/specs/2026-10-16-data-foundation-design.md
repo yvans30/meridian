@@ -100,8 +100,8 @@ Pour chaque observation, on garde le vintage le plus récent selon le mode :
 
 - **strict** : `published_at <= :d`. Une donnée dont la date n'est que celle de collecte et qui a été collectée après
   `:d` est inconnue à `:d`, donc ignorée.
-- **souple** : `published_at <= :d` OU `published_at_source = 'collected'`. La réponse porte un indicateur
-  `date_approximate` pour chaque valeur issue d'un vintage `collected`.
+- **souple** : le résultat strict ; une observation sans aucun vintage connu à `:d` retombe sur son plus ancien
+  vintage `collected`, signalé `date_approximate`. Un vintage `source` postérieur à `:d` n'est jamais renvoyé.
 
 ```sql
 select distinct on (asset_id, metric_id, source_id, period_start, period_end) *
@@ -110,7 +110,7 @@ where published_at <= :d
 order by asset_id, metric_id, source_id, period_start, period_end, published_at desc, revision_number desc;
 ```
 
-(le mode souple ajoute la condition sur `published_at_source` et l'indicateur.)
+(le mode souple ajoute le repli sur le plus ancien vintage `collected` et l'indicateur.)
 
 ## 5. Interface Provider et modèle de domaine
 
