@@ -1,0 +1,82 @@
+import json
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+
+import httpx
+import pytest
+
+from meridian.domain.models import FetchRequest
+from meridian.providers.fred import FredProvider
+
+UTC = timezone.utc
+FIXTURE = Path(__file__).parent / "fixtures" / "fred_gdpc1_synthetic.json"
+OBSERVATIONS = json.loads(FIXTURE.read_text())["observations"]
+
+
+def provider_for(observations, seen=None, page_size=100000):
+    def handler(request):
+        if seen is not None:
+            seen.append(request)
+        offset = int(request.url.params["offset"])
+        limit = int(request.url.params["limit"])
+        page = observations[offset:offset + limit]
+        return httpx.Response(200, json={"count": len(observations), "observations": page})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return FredProvider(api_key="secret", client=client, page_size=page_size)
+
+
+def obs(day, value, realtime_start="2024-05-01"):
+    return {"realtime_start": realtime_start, "realtime_end": "9999-12-31", "date": day, "value": value}
+
+
+def test_gdp_vintages_become_quarterly_records_published_at_their_realtime_start():
+    records = list(provider_for(OBSERVATIONS).fetch(FetchRequest(ticker="US_GDP")))
+    first = records[0]
+    assert (first.asset_ticker, first.metric_code) == ("US_GDP", "GDP")
+    assert (first.period_start, first.period_end) == (date(2024, 1, 1), date(2024, 3, 31))
+    assert first.published_at == datetime(2024, 4, 25, tzinfo=UTC)
+    assert [r.value for r in records[:3]] == [Decimal("22000.123456789"), Decimal("22100.5"), Decimal("22150.25")]
+
+
+def test_missing_values_are_skipped():
+    records = list(provider_for(OBSERVATIONS).fetch(FetchRequest(ticker="US_GDP")))
+    assert len(records) == 4
+    assert all(r.value > 0 for r in records)
+
+
+def test_a_stock_series_has_no_period_start():
+    records = list(provider_for([obs("2024-03-15", "4.25")]).fetch(FetchRequest(ticker="US10Y")))
+    assert (records[0].period_start, records[0].period_end) == (None, date(2024, 3, 15))
+
+
+def test_monthly_period_ends_on_the_last_day_of_the_month():
+    records = list(provider_for([obs("2024-02-01", "310.5")]).fetch(FetchRequest(ticker="US_CPI")))
+    assert (records[0].period_start, records[0].period_end) == (date(2024, 2, 1), date(2024, 2, 29))
+
+
+def test_request_carries_the_key_the_full_vintage_range_and_the_dates():
+    seen = []
+    list(provider_for(OBSERVATIONS, seen).fetch(FetchRequest(ticker="US_GDP", start=date(2020, 1, 1))))
+    params = seen[0].url.params
+    assert params["series_id"] == "GDPC1" and params["api_key"] == "secret" and params["file_type"] == "json"
+    assert (params["realtime_start"], params["realtime_end"]) == ("1776-07-04", "9999-12-31")
+    assert params["observation_start"] == "2020-01-01" and "observation_end" not in params
+
+
+def test_every_page_is_fetched():
+    seen = []
+    records = list(provider_for(OBSERVATIONS, seen, page_size=2).fetch(FetchRequest(ticker="US_GDP")))
+    assert len(seen) == 3 and len(records) == 4
+
+
+def test_unknown_ticker_is_rejected():
+    with pytest.raises(ValueError):
+        list(provider_for([]).fetch(FetchRequest(ticker="NOPE")))
+
+
+def test_http_errors_are_raised():
+    client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(500)))
+    with pytest.raises(httpx.HTTPStatusError):
+        list(FredProvider(api_key="secret", client=client).fetch(FetchRequest(ticker="US_GDP")))

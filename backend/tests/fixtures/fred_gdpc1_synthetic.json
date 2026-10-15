@@ -1,0 +1,10 @@
+{
+  "realtime_start": "1776-07-04", "realtime_end": "9999-12-31", "count": 5, "offset": 0, "limit": 100000,
+  "observations": [
+    {"realtime_start": "2024-04-25", "realtime_end": "2024-05-29", "date": "2024-01-01", "value": "22000.123456789"},
+    {"realtime_start": "2024-05-30", "realtime_end": "2024-06-26", "date": "2024-01-01", "value": "22100.5"},
+    {"realtime_start": "2024-06-27", "realtime_end": "9999-12-31", "date": "2024-01-01", "value": "22150.25"},
+    {"realtime_start": "2024-07-25", "realtime_end": "2024-08-28", "date": "2024-04-01", "value": "22300.0"},
+    {"realtime_start": "2024-08-29", "realtime_end": "9999-12-31", "date": "2024-04-01", "value": "."}
+  ]
+}
