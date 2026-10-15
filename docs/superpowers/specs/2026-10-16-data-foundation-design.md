@@ -126,8 +126,8 @@ class Provider(Protocol):
 `value` (Decimal), `published_at` (nul si la source ne le fournit pas). `FetchRequest` : série ou actif, plage de dates.
 
 Le modèle de domaine contient `Asset`, `Metric`, `Observation`, `Vintage`. Les repositories sont des interfaces
-(`ObservationRepository`, `AssetRepository`, `MetricRepository`, `SourceRepository`, `IngestionRunRepository`) implémentées avec psycopg 3 et
-des fichiers SQL. Pas d'ORM (D12).
+(`ObservationRepository`, `AssetRepository`, `MetricRepository`, `SourceRepository`,
+`IngestionRunRepository`) implémentées avec psycopg 3 et des fichiers SQL. Pas d'ORM (D12).
 
 ## 6. Ingestion
 

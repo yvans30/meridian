@@ -64,6 +64,7 @@ erDiagram
         text status
         text error
         timestamptz started_at
+        timestamptz finished_at
     }
 ```
 

@@ -1,10 +1,12 @@
 # État du projet
 
-_Dernière mise à jour : 2026-10-12_
+_Dernière mise à jour : 2026-10-16_
 
 ## Phase actuelle
 
-**Brainstorming (parcours architectural), avant toute implémentation.**
+**Sous-projet 1 (socle de données) implémenté, 9 tâches relues. Sous-projet 2 (moteur d'agrégation) à brainstormer.**
+
+La preuve sur données réelles (étape 5 de la tâche 9) reste à lancer par l'utilisateur : clé API FRED dans `.env`, puis `python -m meridian.ingest US_GDP`.
 
 ## Fait
 
@@ -20,14 +22,14 @@ _Dernière mise à jour : 2026-10-12_
 
 ## Reste à faire pour le sous-projet 1 (socle de données)
 
-- [ ] Présenter et valider les sections de design restantes : schéma de données, interface `Provider`, contraintes bitemporelles, stratégie de test, environnement de développement
-- [ ] Écrire la spec dans `docs/superpowers/specs/YYYY-MM-DD-data-foundation-design.md`, la relire avec l'utilisateur et l'approuver
-- [ ] `git init` et premier commit de la spec
-- [ ] Écrire le plan d'implémentation (skill writing-plans), le faire approuver et choisir la méthode d'exécution
+- [x] Présenter et valider les sections de design restantes : schéma de données, interface `Provider`, contraintes bitemporelles, stratégie de test, environnement de développement
+- [x] Écrire la spec dans `docs/superpowers/specs/YYYY-MM-DD-data-foundation-design.md`, la relire avec l'utilisateur et l'approuver
+- [x] `git init` et premier commit de la spec
+- [x] Écrire le plan d'implémentation (skill writing-plans), le faire approuver et choisir la méthode d'exécution
 
 ## Prochaine action
 
-Présenter la section de design suivante au sous-projet 1 : **la stratégie de test**, puis l'environnement de développement. Ensuite, écrire la spec. Une question ou une décision à la fois.
+Lancer la preuve sur données réelles (clé FRED requise), puis brainstormer le sous-projet 2 (moteur d'agrégation). Une question ou une décision à la fois.
 
 ## Décisions de schéma prises (2026-10-13)
 
@@ -39,15 +41,16 @@ Présenter la section de design suivante au sous-projet 1 : **la stratégie de t
 - D12 : modèle de domaine + repositories, psycopg 3 et fichiers SQL, pas d'ORM.
 - D13 : migrations avec dbmate.
 - Spec écrite, approuvée, committée et poussée : `docs/superpowers/specs/2026-10-16-data-foundation-design.md`.
-- Plan d'implémentation écrit : `docs/superpowers/plans/2026-10-16-data-foundation.md` (9 tâches). En attente de relecture de l'utilisateur et du choix de la méthode d'exécution.
+- Plan d'implémentation écrit : `docs/superpowers/plans/2026-10-16-data-foundation.md` (9 tâches). Exécuté et relu.
 - Diagramme à jour : `docs/diagrams/data-model.md`.
 
-## Pas de code produit pour l'instant
+## Code produit
 
-Aucun scaffolding, aucune dépendance installée, aucun fichier de code.
+Backend Python + PostgreSQL dans `backend/` : schéma, vue `v_observations`, repositories, requêtes as-of, service d'ingestion, `FredProvider` et commande `python -m meridian.ingest`.
 
 ## Questions ouvertes
 
-- Quel premier jeu d'actifs et de métriques pour la preuve de concept du socle ? (la spec suggère NVIDIA, mais les données de la maquette sont illustratives)
-- Comment se lance l'environnement de développement (Docker Compose pour PostgreSQL ?) à décider dans la spec du sous-projet 1
+- Prix brut ou ajusté pour les rendements (entrée du sous-projet 2)
+- Performance d'ingestion sur de gros volumes (à mesurer)
+- Dates antérieures à ALFRED : comment représenter les vintages avant la couverture d'ALFRED
 - Conditions d'usage exactes des sources de prix gratuites : à vérifier avant de s'y fier
