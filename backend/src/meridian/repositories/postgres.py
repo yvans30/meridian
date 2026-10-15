@@ -4,7 +4,9 @@ from decimal import Decimal
 import psycopg
 from psycopg.rows import dict_row
 
-from meridian.domain.models import Asset, Metric, Observation, PublishedAtSource, Source, Vintage
+from meridian.domain.models import (
+    AsOfQuery, AsOfValue, Asset, Metric, Observation, PublishedAtSource, Source, Vintage,
+)
 from meridian.sql_loader import load_sql
 
 
@@ -74,6 +76,11 @@ class PostgresObservationRepository:
         params = {"observation_id": observation_id, "value": value, "published_at": published_at,
                   "published_at_source": published_at_source}
         return Vintage(**_one(self._conn, "vintage_add", params))
+
+    def as_of(self, query: AsOfQuery) -> list[AsOfValue]:
+        params = {"ticker": query.ticker, "metric_code": query.metric_code, "as_of": query.as_of,
+                  "soft": query.mode == "soft"}
+        return [AsOfValue(**row) for row in _rows(self._conn, "as_of", params)]
 
 
 class PostgresIngestionRunRepository:
