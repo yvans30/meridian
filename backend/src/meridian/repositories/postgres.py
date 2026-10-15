@@ -4,9 +4,7 @@ from decimal import Decimal
 import psycopg
 from psycopg.rows import dict_row
 
-from meridian.domain.models import (
-    AsOfQuery, AsOfValue, Asset, Metric, Observation, PublishedAtSource, Source, Vintage,
-)
+from meridian.domain.models import AsOfQuery, AsOfValue, Asset, Metric, Observation, PublishedAtSource, Source, Vintage
 from meridian.sql_loader import load_sql
 
 
@@ -60,7 +58,10 @@ class PostgresObservationRepository:
     ) -> Observation:
         params = {"asset_id": asset_id, "metric_id": metric_id, "source_id": source_id,
                   "period_start": period_start, "period_end": period_end}
-        return Observation(**_one(self._conn, "observation_get_or_create", params))
+        row = _one(self._conn, "observation_get_or_create", params)
+        if row is None:
+            raise RuntimeError("observation vanished between insert and select; run the ingestion again")
+        return Observation(**row)
 
     def latest_vintage(self, observation_id: int) -> Vintage | None:
         row = _one(self._conn, "vintage_latest", {"observation_id": observation_id})

@@ -3,9 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Protocol
 
-from meridian.domain.models import (
-    Asset, AsOfQuery, AsOfValue, Metric, Observation, PublishedAtSource, Source, Vintage,
-)
+from meridian.domain.models import Asset, AsOfQuery, AsOfValue, Metric, Observation, PublishedAtSource, Source, Vintage
 
 
 class AssetRepository(Protocol):

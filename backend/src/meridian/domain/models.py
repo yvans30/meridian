@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 PublishedAtSource = Literal["source", "collected"]
 AsOfMode = Literal["strict", "soft"]
@@ -50,7 +50,7 @@ class NormalizedRecord(Frozen):
     metric_code: str
     period_start: date | None
     period_end: date
-    value: Decimal
+    value: Decimal = Field(allow_inf_nan=False)
     published_at: AwareDatetime | None = None
 
     @model_validator(mode="after")

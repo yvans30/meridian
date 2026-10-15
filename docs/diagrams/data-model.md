@@ -1,6 +1,6 @@
 # Modèle de données — sous-projet 1 (socle)
 
-_État : décisions D7 à D10 prises (prix bruts dans `prices`, vue unifiée, ingestion idempotente). Mis à jour le 2026-10-13._
+_État : décisions D7 à D10 prises (prix bruts dans `prices`, vue unifiée, ingestion idempotente). Mis à jour le 2026-10-16._
 
 ```mermaid
 erDiagram
@@ -28,6 +28,7 @@ erDiagram
     METRICS {
         int id PK
         text code
+        text name
         text category
         text unit
         text kind "raw | derived"
@@ -81,8 +82,8 @@ flowchart LR
 ```mermaid
 flowchart LR
     FRED[FRED / ALFRED] --> P1[FredProvider]
-    EDGAR[SEC EDGAR] --> P2[EdgarProvider]
-    PRICE[Source de prix] --> P3[PriceProvider]
+    EDGAR[SEC EDGAR] --> P2[EdgarProvider (non construit)]
+    PRICE[Source de prix] --> P3[PriceProvider (non construit)]
     P1 --> N[Données normalisées]
     P2 --> N
     P3 --> N
@@ -90,7 +91,7 @@ flowchart LR
     ING --> DB[(PostgreSQL)]
 ```
 
-Dans `v_observations`, un prix a `published_at` = heure de clôture du marché et `revision_number` = 0.
+Dans `v_observations`, un prix a `published_at` = fin du jour UTC de `trade_date` et `revision_number` = 0.
 
 ## Lecture « as-of » (que savait-on à la date D)
 

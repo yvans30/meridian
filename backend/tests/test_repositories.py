@@ -1,6 +1,8 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
+import pytest
+
 from meridian.repositories.postgres import (
     PostgresAssetRepository, PostgresIngestionRunRepository, PostgresMetricRepository,
     PostgresObservationRepository, PostgresSourceRepository,
@@ -72,3 +74,9 @@ def test_run_lifecycle(conn, ref):
     runs.finish(run_id, "failed", "boom")
     row = conn.execute("select status, error, finished_at is not null from ingestion_runs where id = %s", [run_id])
     assert row.fetchone() == ("failed", "boom", True)
+
+
+def test_get_or_create_explains_a_vanished_observation(monkeypatch):
+    monkeypatch.setattr("meridian.repositories.postgres._one", lambda conn, name, params: None)
+    with pytest.raises(RuntimeError, match="run the ingestion again"):
+        PostgresObservationRepository(None).get_or_create(1, 2, 3, None, date(2024, 3, 31))

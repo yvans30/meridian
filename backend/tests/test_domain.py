@@ -56,3 +56,11 @@ def test_as_of_query_defaults_to_strict_and_unknown_mode_is_rejected():
 
 def test_fetch_request_dates_are_optional():
     assert FetchRequest(ticker="US_GDP").start is None
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
+def test_non_finite_values_are_rejected(value):
+    with pytest.raises(ValidationError):
+        record(value=Decimal(value))
+    with pytest.raises(ValidationError):
+        record(value=value)
