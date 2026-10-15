@@ -38,7 +38,8 @@ Présenter la section de design suivante au sous-projet 1 : **la stratégie de t
 - D11 : tests SQL sur un vrai PostgreSQL jetable (un conteneur par session, transaction annulée par test).
 - D12 : modèle de domaine + repositories, psycopg 3 et fichiers SQL, pas d'ORM.
 - D13 : migrations avec dbmate.
-- Spec écrite : `docs/superpowers/specs/2026-10-16-data-foundation-design.md`, en attente de relecture de l'utilisateur. Pas encore de `git init` ni de commit.
+- Spec écrite, approuvée, committée et poussée : `docs/superpowers/specs/2026-10-16-data-foundation-design.md`.
+- Plan d'implémentation écrit : `docs/superpowers/plans/2026-10-16-data-foundation.md` (9 tâches). En attente de relecture de l'utilisateur et du choix de la méthode d'exécution.
 - Diagramme à jour : `docs/diagrams/data-model.md`.
 
 ## Pas de code produit pour l'instant
