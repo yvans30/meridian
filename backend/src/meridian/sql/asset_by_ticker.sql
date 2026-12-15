@@ -1,1 +1,1 @@
-select id, ticker from assets where ticker = %(ticker)s;
+select id, ticker, asset_type from assets where ticker = %(ticker)s;

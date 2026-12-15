@@ -8,6 +8,7 @@ PublishedAtSource = Literal["source", "collected"]
 AsOfMode = Literal["strict", "soft"]
 ActionType = Literal["split"]
 AssetType = Literal["STOCK", "ETF"]
+Outcome = Literal["inserted", "updated", "unchanged"]
 
 
 class Frozen(BaseModel):
@@ -17,6 +18,7 @@ class Frozen(BaseModel):
 class Asset(Frozen):
     id: int
     ticker: str
+    asset_type: str
 
 
 class Metric(Frozen):

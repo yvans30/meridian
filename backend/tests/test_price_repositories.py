@@ -1,0 +1,54 @@
+from datetime import date
+from decimal import Decimal
+
+from meridian.domain.models import AssetInfo, CorporateAction, PriceRecord
+from meridian.repositories.postgres import (
+    PostgresAssetRepository, PostgresCorporateActionRepository, PostgresIngestionRunRepository, PostgresPriceRepository,
+)
+
+
+def record(close, day=date(2025, 3, 3)):
+    return PriceRecord(trade_date=day, close=Decimal(close), volume=Decimal("10"))
+
+
+def split(day, ratio="10"):
+    return CorporateAction(ex_date=day, action_type="split", ratio=Decimal(ratio))
+
+
+def test_price_upsert_reports_what_happened(conn, ref):
+    prices = PostgresPriceRepository(conn)
+    outcomes = [prices.upsert(ref.asset, ref.source, record(c)) for c in ("100", "100.00", "101")]
+    assert outcomes == ["inserted", "unchanged", "updated"]
+    assert conn.execute("select count(*) from price_revisions").fetchone()[0] == 1
+
+
+def test_action_upsert_reports_what_happened(conn, ref):
+    actions = PostgresCorporateActionRepository(conn)
+    day = date(2025, 11, 17)
+    outcomes = [actions.upsert(ref.asset, ref.source, split(day, r)) for r in ("10", "10.0", "7")]
+    assert outcomes == ["inserted", "unchanged", "updated"]
+    assert conn.execute("select count(*) from corporate_action_revisions").fetchone()[0] == 1
+
+
+def test_delete_missing_only_removes_splits_absent_from_the_list(conn, ref):
+    actions = PostgresCorporateActionRepository(conn)
+    for day in (date(2015, 7, 15), date(2025, 11, 17)):
+        actions.upsert(ref.asset, ref.source, split(day))
+    assert actions.delete_missing(ref.asset, ref.source, [date(2025, 11, 17)]) == 1
+    assert actions.count(ref.asset, ref.source) == 1
+
+
+def test_created_stock_is_tracked_and_macro_asset_is_not(conn, ref):
+    assets = PostgresAssetRepository(conn)
+    info = AssetInfo(ticker="ZZT", name="Test Co", asset_type="STOCK", country="USA", currency="USD")
+    assert assets.create(info).asset_type == "STOCK"
+    tickers = [a.ticker for a in assets.list_tracked()]
+    assert "ZZT" in tickers and "TST" not in tickers
+
+
+def test_run_duration_is_measured(conn, ref):
+    runs = PostgresIngestionRunRepository(conn)
+    run_id = runs.start(ref.source, "x")
+    conn.execute("select pg_sleep(0.05)")
+    runs.finish(run_id, "succeeded")
+    assert conn.execute("select finished_at > started_at from ingestion_runs where id = %s", [run_id]).fetchone()[0]

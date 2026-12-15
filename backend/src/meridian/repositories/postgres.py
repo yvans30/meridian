@@ -4,7 +4,10 @@ from decimal import Decimal
 import psycopg
 from psycopg.rows import dict_row
 
-from meridian.domain.models import AsOfQuery, AsOfValue, Asset, Metric, Observation, PublishedAtSource, Source, Vintage
+from meridian.domain.models import (
+    AsOfQuery, AsOfValue, Asset, AssetInfo, CorporateAction, Metric, Observation, Outcome, PriceRecord,
+    PublishedAtSource, Source, Vintage,
+)
 from meridian.sql_loader import load_sql
 
 
@@ -19,6 +22,13 @@ def _one(conn: psycopg.Connection, name: str, params: dict) -> dict | None:
     return rows[0] if rows else None
 
 
+def _upsert(conn: psycopg.Connection, name: str, params: dict) -> Outcome:
+    row = _one(conn, name, params)
+    if row is None:
+        return "unchanged"
+    return "inserted" if row["inserted"] else "updated"
+
+
 class PostgresAssetRepository:
     def __init__(self, conn: psycopg.Connection):
         self._conn = conn
@@ -26,6 +36,12 @@ class PostgresAssetRepository:
     def get_by_ticker(self, ticker: str) -> Asset | None:
         row = _one(self._conn, "asset_by_ticker", {"ticker": ticker})
         return Asset(**row) if row else None
+
+    def create(self, info: AssetInfo) -> Asset:
+        return Asset(**_one(self._conn, "asset_create", info.model_dump()))
+
+    def list_tracked(self) -> list[Asset]:
+        return [Asset(**row) for row in _rows(self._conn, "asset_tracked", {})]
 
 
 class PostgresMetricRepository:
@@ -44,6 +60,31 @@ class PostgresSourceRepository:
     def get_by_provider(self, provider: str) -> Source | None:
         row = _one(self._conn, "source_by_provider", {"provider": provider})
         return Source(**row) if row else None
+
+
+class PostgresPriceRepository:
+    def __init__(self, conn: psycopg.Connection):
+        self._conn = conn
+
+    def upsert(self, asset_id: int, source_id: int, record: PriceRecord) -> Outcome:
+        params = {"asset_id": asset_id, "source_id": source_id, **record.model_dump()}
+        return _upsert(self._conn, "price_upsert", params)
+
+
+class PostgresCorporateActionRepository:
+    def __init__(self, conn: psycopg.Connection):
+        self._conn = conn
+
+    def upsert(self, asset_id: int, source_id: int, action: CorporateAction) -> Outcome:
+        params = {"asset_id": asset_id, "source_id": source_id, **action.model_dump()}
+        return _upsert(self._conn, "action_upsert", params)
+
+    def delete_missing(self, asset_id: int, source_id: int, keep: list[date]) -> int:
+        params = {"asset_id": asset_id, "source_id": source_id, "keep": keep}
+        return self._conn.execute(load_sql("action_delete_missing"), params).rowcount
+
+    def count(self, asset_id: int, source_id: int) -> int:
+        return _one(self._conn, "action_count", {"asset_id": asset_id, "source_id": source_id})["total"]
 
 
 class PostgresObservationRepository:

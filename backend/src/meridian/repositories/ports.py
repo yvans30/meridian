@@ -3,11 +3,30 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Protocol
 
-from meridian.domain.models import Asset, AsOfQuery, AsOfValue, Metric, Observation, PublishedAtSource, Source, Vintage
+from meridian.domain.models import (
+    Asset, AssetInfo, AsOfQuery, AsOfValue, CorporateAction, Metric, Observation, Outcome, PriceRecord,
+    PublishedAtSource, Source, Vintage,
+)
 
 
 class AssetRepository(Protocol):
     def get_by_ticker(self, ticker: str) -> Asset | None: ...
+
+    def create(self, info: AssetInfo) -> Asset: ...
+
+    def list_tracked(self) -> list[Asset]: ...
+
+
+class PriceRepository(Protocol):
+    def upsert(self, asset_id: int, source_id: int, record: PriceRecord) -> Outcome: ...
+
+
+class CorporateActionRepository(Protocol):
+    def upsert(self, asset_id: int, source_id: int, action: CorporateAction) -> Outcome: ...
+
+    def delete_missing(self, asset_id: int, source_id: int, keep: list[date]) -> int: ...
+
+    def count(self, asset_id: int, source_id: int) -> int: ...
 
 
 class MetricRepository(Protocol):
