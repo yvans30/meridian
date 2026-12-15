@@ -4,6 +4,10 @@ from typing import Protocol
 from meridian.domain.models import AssetInfo, CorporateAction, FetchRequest, NormalizedRecord, PriceRecord
 
 
+class UnsupportedAsset(Exception):
+    pass
+
+
 class ObservationProvider(Protocol):
     name: str
     publishes_exact_dates: bool
