@@ -1,0 +1,163 @@
+from datetime import UTC, date, datetime
+from decimal import Decimal
+
+import pytest
+
+from meridian.domain.models import AssetInfo, CorporateAction, PriceRecord
+from meridian.prices.service import PriceService, UnknownTicker
+from meridian.providers.base import UnsupportedAsset
+from meridian.providers.massive import MassiveError
+from meridian.repositories.postgres import (
+    PostgresAssetRepository, PostgresCorporateActionRepository, PostgresIngestionRunRepository, PostgresPriceRepository,
+    PostgresSourceRepository,
+)
+
+NOW = datetime(2025, 11, 19, 15, tzinfo=UTC)
+INFO = AssetInfo(ticker="ZZT", name="Test Co", asset_type="STOCK", country="USA", currency="USD")
+
+
+def bar(day, close="100"):
+    return PriceRecord(trade_date=date(2025, 11, day), close=Decimal(close), volume=Decimal("10"))
+
+
+def split(day):
+    return CorporateAction(ex_date=date(2025, 11, day), action_type="split", ratio=Decimal("10"))
+
+
+class FakeMarket:
+    name = "massive"
+
+    def __init__(self, bars=(), splits=(), info=INFO, error=None):
+        self.bars, self.splits, self.info, self.error, self.calls = list(bars), list(splits), info, error, []
+
+    def lookup(self, ticker):
+        self.calls.append(ticker)
+        return self.info
+
+    def fetch_prices(self, request):
+        self.calls.append(request)
+        return iter(self.bars)
+
+    def fetch_actions(self, ticker):
+        if self.error:
+            raise self.error
+        return iter(self.splits)
+
+
+def make_service(conn, market, now=NOW):
+    return PriceService(
+        PostgresAssetRepository(conn), PostgresSourceRepository(conn), PostgresPriceRepository(conn),
+        PostgresCorporateActionRepository(conn), PostgresIngestionRunRepository(conn), market, market, market,
+        conn.transaction, lambda: now)
+
+
+def count(conn, table):
+    return conn.execute(f"select count(*) from {table}").fetchone()[0]
+
+
+def test_add_creates_the_asset_and_loads_complete_days_only(conn):
+    market = FakeMarket([bar(18), bar(19)], [split(17)])
+    result = make_service(conn, market).add("zzt")
+    assert (result.ticker, result.prices_inserted, result.actions_inserted) == ("ZZT", 1, 1)
+    assert (market.calls[1].start, market.calls[1].end) == (date(2023, 11, 19), date(2025, 11, 18))
+
+
+def test_today_is_the_new_york_date(conn):
+    market = FakeMarket([bar(18), bar(19)])
+    result = make_service(conn, market, datetime(2025, 11, 19, 2, tzinfo=UTC)).add("ZZT")
+    assert (market.calls[1].end, result.prices_inserted) == (date(2025, 11, 17), 0)
+    assert "no prices returned" in result.warnings
+
+
+def test_second_refresh_changes_nothing(conn):
+    service = make_service(conn, FakeMarket([bar(14), bar(18)], [split(17)]))
+    service.add("ZZT")
+    [again] = service.refresh("ZZT")
+    assert (again.prices_inserted, again.prices_updated, again.actions_inserted, again.actions_deleted) == (0, 0, 0, 0)
+    assert count(conn, "price_revisions") == 0
+
+
+def test_vanished_bar_is_kept_and_correction_is_audited(conn):
+    make_service(conn, FakeMarket([bar(14), bar(18)])).add("ZZT")
+    [result] = make_service(conn, FakeMarket([bar(18, "101")])).refresh("ZZT")
+    assert (result.prices_updated, count(conn, "prices"), count(conn, "price_revisions")) == (1, 2, 1)
+
+
+def test_moved_split_leaves_one_row(conn):
+    make_service(conn, FakeMarket([bar(14)], [split(17)])).add("ZZT")
+    [result] = make_service(conn, FakeMarket([bar(14)], [split(24)])).refresh("ZZT")
+    assert (result.actions_inserted, result.actions_deleted) == (1, 1)
+    assert (count(conn, "corporate_actions"), count(conn, "corporate_action_revisions")) == (1, 1)
+
+
+def test_empty_answers_erase_nothing_and_warn(conn):
+    make_service(conn, FakeMarket([bar(14)], [split(17)])).add("ZZT")
+    [result] = make_service(conn, FakeMarket()).refresh("ZZT")
+    assert result.warnings == ("no prices returned", "no splits returned, existing ones kept")
+    assert (count(conn, "prices"), count(conn, "corporate_actions")) == (1, 1)
+
+
+def test_split_list_interrupted_midway_changes_nothing(conn):
+    make_service(conn, FakeMarket([bar(14)], [split(14), split(17)])).add("ZZT")
+
+    class Interrupted(FakeMarket):
+        def fetch_actions(self, ticker):
+            yield split(14)
+            raise MassiveError("down")
+
+    with pytest.raises(MassiveError):
+        make_service(conn, Interrupted([bar(14, "101")])).refresh("ZZT")
+    assert (count(conn, "corporate_actions"), count(conn, "price_revisions")) == (2, 0)
+
+
+def test_failure_while_fetching_leaves_no_asset_and_a_failed_run(conn):
+    with pytest.raises(MassiveError):
+        make_service(conn, FakeMarket([bar(14)], error=MassiveError("down"))).add("ZZT")
+    assert conn.execute("select count(*) from assets where ticker = 'ZZT'").fetchone()[0] == 0
+    assert conn.execute("select status, error from ingestion_runs").fetchall() == [("failed", "down")]
+
+
+def test_failure_while_writing_leaves_no_asset_and_a_failed_run(conn):
+    class BrokenPrices(PostgresPriceRepository):
+        def upsert(self, asset_id, source_id, record):
+            raise RuntimeError("disk full")
+
+    service = make_service(conn, FakeMarket([bar(14)]))
+    service._prices = BrokenPrices(conn)
+    with pytest.raises(RuntimeError):
+        service.add("ZZT")
+    assert conn.execute("select count(*) from assets where ticker = 'ZZT'").fetchone()[0] == 0
+    assert conn.execute("select status, error from ingestion_runs").fetchall() == [("failed", "disk full")]
+
+
+def test_unknown_ticker_leaves_no_trace(conn):
+    with pytest.raises(UnknownTicker):
+        make_service(conn, FakeMarket(info=None)).add("ZZT")
+    with pytest.raises(UnknownTicker):
+        make_service(conn, FakeMarket()).refresh("ZZT")
+    assert count(conn, "ingestion_runs") == 0
+
+
+def test_macro_asset_is_refused_without_any_call(conn):
+    market = FakeMarket()
+    with pytest.raises(UnsupportedAsset):
+        make_service(conn, market).add("us_gdp")
+    with pytest.raises(UnsupportedAsset):
+        make_service(conn, market).refresh("us_gdp")
+    assert market.calls == []
+
+
+@pytest.mark.parametrize("error", [MassiveError("down"), KeyError("c"), TypeError("bad payload")])
+def test_one_failing_stock_does_not_stop_the_others(conn, error):
+    make_service(conn, FakeMarket([bar(14)])).add("ZZA")
+    make_service(conn, FakeMarket([bar(14)], info=INFO.model_copy(update={"ticker": "ZZB"}))).add("ZZB")
+
+    class FailsOnZZA(FakeMarket):
+        def fetch_prices(self, request):
+            if request.ticker == "ZZA":
+                raise error
+            return super().fetch_prices(request)
+
+    results = make_service(conn, FailsOnZZA([bar(14)])).refresh()
+    assert [type(r).__name__ for r in results] == ["SyncFailure", "SyncResult"]
+    assert (results[0].ticker, results[0].error) == ("ZZA", str(error))

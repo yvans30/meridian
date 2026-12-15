@@ -121,3 +121,8 @@ class SyncResult(Frozen):
     actions_updated: int
     actions_deleted: int
     warnings: tuple[str, ...] = ()
+
+
+class SyncFailure(Frozen):
+    ticker: str
+    error: str

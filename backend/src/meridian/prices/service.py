@@ -1,0 +1,110 @@
+from collections import Counter
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from datetime import datetime, timedelta
+from typing import get_args
+from zoneinfo import ZoneInfo
+
+from meridian.domain.models import (
+    Asset, AssetInfo, AssetType, CorporateAction, FetchRequest, PriceRecord, Source, SyncFailure, SyncResult,
+)
+from meridian.providers.base import AssetDirectory, CorporateActionProvider, PriceProvider, UnsupportedAsset
+from meridian.repositories.ports import (
+    AssetRepository, CorporateActionRepository, IngestionRunRepository, PriceRepository, SourceRepository,
+)
+
+NEW_YORK = ZoneInfo("America/New_York")
+HISTORY = timedelta(days=731)
+
+
+class UnknownTicker(Exception):
+    pass
+
+
+class PriceService:
+    def __init__(
+        self, assets: AssetRepository, sources: SourceRepository, prices: PriceRepository,
+        actions: CorporateActionRepository, runs: IngestionRunRepository, directory: AssetDirectory,
+        price_provider: PriceProvider, action_provider: CorporateActionProvider,
+        transaction: Callable[[], AbstractContextManager], clock: Callable[[], datetime],
+    ):
+        self._assets, self._sources, self._prices, self._actions, self._runs = assets, sources, prices, actions, runs
+        self._directory, self._price_provider, self._action_provider = directory, price_provider, action_provider
+        self._transaction, self._clock = transaction, clock
+
+    def add(self, ticker: str) -> SyncResult:
+        ticker = ticker.upper()
+        asset = self._assets.get_by_ticker(ticker)
+        if asset is not None:
+            return self._sync(self._supported(asset))
+        info = self._directory.lookup(ticker)
+        if info is None:
+            raise UnknownTicker(ticker)
+        return self._sync(info.model_copy(update={"ticker": ticker}))
+
+    def refresh(self, ticker: str | None = None) -> list[SyncResult | SyncFailure]:
+        if ticker is None:
+            return [self._try_sync(asset) for asset in self._assets.list_tracked()]
+        asset = self._assets.get_by_ticker(ticker.upper())
+        if asset is None:
+            raise UnknownTicker(ticker.upper())
+        return [self._sync(self._supported(asset))]
+
+    def _supported(self, asset: Asset) -> Asset:
+        if asset.asset_type not in get_args(AssetType):
+            raise UnsupportedAsset(f"{asset.ticker} is not a stock or ETF")
+        return asset
+
+    def _try_sync(self, asset: Asset) -> SyncResult | SyncFailure:
+        try:
+            return self._sync(asset)
+        except Exception as error:
+            return SyncFailure(ticker=asset.ticker, error=str(error))
+
+    def _sync(self, asset: Asset | AssetInfo) -> SyncResult:
+        price_source = self._source(self._price_provider.name)
+        action_source = self._source(self._action_provider.name)
+        run_id = self._runs.start(price_source.id, f"{asset.ticker} prices+splits")
+        try:
+            bars, splits = self._fetch(asset.ticker)
+            result = self._store(asset, run_id, price_source.id, action_source.id, bars, splits)
+        except Exception as error:
+            self._runs.finish(run_id, "failed", str(error))
+            raise
+        self._runs.finish(run_id, "succeeded")
+        return result
+
+    def _source(self, provider: str) -> Source:
+        source = self._sources.get_by_provider(provider)
+        if source is None:
+            raise LookupError(f"unknown source {provider!r}")
+        return source
+
+    def _fetch(self, ticker: str) -> tuple[list[PriceRecord], list[CorporateAction]]:
+        today = self._clock().astimezone(NEW_YORK).date()
+        request = FetchRequest(ticker=ticker, start=today - HISTORY, end=today - timedelta(days=1))
+        bars = [bar for bar in self._price_provider.fetch_prices(request) if bar.trade_date < today]
+        return bars, list(self._action_provider.fetch_actions(ticker))
+
+    def _store(
+        self, asset: Asset | AssetInfo, run_id: int, price_source_id: int, action_source_id: int,
+        bars: list[PriceRecord], splits: list[CorporateAction],
+    ) -> SyncResult:
+        warnings = [] if bars else ["no prices returned"]
+        deleted = 0
+        with self._transaction():
+            if isinstance(asset, AssetInfo):
+                asset = self._assets.create(asset)
+            prices = Counter(self._prices.upsert(asset.id, price_source_id, bar) for bar in bars)
+            # An empty keep list would delete every split, so an empty answer never deletes anything.
+            if splits:
+                keep = [split.ex_date for split in splits]
+                deleted = self._actions.delete_missing(asset.id, action_source_id, keep)
+            elif self._actions.count(asset.id, action_source_id):
+                warnings.append("no splits returned, existing ones kept")
+            actions = Counter(self._actions.upsert(asset.id, action_source_id, split) for split in splits)
+        return SyncResult(
+            ticker=asset.ticker, run_id=run_id, prices_inserted=prices["inserted"], prices_updated=prices["updated"],
+            actions_inserted=actions["inserted"], actions_updated=actions["updated"], actions_deleted=deleted,
+            warnings=tuple(warnings),
+        )
