@@ -31,6 +31,19 @@ def test_update_without_change_is_not_audited(conn, ref):
     assert price_revisions(conn) == []
 
 
+def test_a_volume_only_change_is_audited(conn, ref):
+    add_price(conn, ref)
+    conn.execute("update prices set volume = 11")
+    rows = conn.execute("select operation, old_volume, new_volume from price_revisions").fetchall()
+    assert rows == [("update", Decimal("10"), Decimal("11"))]
+
+
+def test_split_update_with_an_unchanged_ratio_is_not_audited(conn, ref):
+    add_split(conn, ref)
+    conn.execute("update corporate_actions set ratio = 10.0")
+    assert conn.execute("select count(*) from corporate_action_revisions").fetchone()[0] == 0
+
+
 def test_split_change_and_removal_are_audited(conn, ref):
     add_split(conn, ref)
     conn.execute("update corporate_actions set ratio = 7")

@@ -68,7 +68,8 @@ def test_next_page_is_followed_and_another_host_is_refused():
     split = {"execution_date": "2004-02-12", "split_from": 1, "split_to": 2}
     first = {"status": "OK", "results": [split], "next_url": "https://api.massive.com/v3/reference/splits?cursor=a"}
     seen = []
-    pages = provider((200, first), (200, {"status": "OK", "results": [split]}), seen=seen)
+    second = {"status": "OK", "results": [{**split, "execution_date": "2015-07-15"}]}
+    pages = provider((200, first), (200, second), seen=seen)
     assert len(list(pages.fetch_actions("NFLX"))) == 2
     assert seen[1].url.params["cursor"] == "a" and seen[1].headers["Authorization"] == "Bearer secret"
     for elsewhere in ("https://evil.test/x", "http://api.massive.com/x", "https://api.massive.com:8443/x", "/x"):
@@ -76,6 +77,29 @@ def test_next_page_is_followed_and_another_host_is_refused():
         with pytest.raises(MassiveError):
             list(provider((200, {**first, "next_url": elsewhere}), seen=seen).fetch_actions("NFLX"))
         assert len(seen) == 1
+
+
+def test_two_splits_on_the_same_date_are_refused_even_across_pages():
+    split = {"execution_date": "2004-02-12", "split_from": 1, "split_to": 2}
+    first = {"status": "OK", "results": [split], "next_url": "https://api.massive.com/v3/reference/splits?cursor=a"}
+    second = {"status": "OK", "results": [{**split, "split_to": 3}]}
+    with pytest.raises(MassiveError, match="2004-02-12"):
+        list(provider((200, first), (200, second)).fetch_actions("NFLX"))
+
+
+def test_a_split_of_another_ticker_is_refused():
+    split = {"ticker": "NFLX", "execution_date": "2004-02-12", "split_from": 1, "split_to": 2}
+    body = {"status": "OK", "results": [split, {**split, "ticker": "AAPL", "execution_date": "2020-08-31"}]}
+    with pytest.raises(MassiveError, match="AAPL"):
+        list(provider((200, body)).fetch_actions("NFLX"))
+
+
+def test_a_self_looping_next_page_stops_after_100_pages():
+    url = "https://api.massive.com/v3/reference/splits?cursor=a"
+    page, seen = (200, {"status": "OK", "results": [], "next_url": url}), []
+    with pytest.raises(MassiveError, match="100 pages"):
+        list(provider(*[page] * 100, seen=seen).fetch_actions("NFLX"))
+    assert len(seen) == 100
 
 
 def test_rate_limit_is_retried_three_times_then_fails():

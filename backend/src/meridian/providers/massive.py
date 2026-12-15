@@ -13,6 +13,7 @@ from meridian.providers.base import UnsupportedAsset
 ASSET_TYPES = {"CS": "STOCK", "ETF": "ETF"}
 RATE_LIMIT_RETRIES = 3
 RATE_LIMIT_WAIT_SECONDS = 20
+MAX_PAGES = 100
 
 
 class MassiveError(Exception):
@@ -60,21 +61,28 @@ class MassiveProvider:
 
     def fetch_actions(self, ticker: str) -> Iterator[CorporateAction]:
         url, params = f"{self._base_url}/v3/reference/splits", {"ticker": ticker, "limit": 1000}
+        ex_dates = set()
         for split in self._results(url, params, f"splits for {ticker}"):
+            if split.get("ticker", ticker) != ticker:
+                raise MassiveError(f"Massive splits for {ticker} contain a split of {split['ticker']}")
+            ex_date = date.fromisoformat(split["execution_date"])
+            if ex_date in ex_dates:
+                raise MassiveError(f"Massive splits for {ticker} contain two splits dated {ex_date}")
+            ex_dates.add(ex_date)
             ratio = Decimal(split["split_to"]) / Decimal(split["split_from"])
-            yield CorporateAction(
-                ex_date=date.fromisoformat(split["execution_date"]), action_type="split", ratio=ratio)
+            yield CorporateAction(ex_date=ex_date, action_type="split", ratio=ratio)
 
     def _results(self, url: str, params: dict | None, label: str) -> Iterator[dict]:
-        first_page = True
-        while url:
+        for page in range(MAX_PAGES):
             payload = self._get(url, params, label)
-            if not first_page and "results" not in payload:
+            if page and "results" not in payload:
                 raise MassiveError(f"Massive {label} returned a next page without results")
             yield from payload.get("results", [])
-            url, params, first_page = payload.get("next_url"), None, False
-            if url:
-                self._check_origin(url, label)
+            url, params = payload.get("next_url"), None
+            if not url:
+                return
+            self._check_origin(url, label)
+        raise MassiveError(f"Massive {label} returned more than {MAX_PAGES} pages")
 
     def _check_origin(self, url: str, label: str) -> None:
         try:

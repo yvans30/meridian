@@ -135,6 +135,9 @@ La liste de Massive fait foi pour l'actif : on insère les nouveaux, on écrase 
 **Séance du jour** **(proposé)** : on ne charge que les dates antérieures à aujourd'hui (heure de New York), pour ne pas
 stocker une clôture provisoire.
 
+**Réponses refusées** : une barre de week-end ou antérieure à la fenêtre demandée, un split en double (même date) ou d'un
+autre ticker font échouer l'action, sans rien écrire.
+
 **Actifs acceptés** **(proposé)** : actions ordinaires (`STOCK`) et `ETF` américains, en USD. Le reste est refusé.
 
 **Journal** : chaque passage crée une ligne `ingestion_runs` avec le nombre de lignes insérées et modifiées affiché par
@@ -149,7 +152,7 @@ Base `https://api.massive.com`, clé `MASSIVE_API_KEY` lue dans l'environnement,
 |---|---|---|
 | Cours bruts | `/v2/aggs/ticker/{t}/range/1/day/{de}/{à}?adjusted=false&limit=50000` | oui |
 | Splits | `/v3/reference/splits?ticker={t}` | oui |
-| Description d'un actif | `/v3/reference/tickers/{t}` | **non, à vérifier avant de coder** |
+| Description d'un actif | `/v3/reference/tickers/{t}` | oui |
 
 - `c` = clôture, `v` = volume, `t` = millisecondes ; la date de séance est la date UTC de `t`. Deux formes observées :
   04:00 ou 05:00 UTC (minuit à New York) pour la plupart des barres, 02:00 UTC pour les récentes, soit 21:00 la

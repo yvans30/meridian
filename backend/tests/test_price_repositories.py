@@ -34,8 +34,15 @@ def test_delete_missing_only_removes_splits_absent_from_the_list(conn, ref):
     actions = PostgresCorporateActionRepository(conn)
     for day in (date(2015, 7, 15), date(2025, 11, 17)):
         actions.upsert(ref.asset, ref.source, split(day))
+    other_asset = conn.execute(
+        "insert into assets (ticker, name, asset_type) values ('TST2', 'Other', 'STOCK') returning id").fetchone()[0]
+    other_source = conn.execute(
+        "insert into sources (provider, name) values ('other', 'Other source') returning id").fetchone()[0]
+    actions.upsert(other_asset, ref.source, split(date(2015, 7, 15)))
+    actions.upsert(ref.asset, other_source, split(date(2016, 7, 15)))
     assert actions.delete_missing(ref.asset, ref.source, [date(2025, 11, 17)]) == 1
     assert actions.count(ref.asset, ref.source) == 1
+    assert (actions.count(other_asset, ref.source), actions.count(ref.asset, other_source)) == (1, 1)
 
 
 def test_created_stock_is_tracked_and_macro_asset_is_not(conn, ref):

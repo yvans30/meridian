@@ -1,7 +1,7 @@
 from collections import Counter
 from collections.abc import Callable
 from contextlib import AbstractContextManager
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import get_args
 from zoneinfo import ZoneInfo
 
@@ -19,6 +19,17 @@ HISTORY = timedelta(days=731)
 
 class UnknownTicker(Exception):
     pass
+
+
+class InvalidProviderData(Exception):
+    pass
+
+
+def _check_session_date(day: date, start: date) -> None:
+    if day.weekday() >= 5:
+        raise InvalidProviderData(f"bar dated {day} falls on a weekend")
+    if day < start:
+        raise InvalidProviderData(f"bar dated {day} is before the requested start {start}")
 
 
 class PriceService:
@@ -84,6 +95,8 @@ class PriceService:
         today = self._clock().astimezone(NEW_YORK).date()
         request = FetchRequest(ticker=ticker, start=today - HISTORY, end=today - timedelta(days=1))
         bars = [bar for bar in self._price_provider.fetch_prices(request) if bar.trade_date < today]
+        for bar in bars:
+            _check_session_date(bar.trade_date, request.start)
         return bars, list(self._action_provider.fetch_actions(ticker))
 
     def _store(

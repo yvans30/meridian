@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 
 from meridian.domain.models import AssetInfo, CorporateAction, PriceRecord
-from meridian.prices.service import PriceService, UnknownTicker
+from meridian.prices.service import InvalidProviderData, PriceService, UnknownTicker
 from meridian.providers.base import UnsupportedAsset
 from meridian.providers.massive import MassiveError
 from meridian.repositories.postgres import (
@@ -67,6 +67,16 @@ def test_today_is_the_new_york_date(conn):
     result = make_service(conn, market, datetime(2025, 11, 19, 2, tzinfo=UTC)).add("ZZT")
     assert (market.calls[1].end, result.prices_inserted) == (date(2025, 11, 17), 0)
     assert "no prices returned" in result.warnings
+
+
+@pytest.mark.parametrize("day", [date(2025, 11, 15), date(2025, 11, 16), date(2023, 11, 17)])
+def test_a_weekend_or_too_old_bar_fails_the_stock_and_writes_nothing(conn, day):
+    market = FakeMarket([bar(14), PriceRecord(trade_date=day, close=Decimal("100"))], [split(17)])
+    with pytest.raises(InvalidProviderData, match=day.isoformat()):
+        make_service(conn, market).add("ZZT")
+    assert conn.execute("select count(*) from assets where ticker = 'ZZT'").fetchone()[0] == 0
+    assert (count(conn, "prices"), count(conn, "corporate_actions")) == (0, 0)
+    assert conn.execute("select status from ingestion_runs").fetchall() == [("failed",)]
 
 
 def test_second_refresh_changes_nothing(conn):
