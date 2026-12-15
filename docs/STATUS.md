@@ -4,7 +4,7 @@ _Dernière mise à jour : 2026-12-15_
 
 ## Phase actuelle
 
-**Sous-projet 1 (socle de données) livré et fusionné dans `main`. Sous-projet 2a (prix réels) implémenté, preuve sur données réelles à faire.**
+**Sous-projet 1 (socle de données) livré et fusionné dans `main`. Sous-projet 2a (prix réels) livré. Sous-projet 2b (moteur d'agrégation) à brainstormer.**
 
 Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés depuis FRED, un second passage n'ajoute rien, et le T1 2020 vaut 18987.877 au 2020-05-01 contre 19010.848 au 2020-12-31.
 
@@ -29,7 +29,7 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 ## Prochaine action
 
-Faire la preuve du 2a sur données réelles (tâche 6, étape 5 du plan) avec `MASSIVE_API_KEY` dans `.env` : NFLX cote 1112.17 au 2025-11-14, split de ratio 10 au 2025-11-17, aucun changement au second passage. Ensuite, brainstormer le 2b (moteur d'agrégation). Une question ou une décision à la fois.
+Brainstormer le 2b (moteur d'agrégation). Une question ou une décision à la fois.
 
 ## Décisions de schéma prises (2026-10-13)
 
@@ -48,7 +48,7 @@ Faire la preuve du 2a sur données réelles (tâche 6, étape 5 du plan) avec `M
 
 Backend Python + PostgreSQL dans `backend/` : schéma, vue `v_observations`, repositories, requêtes as-of, service d'ingestion, `FredProvider` et commande `python -m meridian.ingest`.
 
-Prix réels (2a) : tables `corporate_actions` et d'audit, `MassiveProvider`, service des prix et commandes `python -m meridian.market add|refresh`. Testé sans appel à l'API réelle.
+Prix réels (2a) : tables `corporate_actions` et d'audit, `MassiveProvider`, service des prix et commandes `python -m meridian.market add|refresh`. Preuve du 2026-12-15 sur données réelles : 500 séances NFLX, 3 splits, second passage sans effet. Elle a révélé des séances datées un jour trop tôt (horodatages Massive à 02:00 UTC), corrigé : la date de séance est la date UTC.
 
 ## Questions ouvertes
 
