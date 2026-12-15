@@ -4,7 +4,7 @@ _Dernière mise à jour : 2026-12-15_
 
 ## Phase actuelle
 
-**Sous-projet 1 (socle de données) livré et fusionné dans `main`. Sous-projet 2a (prix réels) en planification.**
+**Sous-projet 1 (socle de données) livré et fusionné dans `main`. Sous-projet 2a (prix réels) implémenté, preuve sur données réelles à faire.**
 
 Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés depuis FRED, un second passage n'ajoute rien, et le T1 2020 vaut 18987.877 au 2020-05-01 contre 19010.848 au 2020-12-31.
 
@@ -15,7 +15,7 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 - [x] Nom choisi : **Meridian**
 - [x] Cadrage : plan C (pour soi d'abord, frontières propres ensuite)
 - [x] Critère de stack : choisie sur le besoin, pas sur la familiarité
-- [x] Sources de données : gratuit d'abord, derrière une interface `Provider`
+- [x] Sources de données : gratuit d'abord, derrière des interfaces par type (`ObservationProvider`, `PriceProvider`, `CorporateActionProvider` et `AssetDirectory`)
 - [x] Approche d'agrégation : à la volée en SQL, matérialisation seulement après mesure
 - [x] Découpage en 4 sous-projets validé (`docs/ROADMAP.md`)
 - [x] Fichiers de passation créés (`CLAUDE.md`, `AGENTS.md`, `docs/*`)
@@ -29,7 +29,7 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 ## Prochaine action
 
-Spec du 2a approuvée (`docs/superpowers/specs/2026-12-15-real-prices-design.md`, D14 à D20). Écrire le plan. Une question ou une décision à la fois.
+Faire la preuve du 2a sur données réelles (tâche 6, étape 5 du plan) avec `MASSIVE_API_KEY` dans `.env` : NFLX cote 1112.17 au 2025-11-14, split de ratio 10 au 2025-11-17, aucun changement au second passage. Ensuite, brainstormer le 2b (moteur d'agrégation). Une question ou une décision à la fois.
 
 ## Décisions de schéma prises (2026-10-13)
 
@@ -47,6 +47,8 @@ Spec du 2a approuvée (`docs/superpowers/specs/2026-12-15-real-prices-design.md`
 ## Code produit
 
 Backend Python + PostgreSQL dans `backend/` : schéma, vue `v_observations`, repositories, requêtes as-of, service d'ingestion, `FredProvider` et commande `python -m meridian.ingest`.
+
+Prix réels (2a) : tables `corporate_actions` et d'audit, `MassiveProvider`, service des prix et commandes `python -m meridian.market add|refresh`. Testé sans appel à l'API réelle.
 
 ## Questions ouvertes
 

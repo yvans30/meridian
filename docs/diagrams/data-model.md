@@ -126,11 +126,11 @@ flowchart LR
 
 Dans `v_observations`, un prix a `published_at` = fin du jour UTC de `trade_date` et `revision_number` = 0.
 
-Prix et splits (sous-projet « prix réels », code pas encore écrit) :
+Prix et splits (sous-projet « prix réels ») :
 
 ```mermaid
 flowchart LR
-    CLI[commandes add / refresh] --> SVC[Service des prix]
+    CLI[meridian.market add / refresh] --> SVC[PriceService]
     SVC --> AD[AssetDirectory]
     SVC --> PP[PriceProvider]
     SVC --> CA[CorporateActionProvider]

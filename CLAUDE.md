@@ -40,7 +40,7 @@ On suit le flux des skills `superpowers` : brainstorming → spec écrite (`docs
 
 - Construire d'abord pour l'utilisateur seul, avec des frontières propres pour ouvrir ensuite à d'autres.
 - Stack proposée : PostgreSQL au centre, Python (ingestion + FastAPI), Angular. À valider dans la spec du sous-projet 1.
-- Sources de données gratuites d'abord, derrière une interface `Provider`.
+- Sources de données gratuites d'abord, derrière des interfaces par type (`ObservationProvider`, `PriceProvider`, `CorporateActionProvider` et `AssetDirectory`).
 - Agrégation calculée à la volée en SQL (une fonction par méthode d'agrégation). On ne matérialise qu'après mesure d'un problème de performance.
 - Modèle bitemporel : chaque observation porte sa date de mesure ET sa date de publication (`published_at`), plus un versionnage des révisions.
 

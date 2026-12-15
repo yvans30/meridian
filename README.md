@@ -6,7 +6,7 @@ Matrice métriques × temps pour explorer un actif financier. Voir `CLAUDE.md` e
 
 ```bash
 brew install dbmate
-cp .env.example .env                  # puis renseigner FRED_API_KEY
+cp .env.example .env                  # puis renseigner FRED_API_KEY et MASSIVE_API_KEY
 docker compose up -d db
 dbmate up
 python3 -m venv backend/.venv && source backend/.venv/bin/activate
@@ -21,3 +21,12 @@ Ingestion : dbmate lit `.env` lui-même, pas la commande Python. Exporter les va
 set -a; source .env; set +a
 python -m meridian.ingest US_GDP
 ```
+
+Cours et splits (actions et ETF américains cotés en USD), mêmes variables exportées :
+
+```bash
+python -m meridian.market add NFLX    # commence à suivre NFLX et charge deux ans de cours et ses splits
+python -m meridian.market refresh     # actualise toutes les actions suivies (ou une seule : refresh NFLX)
+```
+
+Code de sortie : 0 si tout a réussi, 1 si au moins une action a échoué, 2 s'il manque une variable d'environnement.
