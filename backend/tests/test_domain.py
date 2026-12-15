@@ -4,7 +4,9 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from meridian.domain.models import AsOfQuery, FetchRequest, NormalizedRecord
+from meridian.domain.models import (
+    AsOfQuery, AssetInfo, CorporateAction, FetchRequest, NormalizedRecord, PriceRecord, SyncResult,
+)
 
 UTC = timezone.utc
 
@@ -64,3 +66,45 @@ def test_non_finite_values_are_rejected(value):
         record(value=Decimal(value))
     with pytest.raises(ValidationError):
         record(value=value)
+
+
+@pytest.mark.parametrize("close", ["0", "-1", "NaN", "Infinity"])
+def test_price_record_rejects_impossible_close(close):
+    with pytest.raises(ValidationError):
+        PriceRecord(trade_date=date(2025, 3, 3), close=Decimal(close))
+
+
+def test_price_record_volume_is_optional():
+    assert PriceRecord(trade_date=date(2025, 3, 3), close=Decimal("1")).volume is None
+
+
+@pytest.mark.parametrize("volume", ["-1", "NaN", "Infinity"])
+def test_price_record_rejects_impossible_volume(volume):
+    with pytest.raises(ValidationError):
+        PriceRecord(trade_date=date(2025, 3, 3), close=Decimal("1"), volume=Decimal(volume))
+
+
+def test_price_record_accepts_a_zero_volume():
+    assert PriceRecord(trade_date=date(2025, 3, 3), close=Decimal("1"), volume=Decimal("0")).volume == 0
+
+
+def test_split_ratio_must_be_positive():
+    with pytest.raises(ValidationError):
+        CorporateAction(ex_date=date(2025, 11, 17), action_type="split", ratio=Decimal("0"))
+
+
+@pytest.mark.parametrize("ratio", ["-2", "NaN", "Infinity"])
+def test_split_ratio_rejects_impossible_values(ratio):
+    with pytest.raises(ValidationError):
+        CorporateAction(ex_date=date(2025, 11, 17), action_type="split", ratio=Decimal(ratio))
+
+
+def test_asset_info_rejects_other_asset_types():
+    with pytest.raises(ValidationError):
+        AssetInfo(ticker="X", name="X", asset_type="BOND", country="US", currency="USD")
+
+
+def test_sync_result_has_no_warnings_by_default():
+    result = SyncResult(ticker="NVDA", run_id=1, prices_inserted=0, prices_updated=0, actions_inserted=0,
+                        actions_updated=0, actions_deleted=0)
+    assert result.warnings == ()

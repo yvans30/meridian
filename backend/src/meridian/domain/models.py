@@ -6,6 +6,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 
 PublishedAtSource = Literal["source", "collected"]
 AsOfMode = Literal["strict", "soft"]
+ActionType = Literal["split"]
+AssetType = Literal["STOCK", "ETF"]
 
 
 class Frozen(BaseModel):
@@ -66,6 +68,26 @@ class FetchRequest(Frozen):
     end: date | None = None
 
 
+class PriceRecord(Frozen):
+    trade_date: date
+    close: Decimal = Field(gt=0, allow_inf_nan=False)
+    volume: Decimal | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+
+class CorporateAction(Frozen):
+    ex_date: date
+    action_type: ActionType
+    ratio: Decimal = Field(gt=0, allow_inf_nan=False)
+
+
+class AssetInfo(Frozen):
+    ticker: str
+    name: str
+    asset_type: AssetType
+    country: str
+    currency: str
+
+
 class AsOfQuery(Frozen):
     ticker: str
     metric_code: str
@@ -86,3 +108,14 @@ class IngestionResult(Frozen):
     run_id: int
     inserted: int
     skipped: int
+
+
+class SyncResult(Frozen):
+    ticker: str
+    run_id: int
+    prices_inserted: int
+    prices_updated: int
+    actions_inserted: int
+    actions_updated: int
+    actions_deleted: int
+    warnings: tuple[str, ...] = ()

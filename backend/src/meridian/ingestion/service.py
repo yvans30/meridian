@@ -2,7 +2,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from meridian.domain.models import FetchRequest, IngestionResult, NormalizedRecord
-from meridian.providers.base import Provider
+from meridian.providers.base import ObservationProvider
 from meridian.repositories.ports import (
     AssetRepository, IngestionRunRepository, MetricRepository, ObservationRepository, SourceRepository,
 )
@@ -22,7 +22,7 @@ class IngestionService:
         self._asset_ids: dict[str, int] = {}
         self._metric_ids: dict[str, int] = {}
 
-    def run(self, provider: Provider, request: FetchRequest) -> IngestionResult:
+    def run(self, provider: ObservationProvider, request: FetchRequest) -> IngestionResult:
         source = self._sources.get_by_provider(provider.name)
         if source is None:
             raise UnknownReference(f"source {provider.name!r}")
@@ -37,7 +37,7 @@ class IngestionService:
         self._runs.finish(run_id, "succeeded")
         return IngestionResult(run_id=run_id, inserted=inserted, skipped=skipped)
 
-    def _ingest(self, provider: Provider, request: FetchRequest, source_id: int) -> tuple[int, int]:
+    def _ingest(self, provider: ObservationProvider, request: FetchRequest, source_id: int) -> tuple[int, int]:
         now = self._clock()
         records = sorted(provider.fetch(request), key=lambda record: record.published_at or now)
         inserted = skipped = 0
