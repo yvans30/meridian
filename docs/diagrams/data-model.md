@@ -1,6 +1,6 @@
-# Modèle de données — sous-projet 1 (socle)
+# Modèle de données — socle et prix réels
 
-_État : décisions D7 à D10 prises (prix bruts dans `prices`, vue unifiée, ingestion idempotente). Mis à jour le 2026-10-16._
+_État : décisions D7 à D10 prises (prix bruts dans `prices`, vue unifiée, ingestion idempotente). Actions sur titres et audit des prix ajoutés le 2026-12-15._
 
 ```mermaid
 erDiagram
@@ -8,6 +8,10 @@ erDiagram
     SOURCES ||--o{ PRICES : provides
     ASSETS ||--o{ OBSERVATIONS : has
     ASSETS ||--o{ PRICES : has
+    SOURCES ||--o{ CORPORATE_ACTIONS : provides
+    ASSETS ||--o{ CORPORATE_ACTIONS : has
+    ASSETS ||--o{ PRICE_REVISIONS : "audited on"
+    ASSETS ||--o{ CORPORATE_ACTION_REVISIONS : "audited on"
     METRICS ||--o{ OBSERVATIONS : measures
     OBSERVATIONS ||--o{ OBSERVATION_VINTAGES : "revised as"
 
@@ -42,6 +46,35 @@ erDiagram
         numeric close
         numeric volume
     }
+    CORPORATE_ACTIONS {
+        int asset_id PK
+        date ex_date PK
+        text action_type PK "split"
+        int source_id FK
+        numeric ratio "new shares per old one"
+        numeric amount "null for a split"
+    }
+    PRICE_REVISIONS {
+        bigint id PK
+        int asset_id FK
+        date trade_date
+        text operation "update | delete"
+        numeric old_close
+        numeric old_volume
+        numeric new_close "null if delete"
+        numeric new_volume "null if delete"
+        timestamptz changed_at
+    }
+    CORPORATE_ACTION_REVISIONS {
+        bigint id PK
+        int asset_id FK
+        date ex_date
+        text action_type
+        text operation "update | delete"
+        numeric old_ratio
+        numeric new_ratio "null if delete"
+        timestamptz changed_at
+    }
     OBSERVATIONS {
         bigint id PK
         int asset_id FK
@@ -69,6 +102,8 @@ erDiagram
     }
 ```
 
+Les tables `*_revisions` sont remplies par trigger : `price_revisions` à chaque `DELETE` et à chaque `UPDATE` qui change `close` ou `volume`, `corporate_action_revisions` à chaque `DELETE` et à chaque `UPDATE` qui change `ratio`.
+
 ## Chemin de lecture
 
 ```mermaid
@@ -83,15 +118,28 @@ flowchart LR
 flowchart LR
     FRED[FRED / ALFRED] --> P1[FredProvider]
     EDGAR[SEC EDGAR] --> P2[EdgarProvider (non construit)]
-    PRICE[Source de prix] --> P3[PriceProvider (non construit)]
     P1 --> N[Données normalisées]
     P2 --> N
-    P3 --> N
     N --> ING[Ingestion]
     ING --> DB[(PostgreSQL)]
 ```
 
 Dans `v_observations`, un prix a `published_at` = fin du jour UTC de `trade_date` et `revision_number` = 0.
+
+Prix et splits (sous-projet « prix réels », code pas encore écrit) :
+
+```mermaid
+flowchart LR
+    CLI[commandes add / refresh] --> SVC[Service des prix]
+    SVC --> AD[AssetDirectory]
+    SVC --> PP[PriceProvider]
+    SVC --> CA[CorporateActionProvider]
+    AD -.-> M[MassiveProvider]
+    PP -.-> M
+    CA -.-> M
+    M --> API[API Massive]
+    SVC --> REPO[Repositories] --> DB[(PostgreSQL)]
+```
 
 ## Lecture « as-of » (que savait-on à la date D)
 
