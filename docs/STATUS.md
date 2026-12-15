@@ -1,12 +1,12 @@
 # État du projet
 
-_Dernière mise à jour : 2026-10-16_
+_Dernière mise à jour : 2026-12-15_
 
 ## Phase actuelle
 
-**Sous-projet 1 (socle de données) implémenté, 9 tâches relues. Sous-projet 2 (moteur d'agrégation) à brainstormer.**
+**Sous-projet 1 (socle de données) livré et fusionné dans `main`. Sous-projet 2a (prix réels) en planification.**
 
-La preuve sur données réelles (étape 5 de la tâche 9) reste à lancer par l'utilisateur : clé API FRED dans `.env`, exporter les variables (`set -a; source .env; set +a`, la commande Python ne lit pas `.env`, dbmate si), puis `python -m meridian.ingest US_GDP`.
+Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés depuis FRED, un second passage n'ajoute rien, et le T1 2020 vaut 18987.877 au 2020-05-01 contre 19010.848 au 2020-12-31.
 
 ## Fait
 
@@ -29,7 +29,7 @@ La preuve sur données réelles (étape 5 de la tâche 9) reste à lancer par l'
 
 ## Prochaine action
 
-Lancer la preuve sur données réelles (clé FRED requise), puis brainstormer le sous-projet 2 (moteur d'agrégation). Une question ou une décision à la fois.
+Spec du 2a approuvée (`docs/superpowers/specs/2026-12-15-real-prices-design.md`, D14 à D20). Écrire le plan. Une question ou une décision à la fois.
 
 ## Décisions de schéma prises (2026-10-13)
 
@@ -50,7 +50,7 @@ Backend Python + PostgreSQL dans `backend/` : schéma, vue `v_observations`, rep
 
 ## Questions ouvertes
 
-- Prix brut ou ajusté pour les rendements (entrée du sous-projet 2)
+- Changements d'année de base du PIB réel : les vintages d'un même trimestre ne sont pas toujours comparables entre eux (entrée du sous-projet 2)
 - Performance d'ingestion sur de gros volumes (à mesurer)
 - Dates antérieures à ALFRED : comment représenter les vintages avant la couverture d'ALFRED
 - Conditions d'usage exactes des sources de prix gratuites : à vérifier avant de s'y fier

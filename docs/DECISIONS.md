@@ -125,3 +125,50 @@ _2026-10-16 · statut : active_
 - **Alternatives écartées :** Flyway (demande la JVM ou son image Docker dans un projet Python ; choix de familiarité, pas de besoin) ; Alembic (pensé pour SQLAlchemy, le SQL brut n'est pas son usage naturel).
 - **Raison (utilisateur) :** cohérent avec D12.
 - **Compromis :** outil moins répandu qu'Alembic ou Flyway, avec moins de ressources en ligne.
+
+## D14 — Le sous-projet 2 est coupé en 2a (prix réels) puis 2b (moteur d'agrégation)
+_2026-12-15 · statut : active (précise D6)_
+
+- **Décision :** 2a ingère les cours bruts et les splits réels, 2b construit l'ajustement et l'agrégation.
+- **Raison (utilisateur) :** ne pas prendre des décisions de confort sur des données arrangées. Repli sur des prix fictifs seulement si aucun fournisseur ne convient.
+- **Compromis :** un cycle spec → plan → code de plus.
+
+## D15 — Massive (ex-Polygon) pour les prix, offre gratuite
+_2026-12-15 · statut : active_
+
+- **Décision :** `MassiveProvider` pour les cours quotidiens bruts (`adjusted=false`) et les splits.
+- **Alternatives écartées :** Tiingo (conservation en base interdite en gratuit), EODHD (1 an d'historique), Twelve Data (pas de splits en gratuit).
+- **Vérifié par appels réels :** 500 séances (2024-12-16 à 2026-12-14), split NFLX 10:1 du 2025-11-17.
+- **Compromis :** usage personnel seulement, et les conditions demandent de supprimer les données à l'expiration de l'abonnement.
+
+## D16 — Prix bruts stockés, splits à part, ajustement à la lecture
+_2026-12-15 · statut : active (ferme la question ouverte de D8)_
+
+- **Décision :** table `corporate_actions(asset_id, ex_date, action_type, ratio, amount)`, limitée au type `split` pour l'instant. SQL ajuste à la lecture, avec les seuls splits déjà exécutés à la date demandée.
+- **Raison (utilisateur) :** moins de lignes à réécrire, et on stocke l'histoire, pas seulement la fin du livre.
+- **Alternatives écartées :** stocker le prix ajusté, ou les deux.
+
+## D17 — Une interface de source par type de donnée
+_2026-12-15 · statut : active_
+
+- **Décision :** `ObservationProvider`, `PriceProvider` et `CorporateActionProvider` séparées (ségrégation des interfaces). Pas d'interface pour les besoins sans cas réel (dividendes, calendrier fiscal, devises).
+
+## D18 — Une correction de cours écrase la valeur, avec un audit par trigger
+_2026-12-15 · statut : active (amende D8)_
+
+- **Décision :** `UPDATE` sur `prices`, ancienne valeur archivée par trigger dans `price_revisions`. L'as-of ignore cette archive.
+- **Alternatives écartées :** ignorer et signaler ; as-of qui consulte l'archive (reste possible plus tard, rien n'est perdu).
+- **Compromis :** après une correction, l'as-of d'un prix présente une valeur qu'on ne connaissait pas encore.
+
+## D19 — Les actifs s'ajoutent par un service, pas par une migration
+_2026-12-15 · statut : active_
+
+- **Décision :** commande `add <TICKER>` en 2a ; l'API et l'IHM appelleront le même service plus tard.
+- **Raison :** les actions suivies sont des données d'usage, pas une partie de l'application.
+
+## D20 — La liste des splits du fournisseur fait foi
+_2026-12-15 · statut : active_
+
+- **Décision :** `refresh` synchronise les splits de l'actif (insertion, mise à jour, suppression), les anciennes lignes étant archivées par trigger. Aucune suppression sur une réponse vide ou incomplète.
+- **Alternatives écartées :** synchroniser le futur seulement (doublon si une date passée est corrigée) ; signaler sans effacer (correction manuelle).
+- **Raison :** un split déplacé et conservé deux fois fausserait l'ajustement d'un facteur égal au ratio.
