@@ -231,7 +231,7 @@ def provider(*responses, seen=None, sleeps=None):
 
 WINDOW = FetchRequest(ticker="NFLX", start=date(2025, 11, 13), end=date(2025, 11, 18))
 
-def test_bars_are_raw_exact_and_dated_in_new_york():
+def test_bars_are_raw_exact_and_dated_in_utc():
     seen = []
     body = '{"status": "DELAYED", "results": [{"c": 1112.17, "v": 4.760713e+06, "t": %d}, {"c": 1, "t": %d}]}'
     records = list(provider((200, body % (NOV_14, NOV_14 + 86_400_000)), seen=seen).fetch_prices(WINDOW))
@@ -276,7 +276,10 @@ def test_lookup_maps_types_and_refuses_the_rest():
 ```
 
 - [ ] **Step 2: Run** `.venv/bin/pytest tests/test_massive_provider.py -v` — Expected: FAIL, `ModuleNotFoundError`.
-- [ ] **Step 3: Implement** un seul `_get` pour les trois appels (en-tête, 429, erreurs réseau et HTTP levées `from None` sans URL, `json.loads(..., parse_float=Decimal)`, contrôle de l'hôte de `next_url`). `country="USA"`, `currency="USD"`. `trade_date` = date de `t` dans `ZoneInfo("America/New_York")`.
+- [ ] **Step 3: Implement** un seul `_get` pour les trois appels (en-tête, 429, erreurs réseau et HTTP levées `from
+  None` sans URL, `json.loads(..., parse_float=Decimal)`, contrôle de l'hôte de `next_url`). `country="USA"`,
+  `currency="USD"`. `trade_date` = date UTC de `t` : Massive horodate à 04:00 ou 05:00 UTC, mais à 02:00 UTC les barres
+  récentes (la veille à New York).
 - [ ] **Step 4: Run** `.venv/bin/pytest -q && .venv/bin/ruff check .` — Expected: tout passe.
 - [ ] **Step 5: Commit** `feat: add Massive provider for prices, splits and asset lookup`
 

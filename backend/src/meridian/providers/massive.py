@@ -1,17 +1,15 @@
 import json
 import time
 from collections.abc import Callable, Iterator
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from urllib.parse import quote
-from zoneinfo import ZoneInfo
 
 import httpx
 
 from meridian.domain.models import AssetInfo, CorporateAction, FetchRequest, PriceRecord
 from meridian.providers.base import UnsupportedAsset
 
-NEW_YORK = ZoneInfo("America/New_York")
 ASSET_TYPES = {"CS": "STOCK", "ETF": "ETF"}
 RATE_LIMIT_RETRIES = 3
 RATE_LIMIT_WAIT_SECONDS = 20
@@ -56,7 +54,8 @@ class MassiveProvider:
         url = (f"{self._base_url}/v2/aggs/ticker/{quote(request.ticker, safe='')}/range/1/day/"
                f"{request.start.isoformat()}/{request.end.isoformat()}")
         for bar in self._results(url, {"adjusted": "false", "limit": 50000}, f"prices for {request.ticker}"):
-            trade_date = datetime.fromtimestamp(int(bar["t"]) / 1000, NEW_YORK).date()
+            # Massive stamps some bars at 02:00 UTC, still the previous day in New York.
+            trade_date = datetime.fromtimestamp(int(bar["t"]) / 1000, UTC).date()
             yield PriceRecord(trade_date=trade_date, close=bar["c"], volume=bar.get("v"))
 
     def fetch_actions(self, ticker: str) -> Iterator[CorporateAction]:

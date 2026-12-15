@@ -31,7 +31,7 @@ def details(kind="CS", locale="us", currency="usd"):
     return 200, {"status": "OK", "results": result}
 
 
-def test_bars_are_raw_exact_and_dated_in_new_york():
+def test_bars_are_raw_exact_and_dated_in_utc():
     seen = []
     body = '{"status": "DELAYED", "results": [{"c": 1112.17, "v": 4.760713e+06, "t": %d}, {"c": 1, "t": %d}]}'
     records = list(provider((200, body % (NOV_14, NOV_14 + 86_400_000)), seen=seen).fetch_prices(WINDOW))
@@ -42,10 +42,11 @@ def test_bars_are_raw_exact_and_dated_in_new_york():
     assert "secret" not in str(seen[0].url)
 
 
-def test_a_late_utc_timestamp_keeps_the_new_york_date():
-    nov_15_at_2am_utc = NOV_14 + 21 * 3_600_000
-    body = {"status": "OK", "results": [{"c": 1, "t": nov_15_at_2am_utc}]}
-    assert [r.trade_date for r in provider((200, body)).fetch_prices(WINDOW)] == [date(2025, 11, 14)]
+@pytest.mark.parametrize(("timestamp", "session"), [
+    (1797213600000, date(2026, 12, 14)), (NOV_14, date(2025, 11, 14))])
+def test_the_session_date_is_the_utc_date_for_both_timestamp_shapes(timestamp, session):
+    body = {"status": "OK", "results": [{"c": 1, "t": timestamp}]}
+    assert [r.trade_date for r in provider((200, body)).fetch_prices(WINDOW)] == [session]
 
 
 def test_prices_require_a_start_and_an_end():

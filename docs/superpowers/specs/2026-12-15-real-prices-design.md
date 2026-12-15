@@ -151,7 +151,9 @@ Base `https://api.massive.com`, clé `MASSIVE_API_KEY` lue dans l'environnement,
 | Splits | `/v3/reference/splits?ticker={t}` | oui |
 | Description d'un actif | `/v3/reference/tickers/{t}` | **non, à vérifier avant de coder** |
 
-- `c` = clôture, `v` = volume, `t` = millisecondes ; la date de séance est celle de `t` à New York.
+- `c` = clôture, `v` = volume, `t` = millisecondes ; la date de séance est la date UTC de `t`. Deux formes observées :
+  04:00 ou 05:00 UTC (minuit à New York) pour la plupart des barres, 02:00 UTC pour les récentes, soit 21:00 la
+  veille à New York : la date de New York les décalait d'un jour.
 - `ratio = split_to / split_from`, `ex_date = execution_date`.
 - Les nombres sont lus en `Decimal`, jamais en `float`.
 - Le statut `DELAYED` est normal en gratuit. Les pages suivantes (`next_url`) sont suivies.
