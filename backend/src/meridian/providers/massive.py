@@ -67,10 +67,13 @@ class MassiveProvider:
                 ex_date=date.fromisoformat(split["execution_date"]), action_type="split", ratio=ratio)
 
     def _results(self, url: str, params: dict | None, label: str) -> Iterator[dict]:
+        first_page = True
         while url:
             payload = self._get(url, params, label)
+            if not first_page and "results" not in payload:
+                raise MassiveError(f"Massive {label} returned a next page without results")
             yield from payload.get("results", [])
-            url, params = payload.get("next_url"), None
+            url, params, first_page = payload.get("next_url"), None, False
             if url:
                 self._check_origin(url, label)
 

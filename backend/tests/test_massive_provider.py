@@ -124,3 +124,11 @@ def test_a_ticker_cannot_change_the_request_path():
     seen = []
     assert provider((404, {}), seen=seen).lookup("A/../B?x=1") is None
     assert seen[0].url.raw_path == b"/v3/reference/tickers/A%2F..%2FB%3Fx%3D1"
+
+
+def test_a_next_page_without_results_raises_instead_of_truncating():
+    split = {"execution_date": "2004-02-12", "split_from": 1, "split_to": 2}
+    first = {"status": "OK", "results": [split], "next_url": "https://api.massive.com/v3/reference/splits?cursor=a"}
+    with pytest.raises(MassiveError):
+        list(provider((200, first), (200, {"status": "OK"})).fetch_actions("NFLX"))
+    assert list(provider((200, {"status": "OK"})).fetch_actions("NFLX")) == []
