@@ -130,12 +130,16 @@ est suivi s'il est de type `STOCK` ou `ETF`. **(proposé)** Une action en échec
 absente de la réponse n'est **jamais** supprimée : la fenêtre gratuite de deux ans glisse, nos données restent.
 
 **Splits** : on enregistre tous ceux que Massive renvoie, y compris anciens ou annoncés pour plus tard.
-La liste de Massive fait foi pour l'actif : on insère les nouveaux, on écrase un ratio différent, et on supprime les splits de la source `massive` qu'elle ne renvoie plus (une date corrigée = une suppression et un ajout). Le trigger archive. La synchronisation n'a lieu qu'après lecture complète de toutes les pages, et **jamais sur une réponse vide** : on le signale alors, sans rien effacer.
+La liste de Massive fait foi pour l'actif : on insère les nouveaux, on écrase un ratio différent, et on supprime les
+splits de la source `massive` qu'elle ne renvoie plus (une date corrigée = une suppression et un ajout). Le trigger
+archive. La synchronisation n'a lieu qu'après lecture complète de toutes les pages, et **jamais sur une réponse vide** :
+on le signale alors, sans rien effacer.
 
 **Séance du jour** **(proposé)** : on ne charge que les dates antérieures à aujourd'hui (heure de New York), pour ne pas
 stocker une clôture provisoire.
 
-**Réponses refusées** : une barre de week-end ou antérieure à la fenêtre demandée, un split en double (même date) ou d'un
+**Réponses refusées** : une barre de week-end ou antérieure à la fenêtre demandée, un split en double (même date) ou
+d'un
 autre ticker font échouer l'action, sans rien écrire.
 
 **Actifs acceptés** **(proposé)** : actions ordinaires (`STOCK`) et `ETF` américains, en USD. Le reste est refusé.
@@ -159,14 +163,15 @@ Base `https://api.massive.com`, clé `MASSIVE_API_KEY` lue dans l'environnement,
   veille à New York : la date de New York les décalait d'un jour.
 - `ratio = split_to / split_from`, `ex_date = execution_date`.
 - Les nombres sont lus en `Decimal`, jamais en `float`.
-- Le statut `DELAYED` est normal en gratuit. Les pages suivantes (`next_url`) sont suivies.
+- Le statut `DELAYED` est normal en gratuit. Les pages suivantes (`next_url`) sont suivies, 100 au plus.
 - **(proposé)** Quota de 5 appels par minute : sur un HTTP 429, le provider attend puis réessaie, trois fois au plus. Ce
   n'est pas une file de retry (D10).
 
 ## 8. Tests
 
 Mêmes règles que D11. Réponses HTTP enregistrées ou fabriquées à la forme de Massive, PostgreSQL jetable. À couvrir :
-split, split déplacé ou retiré, réponse vide ou interrompue, séance du jour ignorée, ticker inconnu sans trace, rechargement sans effet, correction archivée, suppression
+split, split déplacé ou retiré, réponse vide ou interrompue, séance du jour ignorée, ticker inconnu sans trace,
+rechargement sans effet, correction archivée, suppression
 archivée, séance disparue conservée, 429, clé absente des messages d'erreur.
 
 ## 9. Limites connues
@@ -175,6 +180,7 @@ archivée, séance disparue conservée, 429, clé absente des messages d'erreur.
   séance. Accepté tant que Meridian décrit le passé ; à revoir (archive lue par l'as-of) si les corrections sont
   fréquentes.
 - **Dernier split annulé** : si c'était le seul, la réponse est vide et la ligne reste. Elle se retire à la main.
-- **Licence** : usage personnel seulement. Les conditions de Massive demandent de supprimer les données à l'expiration de
+- **Licence** : usage personnel seulement. Les conditions de Massive demandent de supprimer les données à l'expiration
+de
   l'abonnement ; leur effet sur les jours sortis de la fenêtre de deux ans n'est pas établi.
 - **Pour le 2b** : un prix vu à la date D ne s'ajuste que des splits exécutés à D.
