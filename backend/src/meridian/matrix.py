@@ -40,7 +40,8 @@ def render(matrix: Matrix) -> str:
     table = [["", *(header(period, matrix.granularity) for period in matrix.periods)]]
     for row in matrix.rows:
         scale = SCALES.get(row.key, 1)
-        table.append([row.label, *("-" if value is None else f"{value / scale:.2f}" for value in row.values)])
+        label = f"{row.label} (millions)" if row.key in SCALES else row.label
+        table.append([label, *("-" if value is None else f"{value / scale:.2f}" for value in row.values)])
     widths = [max(len(line[column]) for line in table) for column in range(len(table[0]))]
     lines = (line[0].ljust(widths[0]) + "".join(f"  {cell:>{width}}" for cell, width in zip(line[1:], widths[1:]))
              for line in table)

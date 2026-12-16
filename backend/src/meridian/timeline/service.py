@@ -16,19 +16,20 @@ class NoPrices(Exception):
 class Row(NamedTuple):
     key: str
     label: str
+    unit: str
     series: str | None = None
     daily: bool = False
 
 
 ROWS = (
-    Row("close", "Clôture ajustée"),
-    Row("return", "Rendement %"),
-    Row("spread", "Écart au S&P 500 (points)"),
-    Row("volume", "Volume ajusté (millions)"),
-    Row("fed_funds", "Taux Fed %", "US_FED_FUNDS"),
-    Row("us10y", "Taux 10 ans %", "US10Y", daily=True),
-    Row("inflation", "Inflation sur un an %", "US_CPI_NSA"),
-    Row("unemployment", "Chômage %", "US_UNEMPLOYMENT"),
+    Row("close", "Clôture ajustée", "usd"),
+    Row("return", "Rendement %", "percent"),
+    Row("spread", "Écart au S&P 500 (points)", "points"),
+    Row("volume", "Volume ajusté", "shares"),
+    Row("fed_funds", "Taux Fed %", "percent", "US_FED_FUNDS"),
+    Row("us10y", "Taux 10 ans %", "percent", "US10Y", daily=True),
+    Row("inflation", "Inflation sur un an %", "percent", "US_CPI_NSA"),
+    Row("unemployment", "Chômage %", "percent", "US_UNEMPLOYMENT"),
 )
 
 
@@ -36,15 +37,17 @@ def build_matrix(
     conn: psycopg.Connection, ticker: str, granularity: str, count: int, until: date | None, today: date
 ) -> Matrix:
     ticker = ticker.upper()
-    params = {"asset_id": _asset_id(conn, ticker), "benchmark_id": _asset_id(conn, BENCHMARK),
+    asset_id = tracked_asset_id(conn, ticker)
+    params = {"asset_id": asset_id, "benchmark_id": _asset_id(conn, BENCHMARK),
               "granularity": granularity, "count": count, "until": until, "today": today}
     periods = tuple(
         MatrixPeriod(start=start, end=end, partial=partial) for start, end, partial in conn.execute(
             "select * from matrix_periods(%(asset_id)s, %(granularity)s, %(count)s, %(until)s, %(today)s)", params))
     if not periods:
-        raise NoPrices(f"no prices for {ticker}" + (f" up to {until}" if until else ""))
+        raise NoPrices(f"no prices for {ticker} up to {until}")
     rows = tuple(
-        MatrixRow(key=row.key, label=row.label, values=_values(conn, row.key, periods, params)) for row in ROWS)
+        MatrixRow(key=row.key, label=row.label, unit=row.unit, values=_values(conn, row.key, periods, params))
+        for row in ROWS)
     return Matrix(ticker=ticker, granularity=granularity, periods=periods, rows=rows,
                   warnings=_warnings(conn, rows, params["benchmark_id"], periods, granularity, today))
 
@@ -52,6 +55,15 @@ def build_matrix(
 def _asset_id(conn: psycopg.Connection, ticker: str) -> int | None:
     found = conn.execute("select id from assets where ticker = %s", [ticker]).fetchone()
     return found[0] if found else None
+
+
+def tracked_asset_id(conn: psycopg.Connection, ticker: str) -> int:
+    asset_id = _asset_id(conn, ticker)
+    if asset_id is None or not conn.execute(
+        "select exists (select 1 from prices where asset_id = %s)", [asset_id]
+    ).fetchone()[0]:
+        raise NoPrices(f"no prices for {ticker}: run python -m meridian.market add {ticker}")
+    return asset_id
 
 
 def _values(conn: psycopg.Connection, key: str, periods: tuple[MatrixPeriod, ...], params: dict) -> tuple:

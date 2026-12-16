@@ -12,14 +12,15 @@ from meridian.timeline.service import NoPrices
 PERIOD = MatrixPeriod(start=date(2025, 10, 1), end=date(2025, 12, 31), partial=True)
 SAMPLE = Matrix(
     ticker="ZZA", granularity="quarter", periods=(PERIOD,), warnings=("run market refresh",),
-    rows=(MatrixRow(key="volume", label="Volume ajusté (millions)", values=(Decimal("12340000"),)),
-          MatrixRow(key="close", label="Clôture ajustée", values=(None,))))
+    rows=(MatrixRow(key="volume", label="Volume ajusté", unit="shares", values=(Decimal("12340000"),)),
+          MatrixRow(key="close", label="Clôture ajustée", unit="usd", values=(None,))))
 
 
 def test_render_marks_partial_periods_and_missing_values():
     lines = render(SAMPLE).splitlines()
     assert lines[0] == "ZZA, quarter" and lines[1].endswith("2025-Q4*")
     assert lines[2].endswith("12.34") and lines[3].endswith("-")
+    assert "Volume ajusté (millions)" in lines[2]
 
 
 @pytest.mark.parametrize("periods", ["0", "-3"])

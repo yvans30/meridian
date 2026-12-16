@@ -137,6 +137,7 @@ class MatrixPeriod(Frozen):
 class MatrixRow(Frozen):
     key: str
     label: str
+    unit: str
     values: tuple[Decimal | None, ...]
 
 

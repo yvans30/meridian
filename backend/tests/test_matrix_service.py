@@ -56,3 +56,13 @@ def test_a_daily_series_may_end_a_few_days_before_the_period(conn, last_day, sta
     add_values(conn, "US10Y", "US10Y", None, last_day, ["4.00"])
     warnings = build_matrix(conn, "ZZM", "month", 12, None, TODAY).warnings
     assert any(w.startswith("US10Y stops at") for w in warnings) is stale
+
+
+def test_an_untracked_ticker_says_how_to_add_it(conn):
+    with pytest.raises(NoPrices, match="run python -m meridian.market add NOPE"):
+        build_matrix(conn, "nope", "month", 12, None, TODAY)
+
+
+def test_each_row_has_its_unit(conn, zza):
+    units = [row.unit for row in build_matrix(conn, "ZZA", "month", 12, None, TODAY).rows]
+    assert units == ["usd", "percent", "points", "shares", "percent", "percent", "percent", "percent"]

@@ -65,3 +65,12 @@ def test_the_latest_vintage_wins(conn):
     add_values(conn, "US_CPI_NSA", "CPI", "2025-11-01", "2025-11-30", ["308", "309"])
     assert conn.execute("select value from latest_values() v join assets a on a.id = v.asset_id "
                         "where a.ticker = 'US_CPI_NSA'").fetchall() == [(309,)]
+
+
+def test_a_range_is_partial_by_the_same_rule_as_a_column(conn, zza):
+    def partial(start, end):
+        return conn.execute("select period_is_partial(%s, %s, %s, %s)", [zza, start, end, "2025-12-16"]).fetchone()[0]
+
+    assert partial("2025-11-01", "2025-11-30") is False
+    assert partial("2025-10-01", "2025-11-30") is True  # holds the first session
+    assert partial("2025-12-01", "2025-12-31") is True  # not over
