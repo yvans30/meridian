@@ -2,6 +2,7 @@ from contextlib import nullcontext
 from datetime import date
 from decimal import Decimal
 
+import psycopg
 import pytest
 
 from meridian import matrix as cli
@@ -61,3 +62,15 @@ def test_a_missing_database_url_is_reported(run, monkeypatch, capsys):
     monkeypatch.delenv("DATABASE_URL")
     assert main(["ZZA"]) == 2
     assert "DATABASE_URL" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("value, shown", [("111.885", "111.89"), ("-0.004", "0.00"), ("-2.345", "-2.35")])
+def test_numbers_round_half_up_without_a_negative_zero(value, shown):
+    row = MatrixRow(key="close", label="X", unit="usd", values=(Decimal(value),))
+    sample = SAMPLE.model_copy(update={"rows": (row,)})
+    assert render(sample).splitlines()[-1].split()[-1] == shown
+
+
+def test_a_database_without_its_migrations_is_explained(run, capsys):
+    assert run(["ZZA"], psycopg.errors.UndefinedFunction("function matrix_periods does not exist")) == 1
+    assert "dbmate up" in capsys.readouterr().err

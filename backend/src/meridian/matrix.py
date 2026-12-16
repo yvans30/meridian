@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 
 import psycopg
 
@@ -36,12 +37,19 @@ def header(period: MatrixPeriod, granularity: str) -> str:
     return label + ("*" if period.partial else "")
 
 
+def cell(value: Decimal | None, scale: int) -> str:
+    if value is None:
+        return "-"
+    shown = (value / scale).quantize(Decimal("0.01"), ROUND_HALF_UP)
+    return f"{abs(shown) if shown == 0 else shown:f}"
+
+
 def render(matrix: Matrix) -> str:
     table = [["", *(header(period, matrix.granularity) for period in matrix.periods)]]
     for row in matrix.rows:
         scale = SCALES.get(row.key, 1)
         label = f"{row.label} (millions)" if row.key in SCALES else row.label
-        table.append([label, *("-" if value is None else f"{value / scale:.2f}" for value in row.values)])
+        table.append([label, *(cell(value, scale) for value in row.values)])
     widths = [max(len(line[column]) for line in table) for column in range(len(table[0]))]
     lines = (line[0].ljust(widths[0]) + "".join(f"  {cell:>{width}}" for cell, width in zip(line[1:], widths[1:]))
              for line in table)
@@ -58,6 +66,9 @@ def main(argv: list[str] | None = None) -> int:
             matrix = build_matrix(conn, args.ticker, args.granularity, args.periods, args.until, date.today())
     except NoPrices as error:
         print(error, file=sys.stderr)
+        return 1
+    except (psycopg.errors.UndefinedFunction, psycopg.errors.UndefinedTable):
+        print("the database schema is out of date: run dbmate up", file=sys.stderr)
         return 1
     except psycopg.OperationalError as error:
         # The message can echo parts of the URL, password included.
