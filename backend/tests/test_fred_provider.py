@@ -47,7 +47,7 @@ def test_missing_values_are_skipped():
 
 
 def test_a_stock_series_has_no_period_start():
-    records = list(provider_for([obs("2024-03-15", "4.25")]).fetch(FetchRequest(ticker="US10Y")))
+    records = list(alfred_provider([obs("2024-03-15", "4.25")], ["2024-05-01"], []).fetch(FetchRequest(ticker="US10Y")))
     assert (records[0].period_start, records[0].period_end) == (None, date(2024, 3, 15))
 
 
@@ -91,3 +91,33 @@ def test_network_errors_do_not_leak_the_key():
     with pytest.raises(FredError) as exc_info:
         list(FredProvider(api_key="secret", client=client).fetch(FetchRequest(ticker="US_GDP")))
     assert "secret" not in str(exc_info.value) and "ConnectError" in str(exc_info.value)
+
+
+def alfred_provider(rows, vintage_dates, seen):
+    def handler(request):
+        params = request.url.params
+        if request.url.path.endswith("/vintagedates"):
+            return httpx.Response(200, json={"count": len(vintage_dates), "vintage_dates": vintage_dates})
+        start, end = params["realtime_start"], params["realtime_end"]
+        if sum(start <= day <= end for day in vintage_dates) > 3:
+            return httpx.Response(400)
+        seen.append((start, end))
+        clipped = [row | {"realtime_start": max(row["realtime_start"], start)}
+                   for row in rows if row["realtime_start"] <= end and row["realtime_end"] >= start]
+        return httpx.Response(200, json={"count": len(clipped), "observations": clipped})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return FredProvider(api_key="secret", client=client, max_vintage_dates=3)
+
+
+def test_a_daily_series_is_read_in_windows_without_inventing_publications():
+    days = [f"2024-01-0{n}" for n in range(1, 8)]
+    revised_on_a_boundary = [
+        obs("2024-01-01", "4.00", days[0]) | {"realtime_end": days[1]}, obs("2024-01-01", "4.05", days[2])]
+    rows = revised_on_a_boundary + [obs(day, "4.10", day) for day in days[1:]]
+    seen = []
+    records = list(alfred_provider(rows, days, seen).fetch(FetchRequest(ticker="US10Y")))
+    assert seen == [("1776-07-04", days[2]), (days[2], days[4]), (days[4], "9999-12-31")]
+    published = [(r.period_end.day, r.value, r.published_at.day) for r in records]
+    expected = [(1, Decimal("4.00"), 1), (1, Decimal("4.05"), 3)] + [(n, Decimal("4.10"), n) for n in range(2, 8)]
+    assert sorted(published) == sorted(expected)

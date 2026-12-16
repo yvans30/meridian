@@ -52,37 +52,54 @@ class FredProvider:
 
     def __init__(
         self, api_key: str, client: httpx.Client | None = None, base_url: str = "https://api.stlouisfed.org/fred",
-        page_size: int = 100000,
+        page_size: int = 100000, max_vintage_dates: int = 2000,
     ):
         self._api_key, self._base_url, self._page_size = api_key, base_url, page_size
+        self._max_vintage_dates = max_vintage_dates
         self._client = client or httpx.Client(timeout=30)
 
     def fetch(self, request: FetchRequest) -> Iterator[NormalizedRecord]:
         series = SERIES.get(request.ticker)
         if series is None:
             raise ValueError(f"no FRED series configured for {request.ticker!r}")
-        offset = 0
-        while True:
-            payload = self._get(series, request, offset)
-            observations = payload["observations"]
-            for observation in observations:
+        for start, end in self._realtime_windows(series):
+            for observation in self._observations(series, request, start, end):
+                # FRED moves older publications up to the window start; the previous window already has them.
+                if start != EARLIEST_REALTIME and observation["realtime_start"] == start:
+                    continue
                 record = self._record(series, observation)
                 if record is not None:
                     yield record
-            offset += len(observations)
-            if not observations or offset >= payload["count"]:
-                return
 
-    def _get(self, series: FredSeries, request: FetchRequest, offset: int) -> dict:
-        params = {"series_id": series.fred_id, "api_key": self._api_key, "file_type": "json",
-                  "realtime_start": EARLIEST_REALTIME, "realtime_end": LATEST_REALTIME,
-                  "limit": self._page_size, "offset": offset}
+    def _realtime_windows(self, series: FredSeries) -> list[tuple[str, str]]:
+        if series.frequency != "daily":
+            return [(EARLIEST_REALTIME, LATEST_REALTIME)]
+        days = list(self._pages("series/vintagedates", series, "vintage_dates", {}, limit=10000))
+        # Neighbouring windows share one date so that a revision made on it is read once.
+        cuts = days[self._max_vintage_dates - 1:-1:self._max_vintage_dates - 1]
+        return list(zip([EARLIEST_REALTIME, *cuts], [*cuts, LATEST_REALTIME]))
+
+    def _observations(self, series: FredSeries, request: FetchRequest, start: str, end: str) -> Iterator[dict]:
+        params = {"realtime_start": start, "realtime_end": end}
         if request.start:
             params["observation_start"] = request.start.isoformat()
         if request.end:
             params["observation_end"] = request.end.isoformat()
+        return self._pages("series/observations", series, "observations", params, limit=self._page_size)
+
+    def _pages(self, path: str, series: FredSeries, key: str, params: dict, limit: int) -> Iterator:
+        offset = 0
+        while True:
+            payload = self._get(path, series, params | {"limit": limit, "offset": offset})
+            yield from payload[key]
+            offset += len(payload[key])
+            if not payload[key] or offset >= payload["count"]:
+                return
+
+    def _get(self, path: str, series: FredSeries, params: dict) -> dict:
+        query = {"series_id": series.fred_id, "api_key": self._api_key, "file_type": "json"} | params
         try:
-            response = self._client.get(f"{self._base_url}/series/observations", params=params)
+            response = self._client.get(f"{self._base_url}/{path}", params=query)
         except httpx.RequestError as error:
             raise FredError(f"FRED request failed for series {series.fred_id}: {type(error).__name__}") from None
         if response.is_error:
