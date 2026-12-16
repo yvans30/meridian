@@ -1,6 +1,12 @@
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+
+Unit = Literal["usd", "percent", "points", "shares"]
+Granularity = Literal["day", "week", "month", "quarter", "year"]
+UNIT_HELP = "percent and points are in percentage points: 20.0 means 20 %"
 
 
 class ErrorOut(BaseModel):
@@ -14,7 +20,7 @@ class AssetRef(BaseModel):
 
 
 class AssetOut(AssetRef):
-    type: str
+    type: Literal["STOCK", "ETF"]
     first_session: date
     last_session: date
 
@@ -28,13 +34,13 @@ class PeriodOut(BaseModel):
 class RowOut(BaseModel):
     key: str
     label: str
-    unit: str
+    unit: Unit = Field(description=UNIT_HELP)
     values: list[float | None]
 
 
 class MatrixOut(BaseModel):
     asset: AssetRef
-    granularity: str
+    granularity: Granularity
     periods: list[PeriodOut]
     rows: list[RowOut]
     warnings: list[str]
@@ -43,7 +49,7 @@ class MatrixOut(BaseModel):
 class MacroOut(BaseModel):
     key: str
     label: str
-    unit: str
+    unit: Unit = Field(description=UNIT_HELP)
     before: float | None
     after: float | None
 

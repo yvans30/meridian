@@ -24,18 +24,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Content",
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -149,6 +139,16 @@
             },
             "description": "Unprocessable Content"
           },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
           "503": {
             "content": {
               "application/json": {
@@ -228,6 +228,16 @@
             },
             "description": "Unprocessable Content"
           },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
           "503": {
             "content": {
               "application/json": {
@@ -267,6 +277,10 @@
           },
           "type": {
             "type": "string",
+            "enum": [
+              "STOCK",
+              "ETF"
+            ],
             "title": "Type"
           },
           "first_session": {
@@ -346,7 +360,14 @@
           },
           "unit": {
             "type": "string",
-            "title": "Unit"
+            "enum": [
+              "usd",
+              "percent",
+              "points",
+              "shares"
+            ],
+            "title": "Unit",
+            "description": "percent and points are in percentage points: 20.0 means 20 %"
           },
           "before": {
             "anyOf": [
@@ -388,6 +409,13 @@
           },
           "granularity": {
             "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year"
+            ],
             "title": "Granularity"
           },
           "periods": {
@@ -459,7 +487,14 @@
           },
           "unit": {
             "type": "string",
-            "title": "Unit"
+            "enum": [
+              "usd",
+              "percent",
+              "points",
+              "shares"
+            ],
+            "title": "Unit",
+            "description": "percent and points are in percentage points: 20.0 means 20 %"
           },
           "values": {
             "items": {

@@ -26,23 +26,26 @@ def test_no_asset_is_an_empty_list(client):
 
 
 def test_the_matrix_comes_by_rows_with_numbers(client, market):
-    body = client.get("/assets/zza/matrix?periods=1&until=2025-11-30").json()
-    assert body["asset"] == {"ticker": "ZZA", "name": "ZZA", "currency": None} and body["granularity"] == "month"
-    assert body["periods"] == [{"start": "2025-11-01", "end": "2025-11-30", "partial": False}]
-    assert [(r["key"], r["unit"], r["values"]) for r in body["rows"]] == [
-        ("close", "usd", [120.0]), ("return", "percent", [20.0]), ("spread", "points", [18.0]),
-        ("volume", "shares", [6000.0]), ("fed_funds", "percent", [3.88]), ("us10y", "percent", [4.02]),
-        ("inflation", "percent", [3.0]), ("unemployment", "percent", [None])]
-    assert body["rows"][0]["label"] == "Clôture ajustée" and len(body["warnings"]) == 1
+    rows = [("close", "Clôture ajustée", "usd", 120.0), ("return", "Rendement %", "percent", 20.0),
+            ("spread", "Écart au S&P 500 (points)", "points", 18.0), ("volume", "Volume ajusté", "shares", 6000.0),
+            ("fed_funds", "Taux Fed %", "percent", 3.88), ("us10y", "Taux 10 ans %", "percent", 4.02),
+            ("inflation", "Inflation sur un an %", "percent", 3.0), ("unemployment", "Chômage %", "percent", None)]
+    assert client.get("/assets/zza/matrix?periods=1&until=2025-11-30").json() == {
+        "asset": {"ticker": "ZZA", "name": "ZZA", "currency": None}, "granularity": "month",
+        "periods": [{"start": "2025-11-01", "end": "2025-11-30", "partial": False}],
+        "rows": [{"key": key, "label": label, "unit": unit, "values": [value]} for key, label, unit, value in rows],
+        "warnings": ["US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"]}
 
 
 def test_the_summary_of_a_range(client, market):
-    body = client.get("/assets/ZZA/summary?from=2025-11-01&to=2025-11-30").json()
-    assert (body["from"], body["to"], body["partial"]) == ("2025-11-01", "2025-11-30", False)
-    assert (body["return"], body["benchmark_return"], body["spread"]) == (20.0, 2.0, 18.0)
-    assert body["asset"]["ticker"] == "ZZA"
-    assert body["macro"][1] == {"key": "us10y", "label": "Taux 10 ans %", "unit": "percent", "before": 4.1,
-                                "after": 4.02}
+    macro = [("fed_funds", "Taux Fed %", 4.09, 3.88), ("us10y", "Taux 10 ans %", 4.1, 4.02),
+             ("inflation", "Inflation sur un an %", 2.0, 3.0), ("unemployment", "Chômage %", 4.4, None)]
+    assert client.get("/assets/ZZA/summary?from=2025-11-01&to=2025-11-30").json() == {
+        "asset": {"ticker": "ZZA", "name": "ZZA", "currency": None}, "from": "2025-11-01", "to": "2025-11-30",
+        "partial": False, "return": 20.0, "benchmark_return": 2.0, "spread": 18.0,
+        "macro": [{"key": key, "label": label, "unit": "percent", "before": before, "after": after}
+                  for key, label, before, after in macro],
+        "warnings": ["US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"]}
 
 
 @pytest.mark.parametrize("url, status, text", [
@@ -71,3 +74,31 @@ def test_an_unreachable_database_is_a_503_without_its_address(monkeypatch):
 def test_the_contract_is_the_committed_one():
     committed = Path(__file__).resolve().parents[2] / "docs" / "api" / "openapi.json"
     assert app.openapi() == json.loads(committed.read_text())
+
+
+@pytest.mark.parametrize("url", [
+    "/assets/ZZA/summary?from=0&to=2025-11-30", "/assets/ZZA/matrix?until=2025-11-30T00:00:00",
+    "/assets/ZZA/matrix?until=1764460800"])
+def test_a_date_is_written_year_month_day(client, zza, url):
+    response = client.get(url)
+    assert response.status_code == 422 and "YYYY-MM-DD" in response.json()["detail"]
+
+
+def test_an_unexpected_failure_is_still_a_sentence(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    response = TestClient(app, raise_server_exceptions=False).get("/assets")
+    assert (response.status_code, response.json()) == (500, {"detail": "internal error"})
+
+
+def test_the_contract_lists_the_allowed_values():
+    schemas = app.openapi()["components"]["schemas"]
+    assert schemas["RowOut"]["properties"]["unit"]["enum"] == ["usd", "percent", "points", "shares"]
+    assert schemas["MacroOut"]["properties"]["unit"]["enum"] == ["usd", "percent", "points", "shares"]
+    assert schemas["MatrixOut"]["properties"]["granularity"]["enum"] == ["day", "week", "month", "quarter", "year"]
+    assert schemas["AssetOut"]["properties"]["type"]["enum"] == ["STOCK", "ETF"]
+
+
+def test_each_route_announces_only_the_errors_it_returns():
+    paths = app.openapi()["paths"]
+    assert sorted(paths["/assets"]["get"]["responses"]) == ["200", "500", "503"]
+    assert sorted(paths["/assets/{ticker}/matrix"]["get"]["responses"]) == ["200", "404", "422", "500", "503"]
