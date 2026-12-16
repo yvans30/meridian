@@ -35,7 +35,7 @@ _2026-10-12 · statut : active_
 - **Compromis :** pas d'estimations EPS au départ, donc pas de « surprise » (actual vs estimate). Les prix gratuits fiables sont limités, et les sources non officielles ont des conditions d'usage floues.
 
 ## D4 — Agrégation à la volée en SQL, matérialisation sur mesure
-_2026-10-12 · statut : active_
+_2026-10-12 · statut : active, sauf « une fonction par méthode d'agrégation », remplacé par D21_
 
 - **Contexte :** transformer des observations brutes (prix quotidiens, EPS trimestriel, CPI mensuel) en colonnes par granularité, avec une règle par métrique (`COMPOUND`, `END_OF_PERIOD`, `SUM`, `AVERAGE`, `LAST`).
 - **Décision :** calculer à la demande avec des fonctions et vues SQL (une fonction par méthode d'agrégation). Ne matérialiser une granularité (vues matérialisées, TimescaleDB) que si une mesure de performance le justifie.
@@ -75,7 +75,7 @@ _2026-10-13 · statut : active_
 - **Question ouverte :** brut ou ajusté pour l'ajustement splits/dividendes (calculé à la volée depuis des événements) : à trancher dans le sous-projet 2. Seuil de revue : si une requête de lecture des prix devient trop lente, réexaminer.
 
 ## D9 — Les métriques dérivées sont des fonctions SQL, derrière un registre
-_2026-10-13 · statut : active_
+_2026-10-13 · statut : amendée par D21_
 
 - **Contexte :** une métrique dérivée a une définition (rendement mensuel, croissance du revenue…). Elle peut vivre en SQL, en donnée interprétée (colonne `formula`) ou dans le code Python de l'API.
 - **Décision :** une fonction SQL par métrique dérivée, versionnée dans les migrations. Le moteur les appelle via un registre « code de métrique → calculateur », pas en dur.
@@ -172,3 +172,19 @@ _2026-12-15 · statut : active_
 - **Décision :** `refresh` synchronise les splits de l'actif (insertion, mise à jour, suppression), les anciennes lignes étant archivées par trigger. Aucune suppression sur une réponse vide ou incomplète.
 - **Alternatives écartées :** synchroniser le futur seulement (doublon si une date passée est corrigée) ; signaler sans effacer (correction manuelle).
 - **Raison :** un split déplacé et conservé deux fois fausserait l'ajustement d'un facteur égal au ratio.
+
+## D21 — Une requête SQL par ligne de la matrice, sur une base commune
+_2026-12-16 · statut : active (remplace une partie de D4, amende D9)_
+
+- **Décision :** chaque ligne est un fichier dans `meridian/sql/matrix/`, derrière un registre Python. Les splits, la
+  dernière valeur connue et le découpage en périodes sont des fonctions SQL écrites une seule fois.
+- **Raison (utilisateur) :** même avec 50 indicateurs, 50 petites requêtes restent gérables, sans stratégies à combiner.
+- **Alternatives écartées :** fonctions génériques par méthode + catalogue de lignes ; table pré-calculée chaque nuit.
+- **Compromis :** des requêtes voisines. La colonne `metrics.aggregation_method` n'est pas lue par le moteur.
+- **Portée :** le moteur montre la dernière valeur connue, sans vue as-of. Les vintages restent en base.
+
+## D22 — Inflation calculée sur l'indice non corrigé des variations saisonnières
+_2026-12-16 · statut : active_
+
+- **Décision :** la ligne « inflation sur un an » lit `CPIAUCNS` (`US_CPI_NSA`), l'indice du chiffre officiel.
+- **Compromis :** une série de plus ; `US_CPI` (corrigé) reste en base.

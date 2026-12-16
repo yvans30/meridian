@@ -30,3 +30,13 @@ python -m meridian.market refresh     # actualise toutes les actions suivies (ou
 ```
 
 Code de sortie : 0 si tout a réussi, 1 si au moins une action a échoué, 2 s'il manque une variable d'environnement.
+
+## Matrice
+
+```bash
+python -m meridian.matrix NFLX                                   # 12 derniers mois
+python -m meridian.matrix NFLX --granularity week --periods 8
+python -m meridian.matrix NFLX --until 2025-11-30 --periods 3
+```
+
+`*` : période partielle. `-` : valeur absente.

@@ -1,10 +1,10 @@
 # État du projet
 
-_Dernière mise à jour : 2026-12-15_
+_Dernière mise à jour : 2026-12-16_
 
 ## Phase actuelle
 
-**Sous-projet 1 (socle de données) livré et fusionné dans `main`. Sous-projet 2a (prix réels) livré. Sous-projet 2b (moteur d'agrégation) à brainstormer.**
+**Sous-projets 1, 2a et 2b livrés sur `main`. Sous-projet 3 (API de timeline) à brainstormer.**
 
 Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés depuis FRED, un second passage n'ajoute rien, et le T1 2020 vaut 18987.877 au 2020-05-01 contre 19010.848 au 2020-12-31.
 
@@ -29,7 +29,7 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 ## Prochaine action
 
-Brainstormer le 2b (moteur d'agrégation). Une question ou une décision à la fois.
+Brainstormer le sous-projet 3 (API de timeline). Une question ou une décision à la fois.
 
 ## Décisions de schéma prises (2026-10-13)
 
@@ -51,6 +51,8 @@ Backend Python + PostgreSQL dans `backend/` : schéma, vue `v_observations`, rep
 Prix réels (2a) : tables `corporate_actions` et d'audit, `MassiveProvider`, service des prix et commandes `python -m meridian.market add|refresh`. Preuve du 2026-12-15 sur données réelles : 500 séances NFLX, 3 splits, second passage sans effet. Elle a révélé des séances datées un jour trop tôt (horodatages Massive à 02:00 UTC), corrigé : la date de séance est la date UTC.
 
 ## Questions ouvertes
+
+- Périodes fiscales : avec les fondamentaux (D21)
 
 - Changements d'année de base du PIB réel : les vintages d'un même trimestre ne sont pas toujours comparables entre eux (entrée du sous-projet 2)
 - Performance d'ingestion sur de gros volumes (à mesurer)
