@@ -126,3 +126,23 @@ class SyncResult(Frozen):
 class SyncFailure(Frozen):
     ticker: str
     error: str
+
+
+class MatrixPeriod(Frozen):
+    start: date
+    end: date
+    partial: bool
+
+
+class MatrixRow(Frozen):
+    key: str
+    label: str
+    values: tuple[Decimal | None, ...]
+
+
+class Matrix(Frozen):
+    ticker: str
+    granularity: str
+    periods: tuple[MatrixPeriod, ...]
+    rows: tuple[MatrixRow, ...]
+    warnings: tuple[str, ...] = ()
