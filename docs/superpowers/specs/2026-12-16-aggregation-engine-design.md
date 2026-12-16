@@ -1,6 +1,6 @@
 # Moteur d'agrégation (sous-projet 2b)
 
-_2026-12-16 · statut : à approuver_
+_2026-12-16 · statut : livré_
 
 ## Intention
 

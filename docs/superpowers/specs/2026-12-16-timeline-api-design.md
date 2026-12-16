@@ -1,6 +1,6 @@
 # API de timeline (sous-projet 3)
 
-_2026-12-16 · statut : à approuver_
+_2026-12-16 · statut : livré_
 
 ## Intention
 
