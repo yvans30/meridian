@@ -4,7 +4,7 @@ _Dernière mise à jour : 2026-12-16_
 
 ## Phase actuelle
 
-**Sous-projets 1, 2a et 2b livrés sur `main`. Sous-projet 3 (API de timeline) à brainstormer.**
+**Sous-projets 1 à 3 livrés sur `main`. Sous-projet 4 (front matrice) à brainstormer.**
 
 Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés depuis FRED, un second passage n'ajoute rien, et le T1 2020 vaut 18987.877 au 2020-05-01 contre 19010.848 au 2020-12-31.
 
@@ -29,7 +29,7 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 ## Prochaine action
 
-Brainstormer le sous-projet 3 (API de timeline). Une question ou une décision à la fois.
+Brainstormer le sous-projet 4 (front matrice). Une question ou une décision à la fois.
 
 ## Décisions de schéma prises (2026-10-13)
 

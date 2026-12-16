@@ -40,3 +40,13 @@ python -m meridian.matrix NFLX --until 2025-11-30 --periods 3
 ```
 
 `*` : période partielle. `-` : valeur absente.
+
+## API
+
+```bash
+dbmate up
+python -m meridian.api                 # http://127.0.0.1:8000, documentation sur /docs
+python -m meridian.api --openapi > ../docs/api/openapi.json   # depuis backend/, après un changement de forme
+```
+
+`GET /assets`, `GET /assets/{ticker}/matrix`, `GET /assets/{ticker}/summary?from=AAAA-MM-JJ&to=AAAA-MM-JJ`.

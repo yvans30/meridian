@@ -188,3 +188,11 @@ _2026-12-16 · statut : active_
 
 - **Décision :** la ligne « inflation sur un an » lit `CPIAUCNS` (`US_CPI_NSA`), l'indice du chiffre officiel.
 - **Compromis :** une série de plus ; `US_CPI` (corrigé) reste en base.
+
+## D23 — La matrice est servie par lignes
+_2026-12-16 · statut : active_
+
+- **Décision :** l'API renvoie `periods` puis `rows[].values`, dans le même ordre. Le résumé d'une plage est calculé côté
+  serveur ; l'écran ne calcule rien. Contrat committé dans `docs/api/openapi.json`.
+- **Raison (utilisateur) :** les données des indicateurs ne se mélangent pas.
+- **Alternatives écartées :** par colonnes (exemple §6.16 de la spec de départ) ; liste de cellules.
