@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import psycopg
 import pytest
+from helpers import add_split, add_stock, add_values
 from testcontainers.community.postgres import PostgresContainer
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "db" / "migrations"
@@ -48,3 +49,28 @@ def ref(conn):
         "values ('TEST_METRIC', 'Test metric', 'Macro', 'percent', 'raw', 'flow', 'LAST') returning id"
     )
     return SimpleNamespace(source=source, asset=asset, metric=metric)
+
+
+@pytest.fixture
+def zza(conn):
+    bars = {"2025-10-30": ("990", "100"), "2025-10-31": ("1000", "100"), "2025-11-14": ("1100", "200"),
+            "2025-11-17": ("121", "3000"), "2025-11-28": ("120", "1000")}
+    asset_id = add_stock(conn, "ZZA", bars)
+    add_split(conn, asset_id, "2025-11-17", 10)
+    return asset_id
+
+
+@pytest.fixture
+def market(conn, zza):
+    add_stock(conn, "SPY", {"2025-10-31": ("500", "1"), "2025-11-28": ("510", "1")})
+    for ticker, metric, start, end, value in [
+        ("US_FED_FUNDS", "FED_FUNDS", "2025-10-01", "2025-10-31", "4.09"),
+        ("US_FED_FUNDS", "FED_FUNDS", "2025-11-01", "2025-11-30", "3.88"),
+        ("US10Y", "US10Y", None, "2025-10-31", "4.10"), ("US10Y", "US10Y", None, "2025-11-28", "4.02"),
+        ("US_CPI_NSA", "CPI", "2024-09-01", "2024-09-30", "300"),
+        ("US_CPI_NSA", "CPI", "2025-09-01", "2025-09-30", "306"),
+        ("US_CPI_NSA", "CPI", "2024-11-01", "2024-11-30", "300"),
+        ("US_CPI_NSA", "CPI", "2025-11-01", "2025-11-30", "309"),
+        ("US_UNEMPLOYMENT", "UNEMPLOYMENT", "2025-09-01", "2025-09-30", "4.4"),
+    ]:
+        add_values(conn, ticker, metric, start, end, [value])

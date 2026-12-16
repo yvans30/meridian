@@ -147,3 +147,23 @@ class Matrix(Frozen):
     periods: tuple[MatrixPeriod, ...]
     rows: tuple[MatrixRow, ...]
     warnings: tuple[str, ...] = ()
+
+
+class MacroChange(Frozen):
+    key: str
+    label: str
+    unit: str
+    before: Decimal | None
+    after: Decimal | None
+
+
+class Summary(Frozen):
+    ticker: str
+    start: date
+    end: date
+    partial: bool
+    price_return: Decimal | None
+    benchmark_return: Decimal | None
+    spread: Decimal | None
+    macro: tuple[MacroChange, ...]
+    warnings: tuple[str, ...] = ()

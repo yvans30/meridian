@@ -38,7 +38,7 @@ def build_matrix(
 ) -> Matrix:
     ticker = ticker.upper()
     asset_id = tracked_asset_id(conn, ticker)
-    params = {"asset_id": asset_id, "benchmark_id": _asset_id(conn, BENCHMARK),
+    params = {"asset_id": asset_id, "benchmark_id": find_asset_id(conn, BENCHMARK),
               "granularity": granularity, "count": count, "until": until, "today": today}
     periods = tuple(
         MatrixPeriod(start=start, end=end, partial=partial) for start, end, partial in conn.execute(
@@ -52,13 +52,13 @@ def build_matrix(
                   warnings=_warnings(conn, rows, params["benchmark_id"], periods, granularity, today))
 
 
-def _asset_id(conn: psycopg.Connection, ticker: str) -> int | None:
+def find_asset_id(conn: psycopg.Connection, ticker: str) -> int | None:
     found = conn.execute("select id from assets where ticker = %s", [ticker]).fetchone()
     return found[0] if found else None
 
 
 def tracked_asset_id(conn: psycopg.Connection, ticker: str) -> int:
-    asset_id = _asset_id(conn, ticker)
+    asset_id = find_asset_id(conn, ticker)
     if asset_id is None or not conn.execute(
         "select exists (select 1 from prices where asset_id = %s)", [asset_id]
     ).fetchone()[0]:
@@ -76,12 +76,19 @@ def _warnings(
     periods: tuple[MatrixPeriod, ...], granularity: str, today: date,
 ) -> tuple[str, ...]:
     values = {row.key: row.values for row in rows}
+    lacking = any(spread is None and own is not None for spread, own in zip(values["spread"], values["return"]))
+    finished = max((period.end for period in periods if period.end < today), default=None)
+    return warnings_for(conn, benchmark_id, lacking, finished, granularity)
+
+
+def warnings_for(
+    conn: psycopg.Connection, benchmark_id: int | None, benchmark_lacks: bool, finished: date | None, granularity: str
+) -> tuple[str, ...]:
     warnings = []
     if benchmark_id is None:
         warnings.append(f"{BENCHMARK} is not tracked: run market add {BENCHMARK}")
-    elif any(spread is None and own is not None for spread, own in zip(values["spread"], values["return"])):
+    elif benchmark_lacks:
         warnings.append(f"{BENCHMARK} lacks closes on some dates: run market refresh")
-    finished = max((period.end for period in periods if period.end < today), default=None)
     for row in ROWS:
         if row.series and (warning := _series_warning(conn, row, finished, granularity)):
             warnings.append(warning)
@@ -98,6 +105,7 @@ def _series_warning(conn: psycopg.Connection, row: Row, finished: date | None, g
         return f"no data for {row.series}: {command}"
     if finished is None or (not row.daily and granularity in ("day", "week")):
         return None
-    # A daily series has no value on weekends and holidays.
-    slack = timedelta(days=4 if row.daily else 0)
-    return f"{row.series} stops at {last}: {command}" if last < finished - slack else None
+    # A daily series has no value on weekends and holidays; a monthly one is due up to the last month that ended.
+    month_end = (finished + timedelta(days=1)).replace(day=1) - timedelta(days=1)
+    due = finished - timedelta(days=4) if row.daily else month_end
+    return f"{row.series} stops at {last}: {command}" if last < due else None
