@@ -1,7 +1,7 @@
 from datetime import date
 
 import pytest
-from helpers import add_split, add_stock
+from helpers import add_split, add_stock, add_values
 
 from meridian.timeline.service import NoPrices, build_matrix
 
@@ -38,3 +38,21 @@ def test_a_stale_benchmark_is_reported(conn, zza):
 def test_nothing_to_show_is_an_error(conn, zza, ticker, until):
     with pytest.raises(NoPrices):
         build_matrix(conn, ticker, "month", 12, until, TODAY)
+
+
+@pytest.mark.parametrize("granularity, last_month, stale", [
+    ("quarter", ("2025-08-01", "2025-08-31"), True), ("quarter", ("2025-09-01", "2025-09-30"), False),
+    ("day", ("2025-08-01", "2025-08-31"), False)])
+def test_a_series_that_stops_before_a_finished_period_is_reported(conn, granularity, last_month, stale):
+    add_stock(conn, "ZZM", {"2025-09-30": ("1", "1"), "2025-12-15": ("1", "1")})
+    add_values(conn, "US_FED_FUNDS", "FED_FUNDS", *last_month, ["4.00"])
+    warnings = build_matrix(conn, "ZZM", granularity, 12, None, TODAY).warnings
+    assert any(w.startswith("US_FED_FUNDS stops at") for w in warnings) is stale
+
+
+@pytest.mark.parametrize("last_day, stale", [("2025-11-28", False), ("2025-11-14", True)])
+def test_a_daily_series_may_end_a_few_days_before_the_period(conn, last_day, stale):
+    add_stock(conn, "ZZM", {"2025-11-28": ("1", "1"), "2025-12-15": ("1", "1")})
+    add_values(conn, "US10Y", "US10Y", None, last_day, ["4.00"])
+    warnings = build_matrix(conn, "ZZM", "month", 12, None, TODAY).warnings
+    assert any(w.startswith("US10Y stops at") for w in warnings) is stale

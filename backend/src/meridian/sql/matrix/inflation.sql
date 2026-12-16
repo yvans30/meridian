@@ -9,5 +9,6 @@ left join lateral (
   select period_start, value from series
   where %(granularity)s not in ('day', 'week') and period_end between p.period_start and p.period_end order by period_end desc limit 1
 ) last on true
-left join series before on before.period_start = (last.period_start - interval '1 year')::date
+left join series before
+  on before.period_start = (last.period_start - interval '1 year')::date
 order by p.period_start;

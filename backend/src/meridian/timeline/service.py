@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import NamedTuple
 
 import psycopg
@@ -17,6 +17,7 @@ class Row(NamedTuple):
     key: str
     label: str
     series: str | None = None
+    daily: bool = False
 
 
 ROWS = (
@@ -25,7 +26,7 @@ ROWS = (
     Row("spread", "Écart au S&P 500 (points)"),
     Row("volume", "Volume ajusté (millions)"),
     Row("fed_funds", "Taux Fed %", "US_FED_FUNDS"),
-    Row("us10y", "Taux 10 ans %", "US10Y"),
+    Row("us10y", "Taux 10 ans %", "US10Y", daily=True),
     Row("inflation", "Inflation sur un an %", "US_CPI_NSA"),
     Row("unemployment", "Chômage %", "US_UNEMPLOYMENT"),
 )
@@ -45,7 +46,7 @@ def build_matrix(
     rows = tuple(
         MatrixRow(key=row.key, label=row.label, values=_values(conn, row.key, periods, params)) for row in ROWS)
     return Matrix(ticker=ticker, granularity=granularity, periods=periods, rows=rows,
-                  warnings=_warnings(conn, rows, params["benchmark_id"]))
+                  warnings=_warnings(conn, rows, params["benchmark_id"], periods, granularity, today))
 
 
 def _asset_id(conn: psycopg.Connection, ticker: str) -> int | None:
@@ -58,17 +59,33 @@ def _values(conn: psycopg.Connection, key: str, periods: tuple[MatrixPeriod, ...
     return tuple(by_period.get(period.start) for period in periods)
 
 
-def _warnings(conn: psycopg.Connection, rows: tuple[MatrixRow, ...], benchmark_id: int | None) -> tuple[str, ...]:
+def _warnings(
+    conn: psycopg.Connection, rows: tuple[MatrixRow, ...], benchmark_id: int | None,
+    periods: tuple[MatrixPeriod, ...], granularity: str, today: date,
+) -> tuple[str, ...]:
     values = {row.key: row.values for row in rows}
     warnings = []
     if benchmark_id is None:
         warnings.append(f"{BENCHMARK} is not tracked: run market add {BENCHMARK}")
     elif any(spread is None and own is not None for spread, own in zip(values["spread"], values["return"])):
         warnings.append(f"{BENCHMARK} lacks closes on some dates: run market refresh")
+    finished = max((period.end for period in periods if period.end < today), default=None)
     for row in ROWS:
-        if row.series and not conn.execute(
-            "select exists (select 1 from observations o join assets a on a.id = o.asset_id where a.ticker = %s)",
-            [row.series],
-        ).fetchone()[0]:
-            warnings.append(f"no data for {row.series}: run python -m meridian.ingest {row.series}")
+        if row.series and (warning := _series_warning(conn, row, finished, granularity)):
+            warnings.append(warning)
     return tuple(warnings)
+
+
+def _series_warning(conn: psycopg.Connection, row: Row, finished: date | None, granularity: str) -> str | None:
+    last = conn.execute(
+        "select max(o.period_end) from observations o join assets a on a.id = o.asset_id where a.ticker = %s",
+        [row.series],
+    ).fetchone()[0]
+    command = f"run python -m meridian.ingest {row.series}"
+    if last is None:
+        return f"no data for {row.series}: {command}"
+    if finished is None or (not row.daily and granularity in ("day", "week")):
+        return None
+    # A daily series has no value on weekends and holidays.
+    slack = timedelta(days=4 if row.daily else 0)
+    return f"{row.series} stops at {last}: {command}" if last < finished - slack else None
