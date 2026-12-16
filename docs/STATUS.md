@@ -50,6 +50,14 @@ Backend Python + PostgreSQL dans `backend/` : schéma, vue `v_observations`, rep
 
 Prix réels (2a) : tables `corporate_actions` et d'audit, `MassiveProvider`, service des prix et commandes `python -m meridian.market add|refresh`. Preuve du 2026-12-15 sur données réelles : 500 séances NFLX, 3 splits, second passage sans effet. Elle a révélé des séances datées un jour trop tôt (horodatages Massive à 02:00 UTC), corrigé : la date de séance est la date UTC.
 
+## Remarques de relecture à traiter plus tard
+
+- `AsOfValue` n'expose pas la source : avec deux sources sur une métrique, les lignes d'une même période sont indiscernables.
+- `Provider.publishes_exact_dates` n'est lu nulle part.
+- `FredProvider` date `published_at` à 00:00 UTC, avant la publication réelle (léger look-ahead) ; les prix sont en fin de jour.
+- `_end_of_period` (`providers/fred.py`) ne gère pas `daily` : une série quotidienne `flow` lèverait `KeyError`.
+- `ingest.py` ne committe qu'en fin de run : la ligne `running` n'est jamais visible et disparaît si le processus est tué.
+
 ## Questions ouvertes
 
 - Périodes fiscales : avec les fondamentaux (D21)
