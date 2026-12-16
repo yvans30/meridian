@@ -7,7 +7,9 @@ select p.period_start, (last.value / before.value - 1) * 100
 from matrix_periods(%(asset_id)s, %(granularity)s, %(count)s, %(until)s, %(today)s) p
 left join lateral (
   select period_start, value from series
-  where %(granularity)s not in ('day', 'week') and period_end between p.period_start and p.period_end order by period_end desc limit 1
+  where %(granularity)s not in ('day', 'week')
+    and period_end between p.period_start and p.period_end
+  order by period_end desc limit 1
 ) last on true
 left join series before
   on before.period_start = (last.period_start - interval '1 year')::date
