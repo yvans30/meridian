@@ -73,6 +73,7 @@ On suit le flux des skills `superpowers` : brainstorming → spec écrite (`docs
 
 ## Conventions
 
-- Projet local, pas encore un dépôt git. Fais `git init` au moment de committer la première spec.
+- Dépôt `yvans30/meridian`. **Tout travail commence par un ticket GitHub** : besoin, attendu, vérification.
+- Commits au format Conventional Commits, avec en pied `Refs #N`, ou `Closes #N` sur le dernier commit du ticket.
 - Rédige les documents en français. Le code, les noms de tables/colonnes et les messages de commit restent en anglais.
 - Données NVIDIA de la maquette : illustratives uniquement, ne jamais les traiter comme réelles.
