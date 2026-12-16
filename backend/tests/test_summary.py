@@ -52,3 +52,14 @@ def test_a_range_without_sessions_is_an_error(conn, zza, ticker, start, end, mes
 def test_a_daily_series_is_expected_up_to_the_end_of_the_range(conn, market):
     warnings = build_summary(conn, "ZZA", date(2025, 11, 1), date(2025, 12, 12), TODAY).warnings
     assert any(warning.startswith("US10Y stops at 2025-11-28") for warning in warnings)
+
+
+def test_a_range_still_running_reports_series_that_stopped_long_ago(conn, market):
+    warnings = build_summary(conn, "ZZA", date(2025, 11, 1), date(2026, 12, 31), date(2026, 12, 16)).warnings
+    assert {warning.split()[0] for warning in warnings if " stops at " in warning} == {
+        "US_FED_FUNDS", "US10Y", "US_CPI_NSA", "US_UNEMPLOYMENT"}
+
+
+def test_a_range_still_running_does_not_expect_the_current_month(conn, market):
+    warnings = build_summary(conn, "ZZA", date(2025, 11, 1), date(2025, 12, 31), date(2025, 12, 1)).warnings
+    assert not any("US_FED_FUNDS" in warning for warning in warnings)

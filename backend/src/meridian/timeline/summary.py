@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 import psycopg
 
@@ -25,7 +25,7 @@ def build_summary(conn: psycopg.Connection, ticker: str, start: date, end: date,
         ticker=ticker, start=start, end=end, partial=partial, price_return=price_return,
         benchmark_return=benchmark_return, spread=price_return - benchmark_return if both else None,
         macro=tuple(_change(conn, row, params) for row in ROWS if row.key in MACRO),
-        warnings=warnings_for(conn, params["benchmark_id"], lacking, end if end < today else None, "month"))
+        warnings=warnings_for(conn, params["benchmark_id"], lacking, min(end, today - timedelta(days=1)), "month"))
 
 
 def _change(conn: psycopg.Connection, row, params: dict) -> MacroChange:
