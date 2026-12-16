@@ -121,3 +121,8 @@ def test_a_daily_series_is_read_in_windows_without_inventing_publications():
     published = [(r.period_end.day, r.value, r.published_at.day) for r in records]
     expected = [(1, Decimal("4.00"), 1), (1, Decimal("4.05"), 3)] + [(n, Decimal("4.10"), n) for n in range(2, 8)]
     assert sorted(published) == sorted(expected)
+
+
+def test_the_unadjusted_price_index_is_a_monthly_series_of_its_own():
+    record = next(iter(provider_for([obs("2025-11-01", "324.122")]).fetch(FetchRequest(ticker="US_CPI_NSA"))))
+    assert (record.asset_ticker, record.metric_code, record.period_end) == ("US_CPI_NSA", "CPI", date(2025, 11, 30))

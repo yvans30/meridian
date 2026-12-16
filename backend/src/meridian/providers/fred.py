@@ -34,6 +34,7 @@ SERIES = {
         FredSeries("FEDFUNDS", "US_FED_FUNDS", "FED_FUNDS", "monthly", "flow"),
         FredSeries("DGS10", "US10Y", "US10Y", "daily", "stock"),
         FredSeries("CPIAUCSL", "US_CPI", "CPI", "monthly", "flow"),
+        FredSeries("CPIAUCNS", "US_CPI_NSA", "CPI", "monthly", "flow"),
         FredSeries("UNRATE", "US_UNEMPLOYMENT", "UNEMPLOYMENT", "monthly", "flow"),
         FredSeries("GDPC1", "US_GDP", "GDP", "quarterly", "flow"),
     )

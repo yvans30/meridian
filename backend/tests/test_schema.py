@@ -60,3 +60,8 @@ def test_vintage_is_append_only(conn, ref):
     add_vintage(conn, observation_id)
     with pytest.raises(psycopg.errors.RaiseException):
         conn.execute("update observation_vintages set value = 2")
+
+
+def test_the_unadjusted_price_index_asset_is_seeded(conn):
+    assert conn.execute("select asset_type from assets where ticker = 'US_CPI_NSA'").fetchone() == (
+        "ECONOMIC_INDICATOR",)
