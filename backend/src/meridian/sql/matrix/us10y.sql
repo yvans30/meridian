@@ -1,4 +1,4 @@
-with series as (
+with series as materialized (
   select l.period_start, l.period_end, l.value from latest_values() l
   join assets a on a.id = l.asset_id join metrics m on m.id = l.metric_id
   where a.ticker = 'US10Y' and m.code = 'US10Y'
