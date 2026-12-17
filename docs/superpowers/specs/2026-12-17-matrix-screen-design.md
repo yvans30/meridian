@@ -4,7 +4,7 @@ _2026-12-17 · statut : à approuver_
 
 ## Intention
 
-Afficher à l'écran la matrice d'une action, comme la maquette (direction A « Financial OS », thème sombre), avec les
+Afficher à l'écran la matrice d'une action, comme la maquette (direction A « Financial OS »), en thème sombre ou clair, avec les
 données de l'API du sous-projet 3. L'écran ne calcule rien : il met en forme.
 
 ## Objectifs
@@ -13,17 +13,18 @@ données de l'API du sous-projet 3. L'écran ne calcule rien : il met en forme.
 - Afficher 12 colonnes et les 8 lignes de l'API, groupées comme la maquette.
 - Couleurs de la maquette : bleu pour la hausse, orange pour la baisse, intensité selon l'ampleur.
 - Montrer les périodes partielles, les avertissements, le chargement et les erreurs.
+- Deux thèmes, sombre et clair, avec un bouton pour basculer.
 
 ## Hors périmètre
 
 Sélection et panneau de détail (ticket #10), défilement dans le temps, recherche ⌘K, menu latéral, événements,
-fondamentaux, P/E, VIX, phrases au survol, thème clair, mobile, traductions, routage, authentification.
+fondamentaux, P/E, VIX, phrases au survol, mobile, traductions, routage, authentification.
 
 ## Écran
 
 ```
 Meridian                                                    RESEARCH · NO ORDER ENTRY
-[ NFLX v ]  Netflix Inc · STOCK       [D] [W] [M] [Q] [Y]      TOUCHES 1-5
+[ NFLX v ]  Netflix Inc · STOCK       [D] [W] [M] [Q] [Y]      TOUCHES 1-5   [ sombre | clair ]
 ! avertissement de l'API (bandeau jaune, une ligne par message)
 INDICATEUR                  2026-01   2026-02  ...  2026-12*
 v PERFORMANCE
@@ -40,14 +41,18 @@ v MACRO · US
   `fed_funds`, `us10y`, `inflation`, `unemployment` → MACRO · US). Une clé inconnue va dans AUTRES, sans erreur.
 - **En-têtes** : `2026-03` (mois), `2026-03-12` (jour), `2026-W11` (semaine), `2026-Q1`, `2026` ; calculés depuis
   `periods[].start` sans appeler de calendrier. Une période partielle porte `*` et un sous-titre « partielle ».
-- **Formats** : point décimal, signe `+` et vrai moins `−`. `usd` et `percent` à 2 décimales, `points` à 1, `shares`
-  en millions à 1 décimale. Valeur absente : `—`.
+- **Formats** : point décimal. `usd` et `percent` à 2 décimales, `points` à 1, `shares` en millions à 1 décimale.
+  Valeur absente : `—`. Les lignes `return` et `spread` portent le signe `+` ou le vrai moins `−` ; les autres,
+  seulement le moins (un taux de 4.02 n'est pas « +4.02 »).
 - **Intensité** de la ligne `return` (seuils de la maquette, en % par granularité) : faible sous le premier seuil,
   moyenne jusqu'au second, forte au-delà. D : 1.5 et 4 ; W : 3 et 8 ; M : 5 et 15 ; Q : 10 et 30 ; Y : 20 et 80.
   La ligne `spread` colore seulement le texte.
 - **États** : chargement (la grille précédente reste grisée), erreur de l'API (le `detail` est affiché à la place de la
   grille), aucune action suivie (message qui donne la commande `market add`).
-- **Choix initial** : la première action de `GET /assets` ; granularité M. Rien n'est mémorisé après rechargement.
+- **Choix initial** : la première action de `GET /assets` ; granularité M. Rien n'est mémorisé après rechargement,
+  sauf le thème.
+- **Thème** : au premier lancement, celui du système (`prefers-color-scheme`) ; le bouton bascule et le choix est
+  gardé dans le navigateur. Le thème est un attribut `data-theme` sur la page.
 
 ## Architecture
 
@@ -91,6 +96,17 @@ flowchart LR
 - **Tests** : lanceur par défaut d'Angular. `npm test` vérifie d'abord les types générés (`npm run types:check`, qui
   régénère et compare), puis lance les tests de l'écran.
 
+## Thème clair
+
+Tous les composants ne lisent que des variables sémantiques (`--surface`, `--panel`, `--line`, `--ink`, `--muted`,
+`--up`, `--down`, `--warn`, teintes d'intensité), définies une fois par thème dans un seul fichier CSS. Palette claire
+proposée (à ajuster à l'œil) : fond `#F6F7F9`, panneaux `#FFFFFF`, filets `#E1E4E9`, texte `#14181E`, secondaire
+`#5B6472`, hausse `#1F6FD1`, baisse `#C8620A`. Bleu pour la hausse et orange pour la baisse restent la convention, dans
+les deux thèmes (lisible par les daltoniens). En clair, l'intensité forte est une teinte pleine à texte blanc.
+
+**Contraste** : un test lit ce fichier CSS et exige un rapport d'au moins 4.5 entre chaque couple texte et fond, dans les
+deux thèmes (y compris les teintes d'intensité mélangées au fond de la grille).
+
 ## Approches envisagées : la grille
 
 | Approche | Pour | Contre |
@@ -105,7 +121,7 @@ Raison : 8 lignes sur 12 colonnes, aucun besoin de virtualiser (rien n'a été m
 
 **Choix de l'assistant, accepté par l'utilisateur « si c'est pertinent ».** Tailwind v4 : la palette de la maquette
 (`#0A0C0F`, `#12151A`, `#232830`, `#E7E9EC`, hausse `#5AB0FF`, baisse `#FF9F43`, sélection `#B4A5FF`) devient des
-variables de thème, les polices Geist et Geist Mono sont chargées. Contre : gabarits plus chargés en classes. Les
+variables de thème, les polices Geist et Geist Mono sont chargées depuis des paquets npm (pas de CDN). Contre : gabarits plus chargés en classes. Les
 couleurs d'intensité sont des classes fixes (pas de valeurs construites à l'exécution).
 
 ## Tests
@@ -113,6 +129,8 @@ couleurs d'intensité sont des classes fixes (pas de valeurs construites à l'ex
 - Fonctions pures testées seules : formats, étiquettes de période, groupe d'une ligne, intensité par granularité.
 - Composants avec une **vraie réponse de l'API** (NFLX, enregistrée dans un fichier de test) : une grille de 8 lignes
   et 12 colonnes, `*` sur la période partielle, bandeau d'avertissements, état d'erreur et d'absence d'action.
+- Thème : le système donne le thème de départ, le bouton bascule l'attribut `data-theme`, le choix survit à un
+  rechargement.
 - Touches 1 à 5 : changent la granularité et relancent l'appel avec le bon paramètre.
 - Test du contrat de types (ci-dessus).
 
