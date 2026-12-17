@@ -250,3 +250,16 @@ _2026-12-17 · statut : active_
 - **Alternatives écartées :** `direction: rtl` en CSS (colonne des métriques à droite, ordre au clavier faux) ;
   paramètre `order` dans l'API (changement de contrat pour un choix purement visuel).
 - **Compromis :** les indices de colonnes de l'écran sont ceux de la vue, pas ceux de l'API.
+
+## D29 — Les prix commencent à la première cotation de l'actif
+_2026-12-17 · statut : active_
+
+- **Décision :** `assets.listed_on` (nullable) reçoit le `list_date` de Massive à l'ajout, ou au premier `refresh` pour un
+  actif existant. La fenêtre de prix commence à `max(aujourd'hui − 731 jours, listed_on)` ; la synchronisation écarte les
+  splits antérieurs et supprime les prix et splits déjà en base avant cette date (archivés par les triggers d'audit).
+- **Raison :** Massive renvoie l'historique d'un symbole, pas d'une société. SPCX contenait 325 séances d'un autre titre
+  (2024-12-16 à 2026-04-06) avant celles de SpaceX (cotée depuis le 2026-06-12).
+- **Alternatives écartées :** relire la date à chaque synchronisation (deux fois plus d'appels sous un débit limité) ;
+  la deviner depuis les données (fragile).
+- **Compromis :** un symbole réattribué reste une limite connue : l'identité d'un actif dépend encore de son ticker.
+  Sans `list_date`, rien n'est coupé et un avertissement `no listing date` s'affiche.

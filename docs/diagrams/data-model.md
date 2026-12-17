@@ -28,6 +28,7 @@ erDiagram
         text asset_type
         text country
         text currency
+        date listed_on "first listing, nullable"
     }
     METRICS {
         int id PK
