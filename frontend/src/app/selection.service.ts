@@ -20,6 +20,11 @@ export class SelectionService {
   private readonly selection = signal<Selection | null>(null);
 
   readonly dragging = signal(false);
+  // The periods as the grid lays them out: the range indices point into this list.
+  readonly periods = computed(() => {
+    const periods = this.matrix.matrix()?.periods ?? [];
+    return this.order.order() === 'oldest-first' ? periods : [...periods].reverse();
+  });
   // The columns change with the asset and the granularity: the selection is dropped, and hidden until it is.
   readonly range = computed<Range | null>(() => {
     const selection = this.selection();

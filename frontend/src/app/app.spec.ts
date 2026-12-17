@@ -396,6 +396,18 @@ describe('App', () => {
       http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
     });
 
+    it('titles the panel with the selected months when the newest is on the left', async () => {
+      await open();
+      toggleOrder();
+      drag(0, 1);
+      const { start } = NFLX_MONTH.periods[10];
+      const { end } = NFLX_MONTH.periods[11];
+      http.expectOne(`/api/assets/AAPL/summary?from=${start}&to=${end}`).flush(SUMMARY);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(panel()?.textContent).toContain('2026-11 → 2026-12');
+    });
+
     it('closes the panel and clears the selection when the order changes', async () => {
       await open();
       drag(3, 8);

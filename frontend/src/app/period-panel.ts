@@ -75,9 +75,10 @@ export class PeriodPanel {
 
   protected readonly range = computed(() => {
     const range = this.selection.range();
-    const periods = this.matrix.matrix()?.periods;
-    if (!range || !periods?.[range.last]) return '';
-    return rangeLabel(this.matrix.granularity(), periods[range.first].start, periods[range.last].start);
+    const periods = this.selection.periods();
+    if (!range || !periods[range.last]) return '';
+    const starts = periods.slice(range.first, range.last + 1).map((period) => period.start).sort();
+    return rangeLabel(this.matrix.granularity(), starts[0], starts.at(-1)!);
   });
 
   protected percent(key: string, value: number | null): string {
