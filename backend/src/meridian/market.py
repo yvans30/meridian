@@ -20,9 +20,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def describe(result: SyncResult) -> str:
-    line = (f"{result.ticker}: prices {result.prices_inserted} inserted, {result.prices_updated} updated; "
-            f"splits {result.actions_inserted} inserted, {result.actions_updated} updated, "
-            f"{result.actions_deleted} deleted")
+    line = (f"{result.ticker}: prices {result.prices_inserted} inserted, {result.prices_updated} updated, "
+            f"{result.prices_deleted} deleted; splits {result.actions_inserted} inserted, "
+            f"{result.actions_updated} updated, {result.actions_deleted} deleted")
     return "".join([line, *(f"; warning: {warning}" for warning in result.warnings)])
 
 

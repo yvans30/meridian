@@ -78,7 +78,7 @@ def test_empty_key_is_reported_as_missing(monkeypatch, capsys):
 def test_add_prints_one_line_with_counters_and_warnings(run, capsys):
     assert run(["add", "ZZA"], RESULT) == (0, [("add", "ZZA")])
     assert capsys.readouterr().out == (
-        "ZZA: prices 5 inserted, 1 updated; splits 2 inserted, 0 updated, 3 deleted; "
+        "ZZA: prices 5 inserted, 1 updated, 0 deleted; splits 2 inserted, 0 updated, 3 deleted; "
         "warning: no splits returned, existing ones kept\n")
 
 

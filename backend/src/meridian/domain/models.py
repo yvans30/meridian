@@ -122,6 +122,7 @@ class SyncResult(Frozen):
     actions_inserted: int
     actions_updated: int
     actions_deleted: int
+    prices_deleted: int = 0
     warnings: tuple[str, ...] = ()
 
 

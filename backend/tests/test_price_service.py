@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from meridian.domain.models import AssetInfo, CorporateAction, PriceRecord
+from meridian.domain.models import AssetInfo, CorporateAction, FetchRequest, PriceRecord
 from meridian.prices.service import InvalidProviderData, PriceService, UnknownTicker
 from meridian.providers.base import UnsupportedAsset
 from meridian.providers.massive import MassiveError
@@ -14,6 +14,7 @@ from meridian.repositories.postgres import (
 
 NOW = datetime(2025, 11, 19, 15, tzinfo=UTC)
 INFO = AssetInfo(ticker="ZZT", name="Test Co", asset_type="STOCK", country="USA", currency="USD")
+LISTED = INFO.model_copy(update={"listed_on": date(2025, 11, 10)})
 
 
 def bar(day, close="100"):
@@ -103,7 +104,7 @@ def test_moved_split_leaves_one_row(conn):
 def test_empty_answers_erase_nothing_and_warn(conn):
     make_service(conn, FakeMarket([bar(14)], [split(17)])).add("ZZT")
     [result] = make_service(conn, FakeMarket()).refresh("ZZT")
-    assert result.warnings == ("no prices returned", "no splits returned, existing ones kept")
+    assert result.warnings == ("no prices returned", "no splits returned, existing ones kept", "no listing date")
     assert (count(conn, "prices"), count(conn, "corporate_actions")) == (1, 1)
 
 
@@ -171,3 +172,51 @@ def test_one_failing_stock_does_not_stop_the_others(conn, error):
     results = make_service(conn, FailsOnZZA([bar(14)])).refresh()
     assert [type(r).__name__ for r in results] == ["SyncFailure", "SyncResult"]
     assert (results[0].ticker, results[0].error) == ("ZZA", str(error))
+
+
+def test_the_window_starts_at_the_listing_date_and_the_asset_remembers_it(conn):
+    market = FakeMarket([bar(18)], info=LISTED)
+    make_service(conn, market).add("ZZT")
+    assert market.calls[1].start == date(2025, 11, 10)
+    assert conn.execute("select listed_on from assets where ticker = 'ZZT'").fetchone()[0] == date(2025, 11, 10)
+
+
+def test_an_asset_listed_today_asks_for_no_prices(conn):
+    market = FakeMarket(info=LISTED.model_copy(update={"listed_on": date(2025, 11, 19)}))
+    result = make_service(conn, market).add("ZZT")
+    assert not any(isinstance(call, FetchRequest) for call in market.calls)
+    assert "no prices returned" in result.warnings
+
+
+def test_a_missing_listing_date_cuts_nothing_and_warns(conn):
+    market = FakeMarket([bar(18)])
+    result = make_service(conn, market).add("ZZT")
+    assert market.calls[1].start == date(2023, 11, 19) and "no listing date" in result.warnings
+
+
+def test_splits_before_the_listing_date_are_ignored(conn):
+    result = make_service(conn, FakeMarket([bar(18)], [split(5), split(17)], info=LISTED)).add("ZZT")
+    assert (result.actions_inserted, count(conn, "corporate_actions")) == (1, 1)
+
+
+def test_refresh_backfills_the_date_once_then_cleans_what_came_before(conn):
+    make_service(conn, FakeMarket([bar(5), bar(12), bar(18)], [split(5), split(17)])).add("ZZT")
+    market = FakeMarket([bar(12), bar(18)], [split(5), split(17)], info=LISTED)
+    [result] = make_service(conn, market).refresh("ZZT")
+    assert (result.prices_deleted, result.actions_deleted) == (1, 1)
+    assert (count(conn, "prices"), count(conn, "price_revisions"), count(conn, "corporate_actions")) == (2, 1, 1)
+    make_service(conn, market).refresh("ZZT")
+    assert [call for call in market.calls if isinstance(call, str)] == ["ZZT"]
+
+
+def test_a_lookup_failure_during_refresh_fails_the_run_and_writes_nothing(conn):
+    make_service(conn, FakeMarket([bar(18)])).add("ZZT")
+
+    class LookupDown(FakeMarket):
+        def lookup(self, ticker):
+            raise MassiveError("down")
+
+    with pytest.raises(MassiveError):
+        make_service(conn, LookupDown([bar(18, "101")])).refresh("ZZT")
+    assert conn.execute("select status from ingestion_runs order by id desc").fetchone() == ("failed",)
+    assert count(conn, "price_revisions") == 0

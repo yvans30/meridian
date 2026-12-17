@@ -77,8 +77,9 @@ class PriceService:
         action_source = self._source(self._action_provider.name)
         run_id = self._runs.start(price_source.id, f"{asset.ticker} prices+splits")
         try:
-            bars, splits = self._fetch(asset.ticker)
-            result = self._store(asset, run_id, price_source.id, action_source.id, bars, splits)
+            listed_on = self._listing_date(asset)
+            bars, splits = self._fetch(asset.ticker, listed_on)
+            result = self._store(asset, run_id, price_source.id, action_source.id, bars, splits, listed_on)
         except Exception as error:
             self._runs.finish(run_id, "failed", str(error))
             raise
@@ -91,33 +92,51 @@ class PriceService:
             raise LookupError(f"unknown source {provider!r}")
         return source
 
-    def _fetch(self, ticker: str) -> tuple[list[PriceRecord], list[CorporateAction]]:
+    def _listing_date(self, asset: Asset | AssetInfo) -> date | None:
+        if isinstance(asset, AssetInfo) or asset.listed_on is not None:
+            return asset.listed_on
+        info = self._directory.lookup(asset.ticker)
+        return info.listed_on if info else None
+
+    def _fetch(self, ticker: str, listed_on: date | None) -> tuple[list[PriceRecord], list[CorporateAction]]:
         today = self._clock().astimezone(NEW_YORK).date()
-        request = FetchRequest(ticker=ticker, start=today - HISTORY, end=today - timedelta(days=1))
-        bars = [bar for bar in self._price_provider.fetch_prices(request) if bar.trade_date < today]
+        start = max(today - HISTORY, listed_on) if listed_on else today - HISTORY
+        request = FetchRequest(ticker=ticker, start=start, end=today - timedelta(days=1))
+        bars = []
+        if request.start <= request.end:
+            bars = [bar for bar in self._price_provider.fetch_prices(request) if bar.trade_date < today]
         for bar in bars:
             _check_session_date(bar.trade_date, request.start)
-        return bars, list(self._action_provider.fetch_actions(ticker))
+        splits = list(self._action_provider.fetch_actions(ticker))
+        return bars, [split for split in splits if not listed_on or split.ex_date >= listed_on]
 
     def _store(
         self, asset: Asset | AssetInfo, run_id: int, price_source_id: int, action_source_id: int,
-        bars: list[PriceRecord], splits: list[CorporateAction],
+        bars: list[PriceRecord], splits: list[CorporateAction], listed_on: date | None,
     ) -> SyncResult:
         warnings = [] if bars else ["no prices returned"]
-        deleted = 0
+        deleted = prices_deleted = 0
         with self._transaction():
             if isinstance(asset, AssetInfo):
                 asset = self._assets.create(asset)
+            elif asset.listed_on is None and listed_on is not None:
+                self._assets.set_listed_on(asset.id, listed_on)
             prices = Counter(self._prices.upsert(asset.id, price_source_id, bar) for bar in bars)
+            if listed_on:
+                prices_deleted = self._prices.delete_before(asset.id, listed_on)
             # An empty keep list would delete every split, so an empty answer never deletes anything.
             if splits:
                 keep = [split.ex_date for split in splits]
                 deleted = self._actions.delete_missing(asset.id, action_source_id, keep)
             elif self._actions.count(asset.id, action_source_id):
                 warnings.append("no splits returned, existing ones kept")
+            if listed_on:
+                deleted += self._actions.delete_before(asset.id, listed_on)
             actions = Counter(self._actions.upsert(asset.id, action_source_id, split) for split in splits)
+        if listed_on is None:
+            warnings.append("no listing date")
         return SyncResult(
             ticker=asset.ticker, run_id=run_id, prices_inserted=prices["inserted"], prices_updated=prices["updated"],
             actions_inserted=actions["inserted"], actions_updated=actions["updated"], actions_deleted=deleted,
-            warnings=tuple(warnings),
+            prices_deleted=prices_deleted, warnings=tuple(warnings),
         )
