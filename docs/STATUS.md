@@ -1,10 +1,10 @@
 # État du projet
 
-_Dernière mise à jour : 2026-12-17_
+_Dernière mise à jour : 2026-12-18_
 
 ## Phase actuelle
 
-**Sous-projets 1 à 3 livrés sur `main`. Sous-projet 4 (front matrice) : livraison 1 (la grille, ticket #8) faite ; livraison 2 (sélection et détail de la période, ticket #10) à brainstormer.**
+**Sous-projets 1 à 3 livrés sur `main`. Sous-projet 4 (front matrice) : livraisons 1 (la grille, #8) et 2 (sélection et détail de la période, #10) faites. Restent le téléphone (#11) et le français/anglais (#12).**
 
 Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés depuis FRED, un second passage n'ajoute rien, et le T1 2020 vaut 18987.877 au 2020-05-01 contre 19010.848 au 2020-12-31.
 
@@ -29,7 +29,7 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 ## Prochaine action
 
-Brainstormer la livraison 2 du front (ticket #10) : sélection par glissé sur l'en-tête et panneau « Period detail » branché sur `GET /assets/{ticker}/summary`. Une question ou une décision à la fois.
+À choisir avec l'utilisateur : fondamentaux (SEC EDGAR, priorité suggérée), téléphone (#11), langues (#12) ou remarques de relecture (#7). Une question ou une décision à la fois.
 
 ## Décisions de schéma prises (2026-10-13)
 
@@ -51,6 +51,8 @@ Backend Python + PostgreSQL dans `backend/` : schéma, vue `v_observations`, rep
 Prix réels (2a) : tables `corporate_actions` et d'audit, `MassiveProvider`, service des prix et commandes `python -m meridian.market add|refresh`. Preuve du 2026-12-15 sur données réelles : 500 séances NFLX, 3 splits, second passage sans effet. Elle a révélé des séances datées un jour trop tôt (horodatages Massive à 02:00 UTC), corrigé : la date de séance est la date UTC.
 
 Écran (livraison 1) : dossier `frontend/` (Angular 22, Tailwind v4, thèmes sombre et clair), types générés depuis l'OpenAPI, lancement décrit dans le `README.md`. Le rendu a été comparé aux chiffres de `meridian.matrix` dans les 5 granularités (aucun écart) ; il n'a pas été regardé dans un vrai navigateur par l'assistant (extension Chrome non connectée) : à vérifier à l'œil.
+
+Panneau « Period detail » (livraison 2) : glissé sur l'en-tête, résumé de l'API au relâchement. Les entrées du panneau ont été comparées à `curl …/summary` via le proxy dans 5 cas (plage normale, mois en cours, une colonne, début d'historique, plage inversée) : réponses identiques ; le rendu n'a pas été regardé dans un navigateur par l'assistant (extension Chrome non connectée).
 
 ## Remarques de relecture à traiter plus tard
 

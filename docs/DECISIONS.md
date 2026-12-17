@@ -216,3 +216,13 @@ _2026-12-17 · statut : active_
 - **Raison :** le contrat de l'API est la source unique ; un changement côté Python casse la compilation de l'écran.
 - **Compromis :** `openapi-typescript` 7 déclare TypeScript 5 en dépendance, Angular 22 embarque TypeScript 6 : une
   entrée `overrides` dans `package.json` force l'accord. À revoir à la prochaine montée de version du générateur.
+
+## D26 — Sélection par glissé sur l'en-tête, résumé demandé au relâchement
+_2026-12-18 · statut : active_
+
+- **Décision :** les colonnes de la plage s'allument pendant le glissé, sans appel à l'API ; au relâchement, le
+  panneau demande `GET /assets/{ticker}/summary` de `start` de la première colonne à `end` de la dernière. La sélection
+  est un état d'écran en indices de colonnes ; elle s'efface quand l'action ou la granularité change.
+- **Alternatives écartées :** résumé demandé pendant le glissé (une requête par colonne traversée, annulées) ;
+  sélection en dates dans l'URL (routage hors périmètre).
+- **Compromis :** pas de réglage des bords après coup ; téléphone (#11) et langues (#12) à part.
