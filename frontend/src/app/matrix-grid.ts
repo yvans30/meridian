@@ -2,6 +2,7 @@ import { Component, HostListener, computed, inject } from '@angular/core';
 import { MatrixOut } from './api/types';
 import { Granularity, Group, formatValue, groupOf, intensity, periodLabel, unitLabel } from './format';
 import { MatrixService } from './matrix.service';
+import { OrderService } from './order.service';
 import { SelectionService } from './selection.service';
 import { SummaryService } from './summary.service';
 
@@ -20,7 +21,7 @@ const HEAT_CLASS: Record<string, string> = {
 @Component({
   selector: 'app-matrix-grid',
   template: `
-    @if (matrix.matrix(); as data) {
+    @if (view(); as data) {
       <div class="overflow-x-auto" [class.select-none]="selection.dragging()">
         <table
           class="w-full border-collapse font-mono text-sm transition-opacity"
@@ -84,10 +85,18 @@ const HEAT_CLASS: Record<string, string> = {
 export class MatrixGrid {
   protected readonly matrix = inject(MatrixService);
   protected readonly selection = inject(SelectionService);
+  private readonly order = inject(OrderService);
   private readonly summary = inject(SummaryService);
   protected readonly busy = computed(() => this.matrix.state().kind === 'loading');
+  // The API is oldest first; the view follows the order the user picked.
+  protected readonly view = computed<MatrixOut | null>(() => {
+    const data = this.matrix.matrix();
+    if (!data || this.order.order() === 'oldest-first') return data;
+    const rows = data.rows.map((row) => ({ ...row, values: [...row.values].reverse() }));
+    return { ...data, periods: [...data.periods].reverse(), rows };
+  });
   protected readonly groups = computed(() => {
-    const rows = this.matrix.matrix()?.rows ?? [];
+    const rows = this.view()?.rows ?? [];
     return GROUP_ORDER.map((name) => ({ name, rows: rows.filter((row) => groupOf(row.key) === name) })).filter(
       (group) => group.rows.length > 0,
     );
@@ -116,8 +125,11 @@ export class MatrixGrid {
     if (!this.selection.dragging()) return;
     this.selection.end();
     const range = this.selection.range();
-    const periods = this.matrix.matrix()?.periods;
-    if (range && periods?.[range.last]) this.summary.show(periods[range.first].start, periods[range.last].end);
+    const periods = this.view()?.periods;
+    if (!range || !periods?.[range.last]) return;
+    // By date, not by position: the columns may run either way.
+    const shown = periods.slice(range.first, range.last + 1);
+    this.summary.show(shown.map((period) => period.start).sort()[0], shown.map((period) => period.end).sort().at(-1)!);
   }
 
   protected label = periodLabel;

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Granularity } from './format';
 import { MatrixService } from './matrix.service';
+import { OrderService } from './order.service';
 import { SelectionService } from './selection.service';
 
 describe('SelectionService', () => {
@@ -71,6 +72,13 @@ describe('SelectionService', () => {
     selection.end();
     ticker.set('SPY');
     TestBed.tick();
+    expect(selection.range()).toBeNull();
+  });
+
+  it('drops the selection when the order changes', () => {
+    selection.begin(2);
+    selection.end();
+    TestBed.inject(OrderService).toggle();
     expect(selection.range()).toBeNull();
   });
 

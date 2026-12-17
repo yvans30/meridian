@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { MatrixService } from './matrix.service';
+import { OrderService } from './order.service';
 
 export interface Range {
   first: number;
@@ -15,6 +16,7 @@ interface Selection {
 @Injectable({ providedIn: 'root' })
 export class SelectionService {
   private readonly matrix = inject(MatrixService);
+  private readonly order = inject(OrderService);
   private readonly selection = signal<Selection | null>(null);
 
   readonly dragging = signal(false);
@@ -53,6 +55,6 @@ export class SelectionService {
   }
 
   private context(): string {
-    return `${this.matrix.ticker()}/${this.matrix.granularity()}`;
+    return `${this.matrix.ticker()}/${this.matrix.granularity()}/${this.order.order()}`;
   }
 }

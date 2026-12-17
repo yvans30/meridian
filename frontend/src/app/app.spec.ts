@@ -6,6 +6,7 @@ import nflxMonth from '../testing/nflx-month.json';
 import nflxSummary from '../testing/nflx-summary.json';
 import { AssetOut, MatrixOut, SummaryOut } from './api/types';
 import { App } from './app';
+import { OrderService } from './order.service';
 
 const NFLX_MONTH = nflxMonth as MatrixOut;
 const SUMMARY = nflxSummary as SummaryOut;
@@ -339,6 +340,62 @@ describe('App', () => {
       http.expectOne(SUMMARY_APR_SEP).flush({ ...SUMMARY, partial: true });
       await settle();
       expect(panel()?.textContent).toContain('partielle');
+    });
+  });
+
+  describe('column order', () => {
+    const toggleOrder = () => {
+      TestBed.inject(OrderService).toggle();
+      fixture.detectChanges();
+    };
+    const closes = () => cells('close').map((cell) => cell.textContent?.trim());
+
+    beforeEach(() => localStorage.clear());
+
+    it('shows the oldest period on the left by default', async () => {
+      await open();
+      expect(header(0).textContent).toContain('2026-01');
+      expect(header(11).textContent).toContain('2026-12');
+    });
+
+    it('puts the newest period on the left once toggled, values following their columns', async () => {
+      await open();
+      const before = closes();
+      toggleOrder();
+      expect(header(0).textContent).toContain('2026-12');
+      expect(header(11).textContent).toContain('2026-01');
+      expect(closes()).toEqual([...before].reverse());
+    });
+
+    it('keeps the partial mark on its own period', async () => {
+      await open();
+      toggleOrder();
+      expect(header(0).textContent).toContain('2026-12*');
+      expect(header(11).textContent).not.toContain('*');
+    });
+
+    it('asks for the same range whichever the order', async () => {
+      await open();
+      toggleOrder();
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      await fixture.whenStable();
+      drag(8, 3);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+    });
+
+    it('closes the panel and clears the selection when the order changes', async () => {
+      await open();
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(panel()).not.toBeNull();
+      toggleOrder();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+      expect(selectedHeaders()).toBe(0);
     });
   });
 
