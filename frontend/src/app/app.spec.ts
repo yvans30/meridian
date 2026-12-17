@@ -43,8 +43,9 @@ describe('App', () => {
   afterEach(() => http.verify());
 
   const header = (index: number) => screen.querySelectorAll<HTMLElement>('th[data-period]')[index];
-  const mouse = (type: string, target: EventTarget) => {
-    target.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+  const mouse = (type: string, target: EventTarget, init: MouseEventInit = {}) => {
+    const buttons = type === 'mouseenter' ? 1 : 0;
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true, buttons, ...init }));
     fixture.detectChanges();
   };
   const drag = (from: number, to: number, release: EventTarget = document) => {
@@ -224,6 +225,40 @@ describe('App', () => {
       http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
       mouse('mouseenter', header(10));
       expect(selectedHeaders()).toBe(6);
+    });
+
+    it('ignores a click on the old grid while the new one is loading', async () => {
+      await open();
+      press('5');
+      mouse('mousedown', header(3));
+      mouse('mouseup', document);
+      http.expectOne('/api/assets/AAPL/matrix?granularity=year').flush({ ...NFLX_MONTH, granularity: 'year' });
+      await settle();
+      expect(selectedHeaders()).toBe(0);
+      expect(panel()).toBeNull();
+    });
+
+    it('keeps the panel in place while a new range is dragged', async () => {
+      await open();
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      await settle();
+      mouse('mousedown', header(0));
+      mouse('mouseenter', header(1));
+      expect(panel()).not.toBeNull();
+      mouse('mouseup', document);
+      http.expectOne('/api/assets/AAPL/summary?from=2026-01-01&to=2026-02-28').flush(SUMMARY);
+    });
+
+    it('does not start a drag with the right button, and stops one whose release was lost', async () => {
+      await open();
+      mouse('mousedown', header(2), { button: 2, buttons: 2 });
+      expect(selectedHeaders()).toBe(0);
+      mouse('mousedown', header(2));
+      mouse('mouseenter', header(3));
+      mouse('mouseenter', header(6), { buttons: 0 });
+      expect(selectedHeaders()).toBe(2);
+      http.expectOne((request) => request.url.endsWith('/summary')).flush(SUMMARY);
     });
 
     it('replaces the selection on a new drag and ignores a slower answer', async () => {

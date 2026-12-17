@@ -37,7 +37,7 @@ const HEAT_CLASS: Record<string, string> = {
                   [class.select-overlay]="selected(column)"
                   [attr.data-selected]="selected(column) ? '' : null"
                   (mousedown)="begin($event, column)"
-                  (mouseenter)="selection.extend(column)"
+                  (mouseenter)="enter($event, column)"
                 >
                   {{ label(data.granularity, period.start) }}{{ period.partial ? '*' : '' }}
                   @if (period.partial) {
@@ -96,8 +96,16 @@ export class MatrixGrid {
   }
 
   protected begin(event: MouseEvent, column: number): void {
+    // The old grid stays on screen while a new one loads: its columns are not the ones the selection would name.
+    if (event.button !== 0 || this.busy()) return;
     event.preventDefault();
     this.selection.begin(column);
+  }
+
+  protected enter(event: MouseEvent, column: number): void {
+    // A release that never reached the page (context menu, window left) must not leave the drag stuck.
+    if (this.selection.dragging() && !(event.buttons & 1)) this.release();
+    else this.selection.extend(column);
   }
 
   @HostListener('document:mouseup')
@@ -106,7 +114,7 @@ export class MatrixGrid {
     this.selection.end();
     const range = this.selection.range();
     const periods = this.matrix.matrix()?.periods;
-    if (range && periods) this.summary.show(periods[range.first].start, periods[range.last].end);
+    if (range && periods?.[range.last]) this.summary.show(periods[range.first].start, periods[range.last].end);
   }
 
   protected label = periodLabel;

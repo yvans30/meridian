@@ -36,7 +36,7 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
       <app-warnings />
       <div class="flex flex-col lg:flex-row">
         <div class="min-w-0 flex-1"><app-matrix-grid /></div>
-        @if (selection.range() && !selection.dragging()) {
+        @if (selection.range() && (!selection.dragging() || summary.state().kind !== 'idle')) {
           <app-period-panel class="lg:w-96 lg:shrink-0" (closed)="selection.clear()" />
         }
       </div>
@@ -46,7 +46,7 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
 export class App {
   protected readonly matrix = inject(MatrixService);
   protected readonly selection = inject(SelectionService);
-  private readonly summary = inject(SummaryService);
+  protected readonly summary = inject(SummaryService);
 
   constructor() {
     effect(() => {

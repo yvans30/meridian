@@ -46,7 +46,7 @@ plage après coup, clavier pour sélectionner (à décider avec le ticket #11).
 - **En-tête** : ticker, plage (`2026-04 → 2026-09`, étiquettes de la granularité courante), mention « partielle » si
   `partial`.
 - **Performance** : rendement, S&P 500 et écart, avec les formats de la grille (`+` et `−` sur le rendement et l'écart,
-  2 décimales ; écart en points, 1 décimale). Valeur absente : `—`.
+  2 décimales ; écart en points, 2 décimales dans le panneau, 1 dans la grille). Valeur absente : `—`.
 - **Macro** : une ligne par entrée de `macro`, dans l'ordre de l'API : `label`, `before → after`, avec les formats de
   l'unité. Valeur absente : `—`.
 - **Avertissements** : ceux du résumé, dans le même bandeau que la grille.
