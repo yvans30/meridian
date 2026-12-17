@@ -157,3 +157,17 @@ def test_a_next_page_without_results_raises_instead_of_truncating():
     with pytest.raises(MassiveError):
         list(provider((200, first), (200, {"status": "OK"})).fetch_actions("NFLX"))
     assert list(provider((200, {"status": "OK"})).fetch_actions("NFLX")) == []
+
+
+def test_lookup_reads_the_listing_date():
+    status, body = details()
+    body["results"]["list_date"] = "2026-06-12"
+    assert provider((status, body)).lookup("NFLX").listed_on == date(2026, 6, 12)
+    assert provider(details()).lookup("NFLX").listed_on is None
+
+
+def test_a_malformed_listing_date_is_a_massive_error():
+    status, body = details()
+    body["results"]["list_date"] = "soon"
+    with pytest.raises(MassiveError, match="list_date"):
+        provider((status, body)).lookup("NFLX")

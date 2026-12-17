@@ -46,8 +46,13 @@ class MassiveProvider:
         asset_type = ASSET_TYPES.get(details.get("type"))
         if asset_type is None or details.get("locale") != "us" or details.get("currency_name") != "usd":
             raise UnsupportedAsset(f"{ticker} is not a US stock or ETF quoted in USD")
+        try:
+            listed_on = date.fromisoformat(details["list_date"]) if details.get("list_date") else None
+        except ValueError:
+            raise MassiveError(f"Massive {label} returned an invalid list_date") from None
         return AssetInfo(
-            ticker=details["ticker"], name=details["name"], asset_type=asset_type, country="USA", currency="USD")
+            ticker=details["ticker"], name=details["name"], asset_type=asset_type, country="USA", currency="USD",
+            listed_on=listed_on)
 
     def fetch_prices(self, request: FetchRequest) -> Iterator[PriceRecord]:
         if request.start is None or request.end is None:
