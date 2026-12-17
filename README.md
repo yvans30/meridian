@@ -50,3 +50,12 @@ python -m meridian.api --openapi > ../docs/api/openapi.json   # depuis backend/,
 ```
 
 `GET /assets`, `GET /assets/{ticker}/matrix`, `GET /assets/{ticker}/summary?from=AAAA-MM-JJ&to=AAAA-MM-JJ`.
+
+## Écran
+
+```bash
+set -a; source .env; set +a
+backend/.venv/bin/python -m meridian.api      # un terminal : l'API sur 127.0.0.1:8000
+cd frontend && npm install && npm start       # un autre : http://localhost:4200, relaie /api vers l'API
+npm test                                       # depuis frontend/
+```
