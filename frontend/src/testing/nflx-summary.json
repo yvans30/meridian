@@ -1,0 +1,44 @@
+{
+    "asset": {
+        "ticker": "NFLX",
+        "name": "NetFlix Inc",
+        "currency": "USD"
+    },
+    "from": "2026-04-01",
+    "to": "2026-09-30",
+    "partial": false,
+    "return": -27.63390535621425,
+    "benchmark_return": 17.26635298459267,
+    "spread": -44.90025834080692,
+    "macro": [
+        {
+            "key": "fed_funds",
+            "label": "Taux Fed %",
+            "unit": "percent",
+            "before": 3.64,
+            "after": 3.75
+        },
+        {
+            "key": "us10y",
+            "label": "Taux 10 ans %",
+            "unit": "percent",
+            "before": 4.3,
+            "after": 5.29
+        },
+        {
+            "key": "inflation",
+            "label": "Inflation sur un an %",
+            "unit": "percent",
+            "before": 3.2564204390883,
+            "after": 3.73768472906404
+        },
+        {
+            "key": "unemployment",
+            "label": "Ch\u00f4mage %",
+            "unit": "percent",
+            "before": 4.3,
+            "after": 4.2
+        }
+    ],
+    "warnings": []
+}

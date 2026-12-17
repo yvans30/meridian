@@ -67,7 +67,7 @@ export class MatrixService {
   }
 }
 
-function failure(error: unknown): State {
+export function failure(error: unknown): State {
   const detail = error instanceof HttpErrorResponse ? error.error?.detail : undefined;
   if (typeof detail === 'string') return { kind: 'error', detail };
   const status = error instanceof HttpErrorResponse ? error.status : 0;
