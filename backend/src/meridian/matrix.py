@@ -11,6 +11,7 @@ from meridian.timeline.service import NoPrices, build_matrix
 
 GRANULARITIES = ("day", "week", "month", "quarter", "year")
 SCALES = {"volume": 1_000_000}
+UNIT_MARKS = {"percent": " %", "points": " pts"}
 
 
 def positive(text: str) -> int:
@@ -48,7 +49,7 @@ def render(matrix: Matrix) -> str:
     table = [["", *(header(period, matrix.granularity) for period in matrix.periods)]]
     for row in matrix.rows:
         scale = SCALES.get(row.key, 1)
-        label = f"{row.label} (millions)" if row.key in SCALES else row.label
+        label = f"{row.label} (millions)" if row.key in SCALES else row.label + UNIT_MARKS.get(row.unit, "")
         table.append([label, *(cell(value, scale) for value in row.values)])
     widths = [max(len(line[column]) for line in table) for column in range(len(table[0]))]
     lines = (line[0].ljust(widths[0]) + "".join(f"  {cell:>{width}}" for cell, width in zip(line[1:], widths[1:]))

@@ -21,30 +21,44 @@ def test_assets_lists_what_has_prices(client, market):
          "last_session": "2025-11-28"} for ticker, first in [("SPY", "2025-10-31"), ("ZZA", "2025-10-30")]]
 
 
+DESCRIPTIONS = {
+    "close": "Dernière clôture de la période, ajustée des splits.",
+    "return": "Variation de la clôture ajustée par rapport à la dernière clôture avant la période.",
+    "spread": "Rendement de l'actif moins celui de SPY, le fonds qui réplique le S&P 500, sur les mêmes séances, "
+              "en points de pourcentage.",
+    "volume": "Nombre de titres échangés sur la période, ajusté des splits, en millions.",
+    "fed_funds": "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période.",
+    "us10y": "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
+    "inflation": "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période.",
+    "unemployment": "Taux de chômage américain, dernier mois connu de la période.",
+}
+
+
 def test_no_asset_is_an_empty_list(client):
     assert client.get("/assets").json() == []
 
 
 def test_the_matrix_comes_by_rows_with_numbers(client, market):
-    rows = [("close", "Clôture ajustée", "usd", 120.0), ("return", "Rendement %", "percent", 20.0),
-            ("spread", "Écart au S&P 500 (points)", "points", 18.0), ("volume", "Volume ajusté", "shares", 6000.0),
-            ("fed_funds", "Taux Fed %", "percent", 3.88), ("us10y", "Taux 10 ans %", "percent", 4.02),
-            ("inflation", "Inflation sur un an %", "percent", 3.0), ("unemployment", "Chômage %", "percent", None)]
+    rows = [("close", "Clôture ajustée", "usd", 120.0), ("return", "Rendement", "percent", 20.0),
+            ("spread", "Écart au S&P 500", "points", 18.0), ("volume", "Volume ajusté", "shares", 6000.0),
+            ("fed_funds", "Taux Fed", "percent", 3.88), ("us10y", "Taux 10 ans", "percent", 4.02),
+            ("inflation", "Inflation sur un an", "percent", 3.0), ("unemployment", "Chômage", "percent", None)]
     assert client.get("/assets/zza/matrix?periods=1&until=2025-11-30").json() == {
         "asset": {"ticker": "ZZA", "name": "ZZA", "currency": None}, "granularity": "month",
         "periods": [{"start": "2025-11-01", "end": "2025-11-30", "partial": False}],
-        "rows": [{"key": key, "label": label, "unit": unit, "values": [value]} for key, label, unit, value in rows],
+        "rows": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": unit, "values": [value]}
+                 for key, label, unit, value in rows],
         "warnings": ["US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"]}
 
 
 def test_the_summary_of_a_range(client, market):
-    macro = [("fed_funds", "Taux Fed %", 4.09, 3.88), ("us10y", "Taux 10 ans %", 4.1, 4.02),
-             ("inflation", "Inflation sur un an %", 2.0, 3.0), ("unemployment", "Chômage %", 4.4, None)]
+    macro = [("fed_funds", "Taux Fed", 4.09, 3.88), ("us10y", "Taux 10 ans", 4.1, 4.02),
+             ("inflation", "Inflation sur un an", 2.0, 3.0), ("unemployment", "Chômage", 4.4, None)]
     assert client.get("/assets/ZZA/summary?from=2025-11-01&to=2025-11-30").json() == {
         "asset": {"ticker": "ZZA", "name": "ZZA", "currency": None}, "from": "2025-11-01", "to": "2025-11-30",
         "partial": False, "return": 20.0, "benchmark_return": 2.0, "spread": 18.0,
-        "macro": [{"key": key, "label": label, "unit": "percent", "before": before, "after": after}
-                  for key, label, before, after in macro],
+        "macro": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": "percent",
+                  "before": before, "after": after} for key, label, before, after in macro],
         "warnings": ["US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"]}
 
 

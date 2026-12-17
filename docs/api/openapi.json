@@ -358,6 +358,10 @@
             "type": "string",
             "title": "Label"
           },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
           "unit": {
             "type": "string",
             "enum": [
@@ -396,6 +400,7 @@
         "required": [
           "key",
           "label",
+          "description",
           "unit",
           "before",
           "after"
@@ -485,6 +490,10 @@
             "type": "string",
             "title": "Label"
           },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
           "unit": {
             "type": "string",
             "enum": [
@@ -515,6 +524,7 @@
         "required": [
           "key",
           "label",
+          "description",
           "unit",
           "values"
         ],

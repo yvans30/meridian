@@ -13,8 +13,10 @@ from meridian.timeline.service import NoPrices
 PERIOD = MatrixPeriod(start=date(2025, 10, 1), end=date(2025, 12, 31), partial=True)
 SAMPLE = Matrix(
     ticker="ZZA", granularity="quarter", periods=(PERIOD,), warnings=("run market refresh",),
-    rows=(MatrixRow(key="volume", label="Volume ajusté", unit="shares", values=(Decimal("12340000"),)),
-          MatrixRow(key="close", label="Clôture ajustée", unit="usd", values=(None,))))
+    rows=(MatrixRow(key="volume", label="Volume ajusté", description="d", unit="shares", values=(Decimal("12340000"),)),
+          MatrixRow(key="close", label="Clôture ajustée", description="d", unit="usd", values=(None,)),
+          MatrixRow(key="return", label="Rendement", description="d", unit="percent", values=(Decimal("1"),)),
+          MatrixRow(key="spread", label="Écart au S&P 500", description="d", unit="points", values=(Decimal("2"),))))
 
 
 def test_render_marks_partial_periods_and_missing_values():
@@ -22,6 +24,11 @@ def test_render_marks_partial_periods_and_missing_values():
     assert lines[0] == "ZZA, quarter" and lines[1].endswith("2025-Q4*")
     assert lines[2].endswith("12.34") and lines[3].endswith("-")
     assert "Volume ajusté (millions)" in lines[2]
+
+
+def test_render_shows_the_unit_of_percentages_and_points_only():
+    labels = [line[:line.index("  ")] for line in render(SAMPLE).splitlines()[2:]]
+    assert labels == ["Volume ajusté (millions)", "Clôture ajustée", "Rendement %", "Écart au S&P 500 pts"]
 
 
 @pytest.mark.parametrize("periods", ["0", "-3"])
@@ -66,7 +73,7 @@ def test_a_missing_database_url_is_reported(run, monkeypatch, capsys):
 
 @pytest.mark.parametrize("value, shown", [("111.885", "111.89"), ("-0.004", "0.00"), ("-2.345", "-2.35")])
 def test_numbers_round_half_up_without_a_negative_zero(value, shown):
-    row = MatrixRow(key="close", label="X", unit="usd", values=(Decimal(value),))
+    row = MatrixRow(key="close", label="X", description="d", unit="usd", values=(Decimal(value),))
     sample = SAMPLE.model_copy(update={"rows": (row,)})
     assert render(sample).splitlines()[-1].split()[-1] == shown
 

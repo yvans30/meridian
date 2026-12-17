@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 from helpers import add_split, add_stock, add_values
 
-from meridian.timeline.service import NoPrices, build_matrix
+from meridian.timeline.service import ROWS, NoPrices, build_matrix
 
 ZZA = {"2025-10-30": ("990", "100"), "2025-10-31": ("1000", "100"), "2025-11-14": ("1100", "200"),
        "2025-11-17": ("121", "3000"), "2025-11-28": ("120", "1000")}
@@ -66,3 +66,13 @@ def test_an_untracked_ticker_says_how_to_add_it(conn):
 def test_each_row_has_its_unit(conn, zza):
     units = [row.unit for row in build_matrix(conn, "ZZA", "month", 12, None, TODAY).rows]
     assert units == ["usd", "percent", "points", "shares", "percent", "percent", "percent", "percent"]
+
+
+def test_labels_carry_no_unit_and_every_row_is_described():
+    for row in ROWS:
+        assert not any(mark in row.label for mark in ("%", "(", "points"))
+        assert len(row.description) > 20
+
+
+def test_the_spread_is_described_against_spy():
+    assert "SPY" in next(row for row in ROWS if row.key == "spread").description

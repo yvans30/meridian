@@ -103,6 +103,8 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+            /** Description */
+            description: string;
             /**
              * Unit
              * @description percent and points are in percentage points: 20.0 means 20 %
@@ -150,6 +152,8 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+            /** Description */
+            description: string;
             /**
              * Unit
              * @description percent and points are in percentage points: 20.0 means 20 %

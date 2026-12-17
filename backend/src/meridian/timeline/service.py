@@ -17,19 +17,31 @@ class Row(NamedTuple):
     key: str
     label: str
     unit: str
+    description: str
     series: str | None = None
     daily: bool = False
 
 
 ROWS = (
-    Row("close", "Clôture ajustée", "usd"),
-    Row("return", "Rendement %", "percent"),
-    Row("spread", "Écart au S&P 500 (points)", "points"),
-    Row("volume", "Volume ajusté", "shares"),
-    Row("fed_funds", "Taux Fed %", "percent", "US_FED_FUNDS"),
-    Row("us10y", "Taux 10 ans %", "percent", "US10Y", daily=True),
-    Row("inflation", "Inflation sur un an %", "percent", "US_CPI_NSA"),
-    Row("unemployment", "Chômage %", "percent", "US_UNEMPLOYMENT"),
+    Row("close", "Clôture ajustée", "usd", "Dernière clôture de la période, ajustée des splits."),
+    Row("return", "Rendement", "percent",
+        "Variation de la clôture ajustée par rapport à la dernière clôture avant la période."),
+    Row("spread", "Écart au S&P 500", "points",
+        "Rendement de l'actif moins celui de SPY, le fonds qui réplique le S&P 500, sur les mêmes séances, "
+        "en points de pourcentage."),
+    Row("volume", "Volume ajusté", "shares",
+        "Nombre de titres échangés sur la période, ajusté des splits, en millions."),
+    Row("fed_funds", "Taux Fed", "percent",
+        "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période.",
+        "US_FED_FUNDS"),
+    Row("us10y", "Taux 10 ans", "percent",
+        "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
+        "US10Y", daily=True),
+    Row("inflation", "Inflation sur un an", "percent",
+        "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période.",
+        "US_CPI_NSA"),
+    Row("unemployment", "Chômage", "percent",
+        "Taux de chômage américain, dernier mois connu de la période.", "US_UNEMPLOYMENT"),
 )
 
 
@@ -46,7 +58,8 @@ def build_matrix(
     if not periods:
         raise NoPrices(f"no prices for {ticker} up to {until}")
     rows = tuple(
-        MatrixRow(key=row.key, label=row.label, unit=row.unit, values=_values(conn, row.key, periods, params))
+        MatrixRow(key=row.key, label=row.label, description=row.description, unit=row.unit,
+                  values=_values(conn, row.key, periods, params))
         for row in ROWS)
     return Matrix(ticker=ticker, granularity=granularity, periods=periods, rows=rows,
                   warnings=_warnings(conn, rows, params["benchmark_id"], periods, granularity, today))

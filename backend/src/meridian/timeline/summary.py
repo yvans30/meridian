@@ -32,4 +32,5 @@ def _change(conn: psycopg.Connection, row, params: dict) -> MacroChange:
     query, metric = MACRO[row.key]
     before, after = conn.execute(
         load_sql(f"summary/{query}"), params | {"series": row.series, "metric": metric}).fetchone()
-    return MacroChange(key=row.key, label=row.label, unit=row.unit, before=before, after=after)
+    return MacroChange(key=row.key, label=row.label, description=row.description, unit=row.unit, before=before,
+                       after=after)

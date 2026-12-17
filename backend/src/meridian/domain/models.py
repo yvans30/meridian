@@ -137,6 +137,7 @@ class MatrixPeriod(Frozen):
 class MatrixRow(Frozen):
     key: str
     label: str
+    description: str
     unit: str
     values: tuple[Decimal | None, ...]
 
@@ -152,6 +153,7 @@ class Matrix(Frozen):
 class MacroChange(Frozen):
     key: str
     label: str
+    description: str
     unit: str
     before: Decimal | None
     after: Decimal | None

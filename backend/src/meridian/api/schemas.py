@@ -34,6 +34,7 @@ class PeriodOut(BaseModel):
 class RowOut(BaseModel):
     key: str
     label: str
+    description: str
     unit: Unit = Field(description=UNIT_HELP)
     values: list[float | None]
 
@@ -49,6 +50,7 @@ class MatrixOut(BaseModel):
 class MacroOut(BaseModel):
     key: str
     label: str
+    description: str
     unit: Unit = Field(description=UNIT_HELP)
     before: float | None
     after: float | None
