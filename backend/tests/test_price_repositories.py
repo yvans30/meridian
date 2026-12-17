@@ -59,3 +59,16 @@ def test_run_duration_is_measured(conn, ref):
     conn.execute("select pg_sleep(0.05)")
     runs.finish(run_id, "succeeded")
     assert conn.execute("select finished_at > started_at from ingestion_runs where id = %s", [run_id]).fetchone()[0]
+
+
+def test_listing_date_is_stored_read_and_set_later(conn, ref):
+    assets = PostgresAssetRepository(conn)
+    info = AssetInfo(ticker="ZZT", name="Test Co", asset_type="STOCK", country="USA", currency="USD",
+                     listed_on=date(2026, 6, 12))
+    created = assets.create(info)
+    assert created.listed_on == date(2026, 6, 12)
+    assert assets.get_by_ticker("ZZT").listed_on == date(2026, 6, 12)
+    assert [a.listed_on for a in assets.list_tracked() if a.ticker == "ZZT"] == [date(2026, 6, 12)]
+    assert assets.get_by_ticker("TST").listed_on is None
+    assets.set_listed_on(ref.asset, date(2020, 1, 2))
+    assert assets.get_by_ticker("TST").listed_on == date(2020, 1, 2)

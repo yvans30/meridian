@@ -19,6 +19,7 @@ class Asset(Frozen):
     id: int
     ticker: str
     asset_type: str
+    listed_on: date | None = None
 
 
 class Metric(Frozen):
@@ -88,6 +89,7 @@ class AssetInfo(Frozen):
     asset_type: AssetType
     country: str
     currency: str
+    listed_on: date | None = None
 
 
 class AsOfQuery(Frozen):

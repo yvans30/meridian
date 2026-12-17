@@ -43,6 +43,9 @@ class PostgresAssetRepository:
     def list_tracked(self) -> list[Asset]:
         return [Asset(**row) for row in _rows(self._conn, "asset_tracked", {})]
 
+    def set_listed_on(self, asset_id: int, day: date) -> None:
+        self._conn.execute(load_sql("asset_set_listed_on"), {"asset_id": asset_id, "day": day})
+
 
 class PostgresMetricRepository:
     def __init__(self, conn: psycopg.Connection):
