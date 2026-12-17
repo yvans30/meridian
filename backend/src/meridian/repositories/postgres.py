@@ -73,6 +73,9 @@ class PostgresPriceRepository:
         params = {"asset_id": asset_id, "source_id": source_id, **record.model_dump()}
         return _upsert(self._conn, "price_upsert", params)
 
+    def delete_before(self, asset_id: int, day: date) -> int:
+        return self._conn.execute(load_sql("price_delete_before"), {"asset_id": asset_id, "day": day}).rowcount
+
 
 class PostgresCorporateActionRepository:
     def __init__(self, conn: psycopg.Connection):
@@ -88,6 +91,9 @@ class PostgresCorporateActionRepository:
 
     def count(self, asset_id: int, source_id: int) -> int:
         return _one(self._conn, "action_count", {"asset_id": asset_id, "source_id": source_id})["total"]
+
+    def delete_before(self, asset_id: int, day: date) -> int:
+        return self._conn.execute(load_sql("action_delete_before"), {"asset_id": asset_id, "day": day}).rowcount
 
 
 class PostgresObservationRepository:

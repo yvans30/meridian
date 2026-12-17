@@ -72,3 +72,19 @@ def test_listing_date_is_stored_read_and_set_later(conn, ref):
     assert assets.get_by_ticker("TST").listed_on is None
     assets.set_listed_on(ref.asset, date(2020, 1, 2))
     assert assets.get_by_ticker("TST").listed_on == date(2020, 1, 2)
+
+
+def test_delete_before_removes_older_rows_of_that_asset_only_and_audits_them(conn, ref):
+    prices, actions = PostgresPriceRepository(conn), PostgresCorporateActionRepository(conn)
+    other = conn.execute(
+        "insert into assets (ticker, name, asset_type) values ('TST2', 'Other', 'STOCK') returning id").fetchone()[0]
+    for asset in (ref.asset, other):
+        for day in (date(2025, 3, 3), date(2025, 3, 4), date(2025, 3, 5)):
+            prices.upsert(asset, ref.source, record("100", day))
+        for day in (date(2025, 3, 3), date(2025, 3, 5)):
+            actions.upsert(asset, ref.source, split(day))
+    assert prices.delete_before(ref.asset, date(2025, 3, 5)) == 2
+    assert actions.delete_before(ref.asset, date(2025, 3, 5)) == 1
+    assert conn.execute("select count(*) from prices where asset_id = %s", [other]).fetchone()[0] == 3
+    assert conn.execute("select count(*) from price_revisions where operation = 'delete'").fetchone()[0] == 2
+    assert conn.execute("select count(*) from corporate_action_revisions").fetchone()[0] == 1
