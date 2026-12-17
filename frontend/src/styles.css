@@ -1,4 +1,33 @@
-@import "tailwindcss";
-@import "@fontsource-variable/geist";
-@import "@fontsource/geist-mono/400.css";
-@import "@fontsource/geist-mono/500.css";
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource/geist-mono/400.css';
+@import '@fontsource/geist-mono/500.css';
+@import './styles/theme.css';
+
+@theme inline {
+  --font-sans: 'Geist Variable', 'Helvetica Neue', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-up-ink: var(--up-ink);
+  --color-down-ink: var(--down-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-heat-low-up: var(--heat-low-up);
+  --color-heat-mid-up: var(--heat-mid-up);
+  --color-heat-strong-up: var(--heat-strong-up);
+  --color-heat-low-down: var(--heat-low-down);
+  --color-heat-mid-down: var(--heat-mid-down);
+  --color-heat-strong-down: var(--heat-strong-down);
+  --color-on-strong: var(--on-strong);
+  --color-selection: var(--selection);
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}

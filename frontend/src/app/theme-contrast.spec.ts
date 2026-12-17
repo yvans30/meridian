@@ -1,0 +1,56 @@
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync('src/styles/theme.css', 'utf8');
+
+type Rgba = [number, number, number, number];
+
+function tokens(theme: string): Record<string, string> {
+  const block = new RegExp(`\\[data-theme='${theme}'\\]\\s*{([^}]*)}`).exec(css)?.[1] ?? '';
+  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+}
+
+function parse(color: string): Rgba {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color);
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1) as Rgba;
+  const parts = /^rgba?\(([^)]+)\)$/.exec(color)?.[1].split(',').map(Number);
+  if (!parts) throw new Error(`unreadable colour: ${color}`);
+  return [parts[0], parts[1], parts[2], parts[3] ?? 1];
+}
+
+function blend(top: Rgba, bottom: Rgba): Rgba {
+  const [r, g, b, a] = top;
+  return [0, 1, 2].map((i) => [r, g, b][i] * a + bottom[i] * (1 - a)).concat(1) as Rgba;
+}
+
+function luminance([r, g, b]: Rgba): number {
+  const [lr, lg, lb] = [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+function contrast(text: Rgba, background: Rgba): number {
+  const [a, b] = [luminance(text), luminance(background)].sort((x, y) => y - x);
+  return (a + 0.05) / (b + 0.05);
+}
+
+const PAIRS: [string, string][] = [
+  ['ink', 'surface'], ['ink', 'panel'], ['muted', 'surface'], ['muted', 'panel'], ['up-ink', 'surface'],
+  ['down-ink', 'surface'], ['warn-ink', 'warn-bg'], ['ink', 'heat-low-up'], ['ink', 'heat-low-down'],
+  ['ink', 'heat-mid-up'], ['ink', 'heat-mid-down'], ['on-strong', 'heat-strong-up'], ['on-strong', 'heat-strong-down'],
+];
+
+describe('theme contrast', () => {
+  it.each(['dark', 'light'])('keeps every text and background pair readable in the %s theme', (theme) => {
+    const palette = tokens(theme);
+    const surface = parse(palette['surface']);
+    for (const [text, background] of PAIRS) {
+      const shown = blend(parse(palette[background]), surface);
+      const ratio = contrast(blend(parse(palette[text]), shown), shown);
+      expect(ratio, `${text} on ${background}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('defines the same tokens in both themes', () => {
+    expect(Object.keys(tokens('light')).sort()).toEqual(Object.keys(tokens('dark')).sort());
+    expect(Object.keys(tokens('dark')).length).toBeGreaterThan(15);
+  });
+});
