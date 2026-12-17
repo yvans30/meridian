@@ -14,12 +14,21 @@ export class ThemeService {
   toggle(): void {
     const next = this.theme() === 'dark' ? 'light' : 'dark';
     this.theme.set(next);
-    localStorage.setItem(STORAGE_KEY, next);
     this.apply(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // storage blocked: the choice just won't survive a reload
+    }
   }
 
   private initial(): Theme {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // storage blocked: use the system theme
+    }
     if (stored === 'dark' || stored === 'light') return stored;
     return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }

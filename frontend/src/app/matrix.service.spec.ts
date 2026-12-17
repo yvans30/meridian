@@ -78,6 +78,15 @@ describe('MatrixService', () => {
     expect(service.state()).toEqual({ kind: 'error', detail: 'The API does not answer (HTTP 502). Is it running?' });
   });
 
+  it('asks for the assets again when the first call failed', () => {
+    const service = start();
+    http.expectOne('/api/assets').flush('x', { status: 500, statusText: 'x' });
+    service.selectGranularity('week');
+    http.expectOne('/api/assets').flush(ASSETS);
+    http.expectOne('/api/assets/AAPL/matrix?granularity=week').flush(NFLX_MONTH);
+    expect(service.state().kind).toBe('ready');
+  });
+
   it('reports an empty asset list', () => {
     const service = start();
     http.expectOne('/api/assets').flush([]);

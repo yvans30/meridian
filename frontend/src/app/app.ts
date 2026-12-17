@@ -13,7 +13,6 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
   imports: [Toolbar, Warnings, MatrixGrid],
   template: `
     <app-toolbar />
-    <app-warnings />
     @switch (matrix.state().kind) {
       @case ('error') {
         <p role="alert" class="m-4 rounded border border-line bg-warn-bg px-4 py-3 text-warn-ink">{{ detail() }}</p>
@@ -30,7 +29,10 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
         }
       }
     }
-    <app-matrix-grid />
+    @if (matrix.state().kind === 'ready' || matrix.state().kind === 'loading') {
+      <app-warnings />
+      <app-matrix-grid />
+    }
   `,
 })
 export class App {
@@ -43,7 +45,7 @@ export class App {
 
   @HostListener('document:keydown', ['$event'])
   protected onKey(event: KeyboardEvent): void {
-    const granularity = KEYS[event.key];
+    const granularity = KEYS[/^(Digit|Numpad)([1-5])$/.exec(event.code)?.[2] ?? event.key];
     if (!granularity || event.ctrlKey || event.metaKey || event.altKey) return;
     if (TYPING.has((event.target as HTMLElement).tagName)) return;
     this.matrix.selectGranularity(granularity);

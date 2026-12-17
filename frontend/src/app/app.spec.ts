@@ -97,6 +97,27 @@ describe('App', () => {
     expect(screen.querySelectorAll('[data-granularity]').length).toBe(5);
   });
 
+  it('shows no grid nor warnings of an older matrix once a request fails', async () => {
+    await open({ ...NFLX_MONTH, warnings: ['old warning'] });
+    const select = screen.querySelector('select')!;
+    select.value = 'SPY';
+    select.dispatchEvent(new Event('change'));
+    const failure = { status: 503, statusText: 'x' };
+    http.expectOne('/api/assets/SPY/matrix?granularity=month').flush({ detail: 'boom' }, failure);
+    fixture.detectChanges();
+    expect(screen.querySelector('[role="alert"]')?.textContent).toContain('boom');
+    expect(screen.querySelector('table')).toBeNull();
+    expect(screen.querySelector('[data-warnings]')).toBeNull();
+  });
+
+  it('changes granularity from the physical digit keys of an AZERTY keyboard', async () => {
+    await open();
+    press('é', { code: 'Digit2' });
+    http.expectOne('/api/assets/AAPL/matrix?granularity=week').flush(NFLX_MONTH);
+    press('3', { code: 'Numpad3' });
+    http.expectOne('/api/assets/AAPL/matrix?granularity=month').flush(NFLX_MONTH);
+  });
+
   it('tells how to add an asset when none is tracked', async () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);

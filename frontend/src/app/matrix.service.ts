@@ -33,15 +33,9 @@ export class MatrixService {
       .subscribe(([state, matrix]) => {
         this.state.set(state);
         if (matrix) this.matrix.set(matrix);
+        else if (state.kind === 'error') this.matrix.set(null);
       });
-    this.http.get<AssetOut[]>('/api/assets').subscribe({
-      next: (assets) => {
-        this.assets.set(assets);
-        if (assets.length === 0) return this.state.set({ kind: 'empty' });
-        this.selectTicker(assets[0].ticker);
-      },
-      error: (error) => this.state.set(failure(error)),
-    });
+    this.loadAssets();
   }
 
   selectTicker(ticker: string): void {
@@ -54,9 +48,22 @@ export class MatrixService {
     this.load();
   }
 
+  private loadAssets(): void {
+    this.state.set({ kind: 'loading' });
+    this.http.get<AssetOut[]>('/api/assets').subscribe({
+      next: (assets) => {
+        this.assets.set(assets);
+        if (assets.length === 0) return this.state.set({ kind: 'empty' });
+        this.selectTicker(assets[0].ticker);
+      },
+      error: (error) => this.state.set(failure(error)),
+    });
+  }
+
   private load(): void {
     const ticker = this.ticker();
     if (ticker) this.requests.next({ ticker, granularity: this.granularity() });
+    else if (this.state().kind === 'error') this.loadAssets();
   }
 }
 
