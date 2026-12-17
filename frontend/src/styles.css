@@ -24,6 +24,7 @@
   --color-heat-strong-down: var(--heat-strong-down);
   --color-on-strong: var(--on-strong);
   --color-selection: var(--selection);
+  --color-select-bg: var(--select-bg);
 }
 
 body {

@@ -16,6 +16,7 @@
   --heat-strong-down: rgba(255, 159, 67, 0.48);
   --on-strong: #ffffff;
   --selection: #b4a5ff;
+  --select-bg: rgba(180, 165, 255, 0.18);
 }
 
 :root[data-theme='light'] {
@@ -36,4 +37,5 @@
   --heat-strong-down: #b35508;
   --on-strong: #ffffff;
   --selection: #6d4fd6;
+  --select-bg: rgba(109, 79, 214, 0.1);
 }

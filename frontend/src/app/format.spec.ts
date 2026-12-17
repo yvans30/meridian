@@ -1,4 +1,4 @@
-import { formatValue, groupOf, intensity, periodLabel, unitLabel } from './format';
+import { formatValue, groupOf, intensity, periodLabel, rangeLabel, unitLabel } from './format';
 
 describe('formatValue', () => {
   it('shows signs on return and spread only, with a real minus', () => {
@@ -57,5 +57,13 @@ describe('intensity', () => {
     expect(intensity('day', 4)).toBe('strong');
     expect(intensity('year', 0)).toBe('low');
     expect(intensity('month', null)).toBe('none');
+  });
+});
+
+describe('rangeLabel', () => {
+  it('labels a range with arrows, or one label for a single column', () => {
+    expect(rangeLabel('month', '2026-04-01', '2026-09-01')).toBe('2026-04 → 2026-09');
+    expect(rangeLabel('month', '2026-04-01', '2026-04-01')).toBe('2026-04');
+    expect(rangeLabel('week', '2025-12-29', '2026-01-05')).toBe('2026-W01 → 2026-W02');
   });
 });

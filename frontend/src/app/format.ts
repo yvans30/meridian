@@ -58,3 +58,8 @@ export function intensity(granularity: Granularity, value: number | null): Inten
   const size = Math.abs(value);
   return size >= second ? 'strong' : size >= first ? 'medium' : 'low';
 }
+
+export function rangeLabel(granularity: Granularity, from: string, to: string): string {
+  const first = periodLabel(granularity, from);
+  return from === to ? first : `${first} → ${periodLabel(granularity, to)}`;
+}

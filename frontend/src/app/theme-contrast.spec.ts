@@ -36,6 +36,7 @@ function contrast(text: Rgba, background: Rgba): number {
 const PAIRS: [string, string][] = [
   ['ink', 'surface'], ['ink', 'panel'], ['muted', 'surface'], ['muted', 'panel'], ['up-ink', 'surface'],
   ['down-ink', 'surface'], ['warn-ink', 'warn-bg'], ['ink', 'heat-low-up'], ['ink', 'heat-low-down'],
+  ['ink', 'select-bg'], ['up-ink', 'select-bg'], ['down-ink', 'select-bg'],
   ['ink', 'heat-mid-up'], ['ink', 'heat-mid-down'], ['on-strong', 'heat-strong-up'], ['on-strong', 'heat-strong-down'],
 ];
 
