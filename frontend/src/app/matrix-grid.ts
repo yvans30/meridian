@@ -1,0 +1,98 @@
+import { Component, computed, inject } from '@angular/core';
+import { MatrixOut } from './api/types';
+import { Granularity, Group, formatValue, groupOf, intensity, periodLabel, unitLabel } from './format';
+import { MatrixService } from './matrix.service';
+
+type Row = MatrixOut['rows'][number];
+
+const GROUP_ORDER: Group[] = ['PERFORMANCE', 'MARCHÉ', 'MACRO · US', 'AUTRES'];
+const HEAT_CLASS: Record<string, string> = {
+  'low-up': 'bg-heat-low-up',
+  'medium-up': 'bg-heat-mid-up',
+  'strong-up': 'bg-heat-strong-up text-on-strong',
+  'low-down': 'bg-heat-low-down',
+  'medium-down': 'bg-heat-mid-down',
+  'strong-down': 'bg-heat-strong-down text-on-strong',
+};
+
+@Component({
+  selector: 'app-matrix-grid',
+  template: `
+    @if (matrix.matrix(); as data) {
+      <div class="overflow-x-auto">
+        <table
+          class="w-full border-collapse font-mono text-sm transition-opacity"
+          [class.opacity-50]="busy()"
+          [attr.aria-busy]="busy()"
+        >
+          <thead>
+            <tr>
+              <th class="sticky left-0 bg-surface px-3 py-2 text-left font-sans font-medium text-muted">Métrique</th>
+              @for (period of data.periods; track period.start) {
+                <th data-period class="whitespace-nowrap px-3 py-2 text-right font-medium text-muted">
+                  {{ label(data.granularity, period.start) }}{{ period.partial ? '*' : '' }}
+                  @if (period.partial) {
+                    <span class="block font-sans text-[10px] font-normal">partielle</span>
+                  }
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (group of groups(); track group.name) {
+              <tr data-group>
+                <th
+                  [attr.colspan]="data.periods.length + 1"
+                  class="bg-panel px-3 py-1 text-left font-sans text-xs tracking-wider text-muted"
+                >{{ group.name }}</th>
+              </tr>
+              @for (row of group.rows; track row.key) {
+                <tr [attr.data-row]="row.key" class="border-b border-line">
+                  <th class="sticky left-0 whitespace-nowrap bg-surface px-3 py-2 text-left font-sans font-normal">
+                    {{ row.label }} <span class="text-muted">{{ unit(row.unit) }}</span>
+                  </th>
+                  @for (value of row.values; track $index) {
+                    <td
+                      class="whitespace-nowrap px-3 py-2 text-right"
+                      [class]="cellClass(row, value, data.granularity)"
+                      [attr.data-heat]="row.key === 'return' ? heat(data.granularity, value) : null"
+                    >{{ show(row, value) }}</td>
+                  }
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  `,
+})
+export class MatrixGrid {
+  protected readonly matrix = inject(MatrixService);
+  protected readonly busy = computed(() => this.matrix.state().kind === 'loading');
+  protected readonly groups = computed(() => {
+    const rows = this.matrix.matrix()?.rows ?? [];
+    return GROUP_ORDER.map((name) => ({ name, rows: rows.filter((row) => groupOf(row.key) === name) })).filter(
+      (group) => group.rows.length > 0,
+    );
+  });
+
+  protected label = periodLabel;
+  protected unit = unitLabel;
+
+  protected show(row: Row, value: number | null): string {
+    return formatValue(row.key, row.unit, value);
+  }
+
+  protected heat(granularity: Granularity, value: number | null): string {
+    if (value === null) return 'none';
+    return `${intensity(granularity, value)}-${value >= 0 ? 'up' : 'down'}`;
+  }
+
+  protected cellClass(row: Row, value: number | null, granularity: Granularity): string {
+    if (value === null) return '';
+    if (row.key === 'return') return HEAT_CLASS[this.heat(granularity, value)] ?? '';
+    if (row.key === 'spread') return value >= 0 ? 'text-up-ink' : 'text-down-ink';
+    return '';
+  }
+}
