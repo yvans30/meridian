@@ -1,6 +1,6 @@
 # Écran de la matrice, livraison 2 : sélection et détail de la période
 
-_2026-12-18 · statut : à approuver · ticket #10 · suite de `2026-12-17-matrix-screen-design.md`_
+_2026-12-18 · statut : approuvée · ticket #10 · suite de `2026-12-17-matrix-screen-design.md`_
 
 ## Intention
 
