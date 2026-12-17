@@ -1,0 +1,97 @@
+import { Component, computed, inject, output } from '@angular/core';
+import { formatValue, rangeLabel, unitLabel } from './format';
+import { MatrixService } from './matrix.service';
+import { SelectionService } from './selection.service';
+import { SummaryService } from './summary.service';
+
+@Component({
+  selector: 'app-period-panel',
+  template: `
+    <aside data-panel class="border-line bg-panel p-4 lg:border-l">
+      <header class="mb-3 flex items-start justify-between gap-2">
+        <div>
+          <div class="font-semibold">{{ matrix.ticker() }}</div>
+          <div class="font-mono text-sm text-muted">{{ range() }}</div>
+          @if (summary.summary()?.partial) {
+            <div class="text-xs text-muted">partielle</div>
+          }
+        </div>
+        <button
+          type="button"
+          data-close
+          class="rounded px-2 text-muted hover:text-ink"
+          (click)="closed.emit()"
+        >✕</button>
+      </header>
+      @if (summary.state(); as state) {
+        @if (state.kind === 'error') {
+          <p role="alert" class="rounded border border-line bg-warn-bg px-3 py-2 text-sm text-warn-ink">
+            {{ state.detail }}
+          </p>
+        } @else if (!summary.summary()) {
+          <p class="text-muted">Chargement…</p>
+        }
+      }
+      @if (summary.summary(); as data) {
+        <div class="transition-opacity" [class.opacity-50]="summary.state().kind === 'loading'">
+          <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 font-mono text-sm">
+            <dt class="font-sans text-muted">Rendement</dt>
+            <dd data-field="return" class="text-right">{{ percent('return', data.return) }}</dd>
+            <dt class="font-sans text-muted">S&P 500</dt>
+            <dd data-field="benchmark" class="text-right">{{ percent('return', data.benchmark_return) }}</dd>
+            <dt class="font-sans text-muted">Écart</dt>
+            <dd data-field="spread" class="text-right" [class]="spreadClass(data.spread)">{{ spread(data.spread) }}</dd>
+          </dl>
+          <h3 class="mb-1 mt-4 text-xs tracking-wider text-muted">MACRO · US</h3>
+          <table class="w-full font-mono text-sm">
+            @for (row of data.macro; track row.key) {
+              <tr [attr.data-macro]="row.key">
+                <th class="py-0.5 text-left font-sans font-normal text-muted">{{ row.label }}</th>
+                <td class="text-right">
+                  {{ show(row.key, row.unit, row.before) }} → {{ show(row.key, row.unit, row.after) }}
+                </td>
+              </tr>
+            }
+          </table>
+          @if (data.warnings.length > 0) {
+            <ul data-warnings class="mt-4 rounded bg-warn-bg px-3 py-2 text-sm text-warn-ink">
+              @for (warning of data.warnings; track warning) {
+                <li>{{ warning }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </aside>
+  `,
+})
+export class PeriodPanel {
+  protected readonly matrix = inject(MatrixService);
+  protected readonly summary = inject(SummaryService);
+  private readonly selection = inject(SelectionService);
+  readonly closed = output<void>();
+
+  protected readonly range = computed(() => {
+    const range = this.selection.range();
+    const periods = this.matrix.matrix()?.periods;
+    if (!range || !periods?.[range.last]) return '';
+    return rangeLabel(this.matrix.granularity(), periods[range.first].start, periods[range.last].start);
+  });
+
+  protected percent(key: string, value: number | null): string {
+    return value === null ? '—' : `${formatValue(key, 'percent', value)} ${unitLabel('percent')}`;
+  }
+
+  protected spread(value: number | null): string {
+    return value === null ? '—' : `${formatValue('spread', 'percent', value)} ${unitLabel('points')}`;
+  }
+
+  protected spreadClass(value: number | null): string {
+    if (value === null) return '';
+    return value >= 0 ? 'text-up-ink' : 'text-down-ink';
+  }
+
+  protected show(key: string, unit: string, value: number | null): string {
+    return formatValue(key, unit, value);
+  }
+}

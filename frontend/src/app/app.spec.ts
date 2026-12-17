@@ -3,10 +3,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import assets from '../testing/assets.json';
 import nflxMonth from '../testing/nflx-month.json';
-import { AssetOut, MatrixOut } from './api/types';
+import nflxSummary from '../testing/nflx-summary.json';
+import { AssetOut, MatrixOut, SummaryOut } from './api/types';
 import { App } from './app';
 
 const NFLX_MONTH = nflxMonth as MatrixOut;
+const SUMMARY = nflxSummary as SummaryOut;
+const SUMMARY_APR_SEP = '/api/assets/AAPL/summary?from=2026-04-01&to=2026-09-30';
 const MATRIX_URL = '/api/assets/AAPL/matrix?granularity=month';
 
 describe('App', () => {
@@ -38,6 +41,22 @@ describe('App', () => {
   });
 
   afterEach(() => http.verify());
+
+  const header = (index: number) => screen.querySelectorAll<HTMLElement>('th[data-period]')[index];
+  const mouse = (type: string, target: EventTarget) => {
+    target.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    fixture.detectChanges();
+  };
+  const drag = (from: number, to: number, release: EventTarget = document) => {
+    mouse('mousedown', header(from));
+    if (to !== from) mouse('mouseenter', header(to));
+    mouse('mouseup', release);
+  };
+  const panel = () => screen.querySelector<HTMLElement>('[data-panel]');
+  const text = (selector: string) => panel()?.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+  const field = (name: string) => text(`[data-field="${name}"]`);
+  const macro = (key: string) => text(`tr[data-macro="${key}"]`);
+  const selectedHeaders = () => screen.querySelectorAll('th[data-period][data-selected]').length;
 
   it('renders 8 data rows under 3 groups and 12 period columns', async () => {
     await open();
@@ -154,6 +173,138 @@ describe('App', () => {
     select.value = 'SPY';
     select.dispatchEvent(new Event('change'));
     http.expectOne('/api/assets/SPY/matrix?granularity=month').flush(NFLX_MONTH);
+  });
+
+  describe('period detail', () => {
+    const settle = async () => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    it('lights the columns while dragging and asks nothing yet', async () => {
+      await open();
+      mouse('mousedown', header(2));
+      mouse('mouseenter', header(5));
+      expect(selectedHeaders()).toBe(4);
+      expect(screen.querySelectorAll('tr[data-row="close"] td[data-selected]').length).toBe(4);
+      expect(panel()).toBeNull();
+      mouse('mouseup', document);
+      http.expectOne((request) => request.url.endsWith('/summary')).flush(SUMMARY);
+    });
+
+    it('opens the panel on release with the NFLX figures', async () => {
+      await open();
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      await settle();
+      expect(field('return')).toBe('−27.63 %');
+      expect(field('benchmark')).toBe('+17.27 %');
+      expect(field('spread')).toBe('−44.90 pts');
+      expect(macro('us10y')).toContain('4.30 → 5.29');
+      expect(panel()?.textContent).toContain('2026-04 → 2026-09');
+      expect(selectedHeaders()).toBe(6);
+    });
+
+    it('sends the oldest column as from when dragging right to left', async () => {
+      await open();
+      drag(8, 3);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+    });
+
+    it('selects one column on a simple click', async () => {
+      await open();
+      drag(4, 4);
+      http.expectOne('/api/assets/AAPL/summary?from=2026-05-01&to=2026-05-31').flush(SUMMARY);
+      expect(selectedHeaders()).toBe(1);
+    });
+
+    it('ends the drag when the button is released outside the grid', async () => {
+      await open();
+      drag(3, 8, document.body);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      mouse('mouseenter', header(10));
+      expect(selectedHeaders()).toBe(6);
+    });
+
+    it('replaces the selection on a new drag and ignores a slower answer', async () => {
+      await open();
+      drag(3, 8);
+      const slow = http.expectOne(SUMMARY_APR_SEP);
+      drag(0, 1);
+      http.expectOne('/api/assets/AAPL/summary?from=2026-01-01&to=2026-02-28').flush({ ...SUMMARY, return: 1.5 });
+      expect(slow.cancelled).toBe(true);
+      await settle();
+      expect(field('return')).toBe('+1.50 %');
+      expect(selectedHeaders()).toBe(2);
+    });
+
+    it('closes on escape and on the close button, and ignores escape without selection', async () => {
+      await open();
+      press('Escape');
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      await settle();
+      press('Escape');
+      expect(panel()).toBeNull();
+      expect(selectedHeaders()).toBe(0);
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      await settle();
+      panel()!.querySelector<HTMLButtonElement>('[data-close]')!.click();
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+    });
+
+    it('closes the panel when the granularity changes', async () => {
+      await open();
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      press('2');
+      http.expectOne('/api/assets/AAPL/matrix?granularity=week').flush(NFLX_MONTH);
+      await settle();
+      expect(panel()).toBeNull();
+      expect(selectedHeaders()).toBe(0);
+    });
+
+    it('shows the error detail and no old summary', async () => {
+      await open();
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      drag(0, 1);
+      http.expectOne('/api/assets/AAPL/summary?from=2026-01-01&to=2026-02-28').flush(
+        { detail: 'no close before 2026-01-01' },
+        { status: 404, statusText: 'x' },
+      );
+      await settle();
+      expect(panel()?.querySelector('[role="alert"]')?.textContent).toContain('no close before 2026-01-01');
+      expect(field('return')).toBeUndefined();
+    });
+
+    it('shows dashes for absent values and the summary warnings', async () => {
+      await open();
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush({
+        ...SUMMARY,
+        return: null,
+        spread: null,
+        warnings: ['spy is missing'],
+        macro: SUMMARY.macro.map((row) => ({ ...row, after: null })),
+      });
+      await settle();
+      expect(field('return')).toBe('—');
+      expect(field('spread')).toBe('—');
+      expect(macro('us10y')).toContain('4.30 → —');
+      expect(panel()?.querySelector('[data-warnings]')?.textContent).toContain('spy is missing');
+      expect(panel()?.textContent).not.toContain('NaN');
+    });
+
+    it('marks a partial range', async () => {
+      await open();
+      drag(3, 8);
+      http.expectOne(SUMMARY_APR_SEP).flush({ ...SUMMARY, partial: true });
+      await settle();
+      expect(panel()?.textContent).toContain('partielle');
+    });
   });
 
   it('toggles the theme with its button', async () => {

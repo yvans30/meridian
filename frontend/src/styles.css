@@ -27,6 +27,10 @@
   --color-select-bg: var(--select-bg);
 }
 
+.select-overlay {
+  background-image: linear-gradient(var(--select-bg), var(--select-bg));
+}
+
 body {
   background: var(--surface);
   color: var(--ink);

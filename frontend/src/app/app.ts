@@ -1,7 +1,10 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, effect, inject } from '@angular/core';
 import { Granularity } from './format';
 import { MatrixGrid } from './matrix-grid';
 import { MatrixService } from './matrix.service';
+import { PeriodPanel } from './period-panel';
+import { SelectionService } from './selection.service';
+import { SummaryService } from './summary.service';
 import { Toolbar } from './toolbar';
 import { Warnings } from './warnings';
 
@@ -10,7 +13,7 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
 
 @Component({
   selector: 'app-root',
-  imports: [Toolbar, Warnings, MatrixGrid],
+  imports: [Toolbar, Warnings, MatrixGrid, PeriodPanel],
   template: `
     <app-toolbar />
     @switch (matrix.state().kind) {
@@ -31,12 +34,25 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
     }
     @if (matrix.state().kind === 'ready' || matrix.state().kind === 'loading') {
       <app-warnings />
-      <app-matrix-grid />
+      <div class="flex flex-col lg:flex-row">
+        <div class="min-w-0 flex-1"><app-matrix-grid /></div>
+        @if (selection.range() && !selection.dragging()) {
+          <app-period-panel class="lg:w-96 lg:shrink-0" (closed)="selection.clear()" />
+        }
+      </div>
     }
   `,
 })
 export class App {
   protected readonly matrix = inject(MatrixService);
+  protected readonly selection = inject(SelectionService);
+  private readonly summary = inject(SummaryService);
+
+  constructor() {
+    effect(() => {
+      if (!this.selection.range()) this.summary.close();
+    });
+  }
 
   protected detail(): string {
     const state = this.matrix.state();
@@ -45,6 +61,7 @@ export class App {
 
   @HostListener('document:keydown', ['$event'])
   protected onKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape') return this.selection.clear();
     const granularity = KEYS[/^(Digit|Numpad)([1-5])$/.exec(event.code)?.[2] ?? event.key];
     if (!granularity || event.ctrlKey || event.metaKey || event.altKey) return;
     if (TYPING.has((event.target as HTMLElement).tagName)) return;

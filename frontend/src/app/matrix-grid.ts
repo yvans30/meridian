@@ -1,7 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, HostListener, computed, inject } from '@angular/core';
 import { MatrixOut } from './api/types';
 import { Granularity, Group, formatValue, groupOf, intensity, periodLabel, unitLabel } from './format';
 import { MatrixService } from './matrix.service';
+import { SelectionService } from './selection.service';
+import { SummaryService } from './summary.service';
 
 type Row = MatrixOut['rows'][number];
 
@@ -19,7 +21,7 @@ const HEAT_CLASS: Record<string, string> = {
   selector: 'app-matrix-grid',
   template: `
     @if (matrix.matrix(); as data) {
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" [class.select-none]="selection.dragging()">
         <table
           class="w-full border-collapse font-mono text-sm transition-opacity"
           [class.opacity-50]="busy()"
@@ -28,8 +30,15 @@ const HEAT_CLASS: Record<string, string> = {
           <thead>
             <tr>
               <th class="sticky left-0 bg-surface px-3 py-2 text-left font-sans font-medium text-muted">Métrique</th>
-              @for (period of data.periods; track period.start) {
-                <th data-period class="whitespace-nowrap px-3 py-2 text-right font-medium text-muted">
+              @for (period of data.periods; track period.start; let column = $index) {
+                <th
+                  data-period
+                  class="cursor-pointer whitespace-nowrap px-3 py-2 text-right font-medium text-muted"
+                  [class.select-overlay]="selected(column)"
+                  [attr.data-selected]="selected(column) ? '' : null"
+                  (mousedown)="begin($event, column)"
+                  (mouseenter)="selection.extend(column)"
+                >
                   {{ label(data.granularity, period.start) }}{{ period.partial ? '*' : '' }}
                   @if (period.partial) {
                     <span class="block font-sans text-[10px] font-normal">partielle</span>
@@ -51,10 +60,12 @@ const HEAT_CLASS: Record<string, string> = {
                   <th class="sticky left-0 whitespace-nowrap bg-surface px-3 py-2 text-left font-sans font-normal">
                     {{ row.label }} <span class="text-muted">{{ unit(row.unit) }}</span>
                   </th>
-                  @for (value of row.values; track $index) {
+                  @for (value of row.values; track $index; let column = $index) {
                     <td
                       class="whitespace-nowrap px-3 py-2 text-right"
                       [class]="cellClass(row, value, data.granularity)"
+                      [class.select-overlay]="selected(column)"
+                      [attr.data-selected]="selected(column) ? '' : null"
                       [attr.data-heat]="row.key === 'return' ? heat(data.granularity, value) : null"
                     >{{ show(row, value) }}</td>
                   }
@@ -69,6 +80,8 @@ const HEAT_CLASS: Record<string, string> = {
 })
 export class MatrixGrid {
   protected readonly matrix = inject(MatrixService);
+  protected readonly selection = inject(SelectionService);
+  private readonly summary = inject(SummaryService);
   protected readonly busy = computed(() => this.matrix.state().kind === 'loading');
   protected readonly groups = computed(() => {
     const rows = this.matrix.matrix()?.rows ?? [];
@@ -76,6 +89,25 @@ export class MatrixGrid {
       (group) => group.rows.length > 0,
     );
   });
+
+  protected selected(column: number): boolean {
+    const range = this.selection.range();
+    return !!range && column >= range.first && column <= range.last;
+  }
+
+  protected begin(event: MouseEvent, column: number): void {
+    event.preventDefault();
+    this.selection.begin(column);
+  }
+
+  @HostListener('document:mouseup')
+  protected release(): void {
+    if (!this.selection.dragging()) return;
+    this.selection.end();
+    const range = this.selection.range();
+    const periods = this.matrix.matrix()?.periods;
+    if (range && periods) this.summary.show(periods[range.first].start, periods[range.last].end);
+  }
 
   protected label = periodLabel;
   protected unit = unitLabel;
