@@ -71,6 +71,7 @@
         {
             "key": "close",
             "label": "Cl\u00f4ture ajust\u00e9e",
+            "description": "Derni\u00e8re cl\u00f4ture de la p\u00e9riode, ajust\u00e9e des splits.",
             "unit": "usd",
             "values": [
                 83.49,
@@ -89,7 +90,8 @@
         },
         {
             "key": "return",
-            "label": "Rendement %",
+            "label": "Rendement",
+            "description": "Variation de la cl\u00f4ture ajust\u00e9e par rapport \u00e0 la derni\u00e8re cl\u00f4ture avant la p\u00e9riode.",
             "unit": "percent",
             "values": [
                 -10.953498293515358,
@@ -108,7 +110,8 @@
         },
         {
             "key": "spread",
-            "label": "\u00c9cart au S&P 500 (points)",
+            "label": "\u00c9cart au S&P 500",
+            "description": "Rendement de l'actif moins celui de SPY, le fonds qui r\u00e9plique le S&P 500, sur les m\u00eames s\u00e9ances, en points de pourcentage.",
             "unit": "points",
             "values": [
                 -12.427278209047968,
@@ -128,6 +131,7 @@
         {
             "key": "volume",
             "label": "Volume ajust\u00e9",
+            "description": "Nombre de titres \u00e9chang\u00e9s sur la p\u00e9riode, ajust\u00e9 des splits, en millions.",
             "unit": "shares",
             "values": [
                 1048001128.0,
@@ -146,7 +150,8 @@
         },
         {
             "key": "fed_funds",
-            "label": "Taux Fed %",
+            "label": "Taux Fed",
+            "description": "Taux directeur de la R\u00e9serve f\u00e9d\u00e9rale am\u00e9ricaine, moyenne des valeurs mensuelles de la p\u00e9riode.",
             "unit": "percent",
             "values": [
                 3.64,
@@ -165,7 +170,8 @@
         },
         {
             "key": "us10y",
-            "label": "Taux 10 ans %",
+            "label": "Taux 10 ans",
+            "description": "Taux d'emprunt de l'\u00c9tat am\u00e9ricain \u00e0 10 ans, derni\u00e8re valeur quotidienne de la p\u00e9riode.",
             "unit": "percent",
             "values": [
                 4.26,
@@ -184,7 +190,8 @@
         },
         {
             "key": "inflation",
-            "label": "Inflation sur un an %",
+            "label": "Inflation sur un an",
+            "description": "Hausse de l'indice des prix \u00e0 la consommation sur un an, au dernier mois connu de la p\u00e9riode.",
             "unit": "percent",
             "values": [
                 2.38643124490432,
@@ -203,7 +210,8 @@
         },
         {
             "key": "unemployment",
-            "label": "Ch\u00f4mage %",
+            "label": "Ch\u00f4mage",
+            "description": "Taux de ch\u00f4mage am\u00e9ricain, dernier mois connu de la p\u00e9riode.",
             "unit": "percent",
             "values": [
                 4.3,

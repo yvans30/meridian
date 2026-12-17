@@ -62,6 +62,10 @@ Panneau « Period detail » (livraison 2) : glissé sur l'en-tête, résumé de 
 - `_end_of_period` (`providers/fred.py`) ne gère pas `daily` : une série quotidienne `flow` lèverait `KeyError`.
 - `ingest.py` ne committe qu'en fin de run : la ligne `running` n'est jamais visible et disparaît si le processus est tué.
 
+## En cours (2026-12-17)
+
+Branche `feature/labels-order-listing-date`, trois plans dans `docs/superpowers/plans/2026-12-17-*.md` : libellés (fait), sens de lecture, date de première cotation.
+
 ## Questions ouvertes
 
 - Périodes fiscales : avec les fondamentaux (D21)

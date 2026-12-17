@@ -46,7 +46,9 @@ import { SummaryService } from './summary.service';
           <table class="w-full font-mono text-sm">
             @for (row of data.macro; track row.key) {
               <tr [attr.data-macro]="row.key">
-                <th class="py-0.5 text-left font-sans font-normal text-muted">{{ row.label }}</th>
+                <th class="py-0.5 text-left font-sans font-normal text-muted" [attr.title]="row.description">
+                  {{ row.label }} {{ unit(row.unit) }}
+                </th>
                 <td class="text-right">
                   {{ show(row.key, row.unit, row.before) }} → {{ show(row.key, row.unit, row.after) }}
                 </td>
@@ -90,6 +92,8 @@ export class PeriodPanel {
     if (value === null) return '';
     return value >= 0 ? 'text-up-ink' : 'text-down-ink';
   }
+
+  protected unit = unitLabel;
 
   protected show(key: string, unit: string, value: number | null): string {
     return formatValue(key, unit, value);

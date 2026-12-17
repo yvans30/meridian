@@ -342,6 +342,43 @@ describe('App', () => {
     });
   });
 
+  describe('row labels', () => {
+    const label = (key: string) => screen.querySelector<HTMLElement>(`tr[data-row="${key}"] th`)!;
+    const words = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim();
+
+    it('shows each unit once in the grid', async () => {
+      await open();
+      expect(words(label('fed_funds'))).toBe('Taux Fed %');
+      expect(words(label('spread'))).toBe('Écart au S&P 500 pts');
+      expect(words(label('close'))).toBe('Clôture ajustée $');
+    });
+
+    it('describes each grid row on hover', async () => {
+      await open();
+      expect(label('spread').getAttribute('title')).toContain('SPY');
+      expect(label('fed_funds').getAttribute('title')).toBe(
+        NFLX_MONTH.rows.find((row) => row.key === 'fed_funds')!.description,
+      );
+    });
+
+    it('shows each unit once in the panel and describes its rows', async () => {
+      await open();
+      mouse('mousedown', header(3));
+      mouse('mouseenter', header(8));
+      mouse('mouseup', document);
+      http.expectOne(SUMMARY_APR_SEP).flush({
+        ...SUMMARY,
+        macro: SUMMARY.macro.map((row) => (row.key === 'unemployment' ? { ...row, before: null, after: null } : row)),
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const row = (key: string) => panel()!.querySelector<HTMLElement>(`tr[data-macro="${key}"] th`)!;
+      expect(words(row('fed_funds'))).toBe('Taux Fed %');
+      expect(row('fed_funds').getAttribute('title')).toBe(SUMMARY.macro.find((m) => m.key === 'fed_funds')!.description);
+      expect(macro('unemployment')).toContain('— → —');
+    });
+  });
+
   it('toggles the theme with its button', async () => {
     localStorage.clear();
     await open();

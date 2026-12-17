@@ -57,7 +57,10 @@ const HEAT_CLASS: Record<string, string> = {
               </tr>
               @for (row of group.rows; track row.key) {
                 <tr [attr.data-row]="row.key" class="border-b border-line">
-                  <th class="sticky left-0 whitespace-nowrap bg-surface px-3 py-2 text-left font-sans font-normal">
+                  <th
+                    class="sticky left-0 whitespace-nowrap bg-surface px-3 py-2 text-left font-sans font-normal"
+                    [attr.title]="row.description"
+                  >
                     {{ row.label }} <span class="text-muted">{{ unit(row.unit) }}</span>
                   </th>
                   @for (value of row.values; track $index; let column = $index) {

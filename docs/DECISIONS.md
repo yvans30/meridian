@@ -226,3 +226,14 @@ _2026-12-18 · statut : active_
 - **Alternatives écartées :** résumé demandé pendant le glissé (une requête par colonne traversée, annulées) ;
   sélection en dates dans l'URL (routage hors périmètre).
 - **Compromis :** pas de réglage des bords après coup ; téléphone (#11) et langues (#12) à part.
+
+## D27 — Libellés sans unité, définitions fournies par l'API
+_2026-12-17 · statut : active_
+
+- **Décision :** les libellés de `Row` (`timeline/service.py`) ne contiennent plus d'unité (`Taux Fed`, `Écart au S&P 500`) ;
+  l'unité vient du champ `unit`, affichée une seule fois. Chaque ligne porte une `description` descriptive, exposée dans
+  `MatrixRow` et `MacroChange`, affichée en `title` dans la grille et le panneau.
+- **Raison :** l'écran ajoutait sa propre unité à celle du libellé (`Taux Fed % %`). Libellés et définitions restent
+  au même endroit, partagé par la matrice et le résumé.
+- **Alternative écartée :** dictionnaire de définitions côté Angular (deux endroits à garder d'accord).
+- **Compromis :** le contrat OpenAPI change (champ `description` obligatoire) ; le `title` ne s'affiche qu'au survol.
