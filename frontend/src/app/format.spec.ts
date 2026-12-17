@@ -1,0 +1,61 @@
+import { formatValue, groupOf, intensity, periodLabel, unitLabel } from './format';
+
+describe('formatValue', () => {
+  it('shows signs on return and spread only, with a real minus', () => {
+    expect(formatValue('return', 'percent', 20)).toBe('+20.00');
+    expect(formatValue('return', 'percent', -3.8486)).toBe('−3.85');
+    expect(formatValue('spread', 'points', -4.0436)).toBe('−4.0');
+    expect(formatValue('us10y', 'percent', 4.02)).toBe('4.02');
+    expect(formatValue('close', 'usd', 107.58)).toBe('107.58');
+  });
+
+  it('never shows a signed zero', () => {
+    expect(formatValue('return', 'percent', -0.004)).toBe('0.00');
+    expect(formatValue('return', 'percent', 0.004)).toBe('0.00');
+  });
+
+  it('shows volume in millions and a missing value as a dash', () => {
+    expect(formatValue('volume', 'shares', 1021014340)).toBe('1021.0');
+    expect(formatValue('volume', 'shares', 12000)).toBe('0.0');
+    expect(formatValue('return', 'percent', null)).toBe('—');
+  });
+});
+
+describe('unitLabel', () => {
+  it('shortens the units of the API', () => {
+    expect(['usd', 'percent', 'points', 'shares'].map(unitLabel)).toEqual(['$', '%', 'pts', 'M']);
+  });
+});
+
+describe('periodLabel', () => {
+  it('labels periods by granularity, with ISO weeks', () => {
+    expect(periodLabel('month', '2026-03-01')).toBe('2026-03');
+    expect(periodLabel('day', '2026-03-12')).toBe('2026-03-12');
+    expect(periodLabel('quarter', '2026-04-01')).toBe('2026-Q2');
+    expect(periodLabel('year', '2026-01-01')).toBe('2026');
+    expect(periodLabel('week', '2026-03-09')).toBe('2026-W11');
+    expect(periodLabel('week', '2025-12-29')).toBe('2026-W01');
+    expect(periodLabel('week', '2024-12-30')).toBe('2025-W01');
+  });
+});
+
+describe('groupOf', () => {
+  it('groups rows and keeps unknown ones visible', () => {
+    expect(groupOf('spread')).toBe('PERFORMANCE');
+    expect(groupOf('volume')).toBe('MARCHÉ');
+    expect(groupOf('inflation')).toBe('MACRO · US');
+    expect(groupOf('something_new')).toBe('AUTRES');
+  });
+});
+
+describe('intensity', () => {
+  it('grades the intensity of a return by absolute value, boundaries included', () => {
+    expect(intensity('month', 4.99)).toBe('low');
+    expect(intensity('month', -5)).toBe('medium');
+    expect(intensity('month', 14.99)).toBe('medium');
+    expect(intensity('month', 15)).toBe('strong');
+    expect(intensity('day', 4)).toBe('strong');
+    expect(intensity('year', 0)).toBe('low');
+    expect(intensity('month', null)).toBe('none');
+  });
+});
