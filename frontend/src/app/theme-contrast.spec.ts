@@ -6,7 +6,8 @@ type Rgba = [number, number, number, number];
 
 function tokens(theme: string): Record<string, string> {
   const block = new RegExp(`\\[data-theme='${theme}'\\]\\s*{([^}]*)}`).exec(css)?.[1] ?? '';
-  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+  const entries = [...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]);
+  return Object.fromEntries(entries);
 }
 
 function parse(color: string): Rgba {

@@ -89,7 +89,8 @@ describe('App', () => {
 
   it('shows the detail of an API error and keeps the toolbar', async () => {
     await open(null);
-    http.expectOne(MATRIX_URL).flush({ detail: 'no prices for AAPL: run market add' }, { status: 404, statusText: 'x' });
+    const detail = 'no prices for AAPL: run market add';
+    http.expectOne(MATRIX_URL).flush({ detail }, { status: 404, statusText: 'x' });
     fixture.detectChanges();
     expect(screen.querySelector('[role="alert"]')?.textContent).toContain('no prices for AAPL: run market add');
     expect(screen.querySelector('select')).not.toBeNull();

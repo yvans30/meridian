@@ -67,9 +67,9 @@ describe('MatrixService', () => {
   it('turns an API error into its detail', () => {
     const service = start();
     http.expectOne('/api/assets').flush(ASSETS);
-    http.expectOne('/api/assets/AAPL/matrix?granularity=month').flush(
-      { detail: 'no prices for AAPL: run python -m meridian.market add AAPL' }, { status: 404, statusText: 'Not Found' });
-    expect(service.state()).toEqual({ kind: 'error', detail: 'no prices for AAPL: run python -m meridian.market add AAPL' });
+    const detail = 'no prices for AAPL: run python -m meridian.market add AAPL';
+    http.expectOne('/api/assets/AAPL/matrix?granularity=month').flush({ detail }, { status: 404, statusText: 'x' });
+    expect(service.state()).toEqual({ kind: 'error', detail });
   });
 
   it('explains an answer that is not from the API', () => {

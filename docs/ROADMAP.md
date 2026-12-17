@@ -8,7 +8,7 @@ Chaque sous-projet suit son propre cycle : **spec écrite → plan → implémen
 | 2a | **Prix réels** | `MassiveProvider`, cours bruts et splits (`corporate_actions`), interfaces de source par type | NFLX cote 1112.17 au 2025-11-14 en base, avec son split du 2025-11-17 | Livré |
 | 2b | **Moteur d'agrégation** | Base commune SQL (splits, dernière valeur, périodes calendaires), une requête par ligne, commande `meridian.matrix`. Périodes fiscales reportées | NFLX nov. 2025 : 107.58, -3.85 %, -4.04 points face au S&P 500 | Livré |
 | 3 | **API de timeline** | FastAPI en lecture : actions suivies, matrice par lignes, résumé d'une plage | NFLX réel via `curl`, contrat OpenAPI testé | Livré |
-| 4 | **Front matrice** | Grille « Financial OS », sélection par glissé sur l'en-tête, panneau Period detail, granularité D/W/M/Q/Y, thème sombre | L'écran de la maquette fonctionne sur de vraies données de l'API | À faire |
+| 4 | **Front matrice** | Grille « Financial OS », sélection par glissé sur l'en-tête, panneau Period detail, granularité D/W/M/Q/Y, thèmes sombre et clair | L'écran de la maquette fonctionne sur de vraies données de l'API | Livraison 1 (grille) faite ; livraison 2 (sélection, détail) au ticket #10 |
 
 ## Extensions (après le sous-projet 4, chacune avec son cycle)
 

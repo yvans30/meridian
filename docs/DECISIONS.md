@@ -196,3 +196,23 @@ _2026-12-16 · statut : active_
   serveur ; l'écran ne calcule rien. Contrat committé dans `docs/api/openapi.json`.
 - **Raison (utilisateur) :** les données des indicateurs ne se mélangent pas.
 - **Alternatives écartées :** par colonnes (exemple §6.16 de la spec de départ) ; liste de cellules.
+
+## D24 — Écran Angular : grille à la main, Tailwind, thèmes par variables
+_2026-12-17 · statut : active_
+
+- **Décision :** la matrice est un vrai `<table>` écrit à la main, stylé par Tailwind v4. Les couleurs ne vivent que
+  dans `frontend/src/styles/theme.css` (un bloc par thème, sombre et clair) ; les composants lisent des variables
+  sémantiques. Un test impose un contraste d'au moins 4.5 entre chaque couple texte et fond, dans les deux thèmes.
+- **Raison :** 8 lignes × 12 colonnes ne justifient pas une bibliothèque de grille ; la sélection par glissé du
+  ticket #10 se branche plus simplement sur ses propres cellules.
+- **Alternatives écartées :** AG Grid (virtualisation inutile à cette taille, style à contourner) ; couleurs en dur.
+- **Compromis :** tri, redimensionnement et virtualisation seront à écrire si le besoin apparaît.
+
+## D25 — Types de l'écran générés depuis le contrat OpenAPI
+_2026-12-17 · statut : active_
+
+- **Décision :** `frontend/src/app/api/schema.d.ts` est généré depuis `docs/api/openapi.json` (`npm run types`).
+  `npm test` échoue si le fichier committé diffère de la génération.
+- **Raison :** le contrat de l'API est la source unique ; un changement côté Python casse la compilation de l'écran.
+- **Compromis :** `openapi-typescript` 7 déclare TypeScript 5 en dépendance, Angular 22 embarque TypeScript 6 : une
+  entrée `overrides` dans `package.json` force l'accord. À revoir à la prochaine montée de version du générateur.
