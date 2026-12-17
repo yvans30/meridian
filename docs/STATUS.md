@@ -64,7 +64,7 @@ Panneau « Period detail » (livraison 2) : glissé sur l'en-tête, résumé de 
 
 ## En cours (2026-12-17)
 
-Branche `feature/labels-order-listing-date`, trois plans dans `docs/superpowers/plans/2026-12-17-*.md` : libellés (fait), sens de lecture, date de première cotation.
+Branche `feature/labels-order-listing-date`, trois plans dans `docs/superpowers/plans/2026-12-17-*.md` : libellés (fait), sens de lecture (fait), date de première cotation.
 
 ## Questions ouvertes
 

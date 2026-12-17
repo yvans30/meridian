@@ -237,3 +237,16 @@ _2026-12-17 · statut : active_
   au même endroit, partagé par la matrice et le résumé.
 - **Alternative écartée :** dictionnaire de définitions côté Angular (deux endroits à garder d'accord).
 - **Compromis :** le contrat OpenAPI change (champ `description` obligatoire) ; le `title` ne s'affiche qu'au survol.
+
+## D28 — Sens des colonnes choisi dans l'écran, l'API reste chronologique
+_2026-12-17 · statut : active_
+
+- **Décision :** un bouton de la barre d'outils bascule entre « plus ancien à gauche » (défaut) et « plus récent à
+  gauche ». `OrderService` garde le choix dans `localStorage` (`meridian-order`) ; la grille affiche une vue inversée des
+  données ; le résumé demande `from` et `to` d'après les dates de la plage, pas d'après la position des colonnes. Changer
+  de sens efface la sélection.
+- **Raison :** le sens naturel d'une frise est le plus intuitif pour glisser une sélection, mais lire d'abord le plus récent
+  est une préférence légitime.
+- **Alternatives écartées :** `direction: rtl` en CSS (colonne des métriques à droite, ordre au clavier faux) ;
+  paramètre `order` dans l'API (changement de contrat pour un choix purement visuel).
+- **Compromis :** les indices de colonnes de l'écran sont ceux de la vue, pas ceux de l'API.

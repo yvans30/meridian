@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Granularity } from './format';
 import { MatrixService } from './matrix.service';
+import { OrderService } from './order.service';
 import { ThemeService } from './theme.service';
 
 const GRANULARITIES: { value: Granularity; letter: string; name: string }[] = [
@@ -47,8 +48,15 @@ const GRANULARITIES: { value: Granularity; letter: string; name: string }[] = [
       <span class="hidden text-xs text-muted md:inline">touches 1–5</span>
       <button
         type="button"
-        data-theme-toggle
+        data-order-toggle
         class="ml-auto rounded border border-line px-3 py-1 text-sm text-muted hover:text-ink"
+        [attr.aria-pressed]="order.order() === 'newest-first'"
+        (click)="order.toggle()"
+      >{{ order.order() === 'newest-first' ? 'Plus récent à gauche' : 'Plus ancien à gauche' }}</button>
+      <button
+        type="button"
+        data-theme-toggle
+        class="rounded border border-line px-3 py-1 text-sm text-muted hover:text-ink"
         (click)="theme.toggle()"
       >{{ theme.theme() === 'dark' ? 'Thème clair' : 'Thème sombre' }}</button>
     </header>
@@ -57,6 +65,7 @@ const GRANULARITIES: { value: Granularity; letter: string; name: string }[] = [
 export class Toolbar {
   protected readonly matrix = inject(MatrixService);
   protected readonly theme = inject(ThemeService);
+  protected readonly order = inject(OrderService);
   protected readonly granularities = GRANULARITIES;
 
   protected current() {

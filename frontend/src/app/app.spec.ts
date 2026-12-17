@@ -367,6 +367,18 @@ describe('App', () => {
       expect(closes()).toEqual([...before].reverse());
     });
 
+    it('labels the order toggle with the current direction', async () => {
+      await open();
+      const button = () => screen.querySelector<HTMLButtonElement>('[data-order-toggle]')!;
+      expect(button().textContent?.trim()).toBe('Plus ancien à gauche');
+      expect(button().getAttribute('aria-pressed')).toBe('false');
+      button().click();
+      fixture.detectChanges();
+      expect(button().textContent?.trim()).toBe('Plus récent à gauche');
+      expect(button().getAttribute('aria-pressed')).toBe('true');
+      expect(header(0).textContent).toContain('2026-12');
+    });
+
     it('keeps the partial mark on its own period', async () => {
       await open();
       toggleOrder();
