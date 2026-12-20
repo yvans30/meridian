@@ -17,7 +17,7 @@ CONCEPTS = {
 }
 UNITS = {"EPS_DILUTED": "USD/shares"}
 FORMS = ("10-K", "10-Q")
-DURATIONS = ((80, 100), (150, 200), (250, 290), (350, 380))
+DURATIONS = ((80, 120), (150, 200), (250, 290), (350, 380))
 
 
 class Normalized(Frozen):

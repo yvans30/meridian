@@ -137,3 +137,25 @@ def test_a_zero_or_negative_base_gives_no_year_over_year(conn, co, base):
     add_fact(conn, "FCO", "REVENUE", "2024-01-01", "2024-03-31", base, "2024-04-18")
     add_fact(conn, "FCO", "REVENUE", "2025-01-01", "2025-03-31", 10, "2025-04-18")
     assert yoy(conn, co, date(2025, 6, 1)) == []
+
+
+def test_a_sixteen_week_fourth_quarter_is_derived_from_the_36_week_cumulative(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2024-09-02", "2025-05-11", 600, "2025-06-20")
+    add_fact(conn, "FCO", "REVENUE", "2024-09-02", "2025-08-31", 880, "2025-10-15")
+    assert quarters(conn, co, "REVENUE", date(2025, 12, 1)) == [(date(2025, 8, 31), 280, date(2025, 10, 15))]
+
+
+def test_a_sixteen_week_first_quarter_counts_as_a_quarter(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2025-02-02", "2025-05-24", 100, "2025-06-20")
+    assert quarters(conn, co, "REVENUE", date(2025, 12, 1)) == [(date(2025, 5, 24), 100, date(2025, 6, 20))]
+
+
+def test_the_fiscal_label_does_not_shift_a_year_when_the_year_ends_in_early_january(conn):
+    for year_end in ("0103", "1228", "1231"):
+        assert conn.execute("select fiscal_label('2025-09-27', %s)", [year_end]).fetchone()[0] == "T3 2025"
+
+
+def test_a_stale_annual_is_not_a_ttm_when_newer_facts_exist(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2022-01-01", "2022-12-31", 400, "2023-02-01")
+    add_fact(conn, "FCO", "REVENUE", "2025-01-01", "2025-09-30", 330, "2025-10-22")
+    assert ttm(conn, co, date(2025, 12, 1)) == []

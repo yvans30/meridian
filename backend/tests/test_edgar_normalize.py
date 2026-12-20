@@ -73,3 +73,8 @@ def test_there_is_no_duplicate_period_per_metric():
     for data in (NFLX, AAPL):
         keys = [(r.metric_code, r.period_start, r.period_end) for r in normalize("T", data).records]
         assert len(keys) == len(set(keys))
+
+
+def test_a_sixteen_week_quarter_is_kept():
+    data = facts("Revenues", "USD", ("2025-02-02", "2025-05-24", 7, "2025-06-20", "10-Q"))
+    assert [r.value for r in normalize("T", data).records] == [Decimal("7")]
