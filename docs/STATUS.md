@@ -33,6 +33,8 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 Fondamentaux, livraison 2 : exposer les lignes `fund_*` et leurs `marks` dans l'API, puis l'écran (valeur nouvelle en gras, reportée en grise, âge en infobulle). Relecture finale de la livraison 1 à faire avant. Ensuite : téléphone (#11), langues (#12), remarques de relecture (#7).
 
+Limite connue (choix de l'utilisateur, option 1) : à dépôt égal, `RevenueFromContract…` passe avant `Revenues` ; une société qui publie les deux avec des périmètres différents pourrait avoir un trimestre dérivé faux. Non vérifié sur une société réelle.
+
 À noter pour la suite : `EdgarClient` n'a pas de nouvel essai (3 `ReadError` sur ~35 appels pendant la mesure) ; actions européennes via ESEF en sous-projet à part.
 
 ## Décisions de schéma prises (2026-10-13)
