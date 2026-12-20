@@ -10,7 +10,8 @@ from meridian.domain.models import Matrix, MatrixPeriod
 from meridian.timeline.service import NoPrices, build_matrix
 
 GRANULARITIES = ("day", "week", "month", "quarter", "year")
-SCALES = {"volume": 1_000_000}
+AMOUNTS = ("revenue", "net_income", "operating_income", "operating_cash_flow", "capex", "free_cash_flow")
+SCALES = {"volume": 1_000_000} | {key + suffix: 1_000_000 for key in AMOUNTS for suffix in ("", "_ttm")}
 UNIT_MARKS = {"percent": " %", "points": " pts"}
 
 
@@ -49,8 +50,9 @@ def render(matrix: Matrix) -> str:
     table = [["", *(header(period, matrix.granularity) for period in matrix.periods)]]
     for row in matrix.rows:
         scale = SCALES.get(row.key, 1)
-        label = f"{row.label} (millions)" if row.key in SCALES else row.label + UNIT_MARKS.get(row.unit, "")
-        table.append([label, *(cell(value, scale) for value in row.values)])
+        label = f"{row.label} (millions)" if scale > 1 else row.label + UNIT_MARKS.get(row.unit, "")
+        starred = [mark is not None and mark.is_new for mark in row.marks] or [False] * len(row.values)
+        table.append([label, *(cell(value, scale) + ("*" if new else "") for value, new in zip(row.values, starred))])
     widths = [max(len(line[column]) for line in table) for column in range(len(table[0]))]
     lines = (line[0].ljust(widths[0]) + "".join(f"  {cell:>{width}}" for cell, width in zip(line[1:], widths[1:]))
              for line in table)
@@ -64,7 +66,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-            matrix = build_matrix(conn, args.ticker, args.granularity, args.periods, args.until, date.today())
+            matrix = build_matrix(conn, args.ticker, args.granularity, args.periods, args.until, date.today(),
+                                  with_fundamentals=True)
     except NoPrices as error:
         print(error, file=sys.stderr)
         return 1

@@ -6,7 +6,7 @@ import psycopg
 import pytest
 
 from meridian import matrix as cli
-from meridian.domain.models import Matrix, MatrixPeriod, MatrixRow
+from meridian.domain.models import CellMark, Matrix, MatrixPeriod, MatrixRow
 from meridian.matrix import main, parse_args, render
 from meridian.timeline.service import NoPrices
 
@@ -42,13 +42,17 @@ def run(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
     monkeypatch.setattr(cli.psycopg, "connect", lambda dsn: nullcontext())
 
+    seen = {}
+
     def run_with(argv, outcome):
-        def fake_build(conn, *args):
+        def fake_build(conn, *args, **kwargs):
+            seen.update(kwargs)
             if isinstance(outcome, Exception):
                 raise outcome
             return outcome
 
         monkeypatch.setattr(cli, "build_matrix", fake_build)
+        run_with.seen = seen
         return main(argv)
 
     return run_with
@@ -81,3 +85,29 @@ def test_numbers_round_half_up_without_a_negative_zero(value, shown):
 def test_a_database_without_its_migrations_is_explained(run, capsys):
     assert run(["ZZA"], psycopg.errors.UndefinedFunction("function matrix_periods does not exist")) == 1
     assert "dbmate up" in capsys.readouterr().err
+
+
+def test_the_command_asks_for_the_fundamental_rows(run):
+    run(["ZZA"], SAMPLE)
+    assert run.seen == {"with_fundamentals": True}
+
+
+def fundamental_matrix():
+    periods = (MatrixPeriod(start=date(2025, 12, 1), end=date(2025, 12, 31), partial=False),
+               MatrixPeriod(start=date(2026, 1, 1), end=date(2026, 1, 31), partial=False))
+    new, carried = (CellMark(label="T4 2025", published_at=date(2026, 1, 23), is_new=True),
+                    CellMark(label="T3 2025", published_at=date(2025, 10, 22), is_new=False))
+    return Matrix(ticker="NFLX", granularity="month", periods=periods, rows=(
+        MatrixRow(key="revenue", label="Revenu", description="d", unit="usd",
+                  values=(Decimal("11510307000"), Decimal("12050762000")), marks=(carried, new)),
+        MatrixRow(key="eps_diluted", label="Résultat par action", description="d", unit="usd",
+                  values=(Decimal("0.6"), Decimal("0.3")), marks=(carried, carried)),
+        MatrixRow(key="revenue_yoy", label="Revenu, sur un an", description="d", unit="percent",
+                  values=(None, Decimal("17.6")), marks=(None, new))))
+
+
+def test_a_new_publication_is_starred_and_amounts_are_in_millions():
+    lines = {line.split("  ")[0]: line.split() for line in render(fundamental_matrix()).splitlines()[2:]}
+    assert lines["Revenu (millions)"][-2:] == ["11510.31", "12050.76*"]
+    assert lines["Résultat par action"][-2:] == ["0.60", "0.30"]
+    assert lines["Revenu, sur un an %"][-2:] == ["-", "17.60*"]
