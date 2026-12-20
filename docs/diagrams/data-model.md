@@ -105,6 +105,27 @@ erDiagram
 
 Les tables `*_revisions` sont remplies par trigger : `price_revisions` à chaque `DELETE` et à chaque `UPDATE` qui change `close` ou `volume`, `corporate_action_revisions` à chaque `DELETE` et à chaque `UPDATE` qui change `ratio`.
 
+## Fondamentaux (EDGAR)
+
+```mermaid
+erDiagram
+    assets ||--o{ asset_identifiers : "identifié par"
+    assets ||--o| asset_fiscal_calendar : "fin d'exercice"
+    assets ||--o{ observations : "a"
+    asset_identifiers {
+        int asset_id PK
+        text scheme PK "cik, plus tard isin ou lei"
+        text value
+    }
+    asset_fiscal_calendar {
+        int asset_id PK
+        text fiscal_year_end "MMDD"
+    }
+```
+
+Les faits (trimestre, cumuls, année) sont des observations à une seule version, datées du dépôt. Le trimestre 4, le cumul
+sur 12 mois et la variation se calculent à la lecture (`fund_quarters`, `fund_ttm`, `fund_yoy`).
+
 ## Chemin de lecture
 
 ```mermaid

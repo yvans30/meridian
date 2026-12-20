@@ -263,3 +263,39 @@ _2026-12-17 · statut : active_
   la deviner depuis les données (fragile).
 - **Compromis :** un symbole réattribué reste une limite connue : l'identité d'un actif dépend encore de son ticker.
   Sans `list_date`, rien n'est coupé et un avertissement `no listing date` s'affiche.
+
+## D30 — Fondamentaux : première publication par période, comparatifs écartés
+_2026-12-20 · statut : active_
+
+- **Décision :** pour chaque période, on garde le fait au dépôt (`filed`) le plus ancien, tous noms de concept confondus
+  ; les comparatifs que EDGAR redonne un an plus tard sont ignorés. Une seule version par observation.
+- **Raison (utilisateur) :** le split porte déjà l'information pour recalculer, donc inutile de stocker deux valeurs. Le
+  BPA du T1 2025 de NFLX est publié à 6,61 $ en avril 2025 puis redonné à 0,66 $ en 2026 : ce n'est pas une révision.
+- **Alternative écartée :** garder toute valeur différente comme nouveau vintage (il faudrait trier les splits des
+  vraies corrections).
+- **Compromis :** les vraies révisions d'anciens chiffres ne sont pas suivies. Le BPA est ajusté des splits survenus
+  **après sa publication** (`published_at < ex_date <= today`), comme les cours.
+
+## D31 — Fondamentaux : trimestre, TTM et variation calculés à la lecture
+_2026-12-20 · statut : active_
+
+- **Décision :** EDGAR ne publie pas le T4 seul. On stocke les faits tels que publiés (trimestre, cumuls, année) et le
+  SQL dérive le trimestre, le cumul sur 12 mois (`année + cumul en cours − même cumul un an plus tôt`), la variation sur
+  un an, la marge et le free cash flow (`fund_quarters`, `fund_ttm`, `fund_yoy`). Le BPA n'a pas de T4 seul : la cellule
+  reporte le T3.
+- **Raison (utilisateur) :** même logique que le split (D16) : rien de dérivé à resynchroniser.
+- **Alternative écartée :** stocker le T4 calculé à l'ingestion.
+- **Compromis :** mesuré le 2026-12-20 sur NFLX : 0,9 s en mensuel (9 colonnes), 8,8 s en quotidien (500 colonnes). Pas
+  de pré-calcul tant que l'API et l'écran n'ont pas montré un besoin.
+
+## D32 — Identifiant d'entreprise à part, concepts XBRL en constante
+_2026-12-20 · statut : active_
+
+- **Décision :** `asset_identifiers(asset_id, scheme, value)` porte le CIK (puis ISIN ou LEI pour l'Europe) ;
+  `asset_fiscal_calendar` porte la fin d'exercice. Les noms de concept XBRL sont une constante ordonnée par métrique
+  dans `providers/edgar.py` ; le tri se fait dans la fonction pure `normalize`, le service d'ingestion ne change pas.
+- **Raison (utilisateur) :** le type d'identifiant dépend de la source, donc pas de colonne dans `assets`.
+- **Alternatives écartées :** colonne `cik` sur `assets` ; liste des concepts en base ; exception par société.
+- **Compromis :** mesuré sur 32 sociétés, 28 ont les six chiffres (NVAX n'a plus d'investissements depuis 2022) ; XOM,
+  PFE et BBW n'ont pas de résultat d'exploitation et JPM, une banque, n'a pas non plus les investissements. Un
+  changement de la liste de concepts demande de supprimer les observations d'une société avant de la recharger.

@@ -12,7 +12,7 @@ Chaque sous-projet suit son propre cycle : **spec écrite → plan → implémen
 
 ## Extensions (après le sous-projet 4, chacune avec son cycle)
 
-- Fondamentaux via SEC EDGAR (revenue, EPS, marges, FCF…), avec leurs vraies dates de dépôt
+- Fondamentaux via SEC EDGAR (revenue, EPS, marges, FCF…), avec leurs vraies dates de dépôt : lot 1 (ticket #13), livraison 1 faite (ingestion et lignes SQL), livraison 2 (API et écran) à faire ; actions européennes en sous-projet à part
 - Prix quotidiens et rendements
 - Événements (earnings, FOMC, CPI…) et vue Event timeline
 - Vue Context (Company × Macro) et groupes de contexte

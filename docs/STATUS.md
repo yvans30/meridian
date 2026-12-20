@@ -1,10 +1,12 @@
 # État du projet
 
-_Dernière mise à jour : 2026-12-18_
+_Dernière mise à jour : 2026-12-20_
 
 ## Phase actuelle
 
-**Sous-projets 1 à 3 livrés sur `main`. Sous-projet 4 (front matrice) : livraisons 1 (la grille, #8) et 2 (sélection et détail de la période, #10) faites. Restent le téléphone (#11) et le français/anglais (#12).**
+**Sous-projets 1 à 3 livrés sur `main`. Sous-projet 4 (front matrice) : livraisons 1 (la grille, #8) et 2 (sélection et détail de la période, #10) faites. Restent le téléphone (#11) et le français/anglais (#12). Fondamentaux US (#13) : livraison 1 faite (ingestion EDGAR, 22 lignes SQL, commande `meridian.matrix`) ; livraison 2 (API et écran) à faire.**
+
+Fondamentaux, preuve sur NFLX réel (2026-12-20) : 714 faits chargés, rejeu = 0 inséré ; T3 2025 de 11 510,31 M$ nouveau en octobre 2025, T4 de 12 050,76 M$ nouveau en janvier 2026, pas de T4 en décembre, BPA T1 2025 à 0,66 $ après le split. Temps : 0,9 s en mensuel (9 colonnes), 8,8 s en quotidien (500 colonnes), à surveiller pour l'API. Le premier appel après l'ingestion a dépassé 120 s, sans doute faute de statistiques de table (non prouvé).
 
 Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés depuis FRED, un second passage n'ajoute rien, et le T1 2020 vaut 18987.877 au 2020-05-01 contre 19010.848 au 2020-12-31.
 
@@ -29,7 +31,9 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 ## Prochaine action
 
-À choisir avec l'utilisateur : fondamentaux (SEC EDGAR, priorité suggérée), téléphone (#11), langues (#12) ou remarques de relecture (#7). Une question ou une décision à la fois.
+Fondamentaux, livraison 2 : exposer les lignes `fund_*` et leurs `marks` dans l'API, puis l'écran (valeur nouvelle en gras, reportée en grise, âge en infobulle). Relecture finale de la livraison 1 à faire avant. Ensuite : téléphone (#11), langues (#12), remarques de relecture (#7).
+
+À noter pour la suite : `EdgarClient` n'a pas de nouvel essai (3 `ReadError` sur ~35 appels pendant la mesure) ; actions européennes via ESEF en sous-projet à part.
 
 ## Décisions de schéma prises (2026-10-13)
 
@@ -61,10 +65,12 @@ Panneau « Period detail » (livraison 2) : glissé sur l'en-tête, résumé de 
 - `FredProvider` date `published_at` à 00:00 UTC, avant la publication réelle (léger look-ahead) ; les prix sont en fin de jour.
 - `_end_of_period` (`providers/fred.py`) ne gère pas `daily` : une série quotidienne `flow` lèverait `KeyError`.
 - `ingest.py` ne committe qu'en fin de run : la ligne `running` n'est jamais visible et disparaît si le processus est tué.
+- Date de première cotation : un actif sans `list_date` chez Massive est relu à chaque `refresh` ; un `list_date` futur ou erroné effacerait l'historique de l'actif (archivé) ; l'avertissement « no splits returned » est trompeur quand tous les splits précèdent la cotation ; un `list_date` non textuel lèverait une erreur Python brute au lieu d'une `MassiveError`.
+- `frontend/src/app/app.spec.ts` : une ligne de 121 caractères.
 
-## En cours (2026-12-17)
+## Livré le 2026-12-17
 
-Branche `feature/labels-order-listing-date`, trois plans dans `docs/superpowers/plans/2026-12-17-*.md` : libellés (fait), sens de lecture (fait), date de première cotation (code fait ; `dbmate up` puis `refresh SPCX` sur la vraie base restent à faire).
+Libellés sans doublon d'unité avec définitions au survol (D27), bouton de sens des colonnes (D28), prix bornés à la première cotation (D29). Sur la vraie base : SPCX ramené à 129 séances (2026-06-12 → 2026-12-15), 325 lignes archivées dans `price_revisions`. Les autres actions n'ont pas encore de `listed_on` : il est rempli à leur prochain `refresh`.
 
 ## Questions ouvertes
 
