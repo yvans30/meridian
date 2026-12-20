@@ -3,7 +3,7 @@ from typing import NamedTuple
 
 import psycopg
 
-from meridian.domain.models import Matrix, MatrixPeriod, MatrixRow
+from meridian.domain.models import CellMark, Matrix, MatrixPeriod, MatrixRow
 from meridian.sql_loader import load_sql
 
 BENCHMARK = "SPY"
@@ -45,8 +45,28 @@ ROWS = (
 )
 
 
+FUNDAMENTALS = (
+    ("revenue", "Revenu", "Revenu"), ("net_income", "Résultat net", "Résultat net"),
+    ("eps_diluted", "Résultat par action", "Résultat par action dilué, ajusté des splits"),
+    ("operating_income", "Résultat d'exploitation", "Résultat d'exploitation"),
+    ("operating_cash_flow", "Flux d'exploitation", "Flux de trésorerie d'exploitation"),
+    ("capex", "Investissements", "Investissements (capex)"), ("free_cash_flow", "Free cash flow", "Free cash flow"),
+)
+WHEN = "tel que déposé auprès de la SEC, connu à la fin de la période"
+FUNDAMENTAL_ROWS = tuple(
+    Row(key + suffix, label + shown, unit, f"{what}{detail} {WHEN}.")
+    for key, label, what in FUNDAMENTALS
+    for suffix, shown, unit, detail in (
+        ("", "", "usd", ", dernier trimestre,"),
+        ("_yoy", ", sur un an", "percent", ", variation du trimestre sur un an,"),
+        ("_ttm", ", 12 mois", "usd", ", cumul sur 12 mois,"))
+) + (Row("operating_margin_ttm", "Marge d'exploitation, 12 mois", "percent",
+         f"Résultat d'exploitation sur revenu, cumuls sur 12 mois, {WHEN}."),)
+
+
 def build_matrix(
-    conn: psycopg.Connection, ticker: str, granularity: str, count: int, until: date | None, today: date
+    conn: psycopg.Connection, ticker: str, granularity: str, count: int, until: date | None, today: date,
+    with_fundamentals: bool = False,
 ) -> Matrix:
     ticker = ticker.upper()
     asset_id = tracked_asset_id(conn, ticker)
@@ -61,6 +81,8 @@ def build_matrix(
         MatrixRow(key=row.key, label=row.label, description=row.description, unit=row.unit,
                   values=_values(conn, row.key, periods, params))
         for row in ROWS)
+    if with_fundamentals and _has_fundamentals(conn, asset_id):
+        rows += tuple(_fundamental_row(conn, row, periods, params) for row in FUNDAMENTAL_ROWS)
     return Matrix(ticker=ticker, granularity=granularity, periods=periods, rows=rows,
                   warnings=_warnings(conn, rows, params["benchmark_id"], periods, granularity, today))
 
@@ -82,6 +104,24 @@ def tracked_asset_id(conn: psycopg.Connection, ticker: str) -> int:
 def _values(conn: psycopg.Connection, key: str, periods: tuple[MatrixPeriod, ...], params: dict) -> tuple:
     by_period = dict(conn.execute(load_sql(f"matrix/{key}"), params).fetchall())
     return tuple(by_period.get(period.start) for period in periods)
+
+
+def _has_fundamentals(conn: psycopg.Connection, asset_id: int) -> bool:
+    return conn.execute(
+        "select exists (select 1 from observations o join metrics m on m.id = o.metric_id "
+        "where o.asset_id = %s and m.category = 'Fundamentals')", [asset_id]).fetchone()[0]
+
+
+def _fundamental_row(
+    conn: psycopg.Connection, row: Row, periods: tuple[MatrixPeriod, ...], params: dict
+) -> MatrixRow:
+    found = {start: rest for start, *rest in conn.execute(load_sql(f"matrix/fund_{row.key}"), params).fetchall()}
+    cells = [found.get(period.start) for period in periods]
+    return MatrixRow(
+        key=row.key, label=row.label, description=row.description, unit=row.unit,
+        values=tuple(cell[0] if cell else None for cell in cells),
+        marks=tuple(CellMark(label=cell[1], published_at=cell[2], is_new=cell[3]) if cell and cell[0] is not None
+                    else None for cell in cells))
 
 
 def _warnings(

@@ -137,12 +137,19 @@ class MatrixPeriod(Frozen):
     partial: bool
 
 
+class CellMark(Frozen):
+    label: str | None
+    published_at: date
+    is_new: bool
+
+
 class MatrixRow(Frozen):
     key: str
     label: str
     description: str
     unit: str
     values: tuple[Decimal | None, ...]
+    marks: tuple[CellMark | None, ...] = ()
 
 
 class Matrix(Frozen):
