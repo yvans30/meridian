@@ -42,3 +42,18 @@ def add_values(conn, ticker, metric_code, period_start, period_end, values):
     for revision, value in enumerate(values):
         published_at = datetime(2026, 1, 1 + revision, tzinfo=UTC)
         conn.execute(VINTAGE_SQL, [observation_id, value, published_at, "source", revision])
+
+
+def add_company(conn, ticker):
+    return conn.execute("insert into assets (ticker, name, asset_type) values (%s, %s, 'STOCK') returning id",
+                        [ticker, ticker]).fetchone()[0]
+
+
+def add_fact(conn, ticker, code, start, end, value, published):
+    observation_id = conn.execute(
+        "insert into observations (asset_id, metric_id, source_id, period_start, period_end) "
+        "select a.id, m.id, s.id, %s, %s from assets a, metrics m, sources s "
+        "where a.ticker = %s and m.code = %s and s.provider = 'sec_edgar' returning id",
+        [start, end, ticker, code]).fetchone()[0]
+    published_at = datetime.fromisoformat(published).replace(tzinfo=UTC)
+    conn.execute(VINTAGE_SQL, [observation_id, value, published_at, "source", 0])
