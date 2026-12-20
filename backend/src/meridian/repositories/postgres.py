@@ -65,6 +65,21 @@ class PostgresSourceRepository:
         return Source(**row) if row else None
 
 
+class PostgresCompanyRepository:
+    def __init__(self, conn: psycopg.Connection):
+        self._conn = conn
+
+    def cik(self, ticker: str) -> int | None:
+        row = self._conn.execute(load_sql("company_cik"), {"ticker": ticker}).fetchone()
+        return row[0] if row else None
+
+    def save_cik(self, ticker: str, cik: int) -> None:
+        self._conn.execute(load_sql("company_save_cik"), {"ticker": ticker, "cik": cik})
+
+    def save_fiscal_year_end(self, ticker: str, mmdd: str) -> None:
+        self._conn.execute(load_sql("company_save_fiscal_year_end"), {"ticker": ticker, "fiscal_year_end": mmdd})
+
+
 class PostgresPriceRepository:
     def __init__(self, conn: psycopg.Connection):
         self._conn = conn
