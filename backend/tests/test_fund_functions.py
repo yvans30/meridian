@@ -85,3 +85,55 @@ def test_a_split_in_the_future_is_ignored(conn, co):
 ])
 def test_the_fiscal_label_follows_the_fiscal_year_end(conn, period_end, year_end, label):
     assert conn.execute("select fiscal_label(%s, %s)", [period_end, year_end]).fetchone()[0] == label
+
+
+def ttm(conn, asset, as_of, code="REVENUE"):
+    return conn.execute("select * from fund_ttm(%s, %s, %s, %s)", [asset, code, as_of, TODAY]).fetchall()
+
+
+def yoy(conn, asset, as_of, code="REVENUE"):
+    return conn.execute("select * from fund_yoy(%s, %s, %s, %s)", [asset, code, as_of, TODAY]).fetchall()
+
+
+def test_the_ttm_is_the_last_year_plus_the_current_cumulative_minus_the_same_cumulative_a_year_ago(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2024-01-01", "2024-12-31", 400, "2025-01-23")
+    add_fact(conn, "FCO", "REVENUE", "2024-01-01", "2024-09-30", 290, "2024-10-22")
+    add_fact(conn, "FCO", "REVENUE", "2025-01-01", "2025-09-30", 330, "2025-10-22")
+    assert ttm(conn, co, date(2025, 11, 30)) == [(date(2025, 9, 30), 440, date(2025, 10, 22))]
+
+
+def test_right_after_the_annual_report_the_ttm_is_the_year(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2025-01-01", "2025-12-31", 460, "2026-01-23")
+    assert ttm(conn, co, date(2026, 2, 1)) == [(date(2025, 12, 31), 460, date(2026, 1, 23))]
+
+
+def test_without_the_cumulative_of_the_year_before_there_is_no_ttm(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2024-01-01", "2024-12-31", 400, "2025-01-23")
+    add_fact(conn, "FCO", "REVENUE", "2025-01-01", "2025-09-30", 330, "2025-10-22")
+    assert ttm(conn, co, date(2025, 11, 30)) == []
+
+
+def test_a_53_week_year_and_shifted_period_ends_still_match(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2016-09-25", "2017-09-30", 1000, "2017-11-03")
+    add_fact(conn, "FCO", "REVENUE", "2017-10-01", "2017-12-30", 300, "2018-02-02")
+    add_fact(conn, "FCO", "REVENUE", "2016-09-25", "2016-12-31", 280, "2017-01-31")
+    assert ttm(conn, co, date(2018, 3, 1)) == [(date(2017, 12, 30), 1020, date(2018, 2, 2))]
+
+
+def test_the_year_over_year_change_is_a_percentage_of_the_same_quarter_a_year_before(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2024-01-01", "2024-03-31", 100, "2024-04-18")
+    add_fact(conn, "FCO", "REVENUE", "2025-01-01", "2025-03-31", 120, "2025-04-18")
+    assert yoy(conn, co, date(2025, 6, 1)) == [(date(2025, 3, 31), 20, date(2025, 4, 18))]
+
+
+def test_shifted_quarter_ends_are_compared(conn, co):
+    add_fact(conn, "FCO", "REVENUE", "2024-09-29", "2024-12-28", 100, "2025-01-31")
+    add_fact(conn, "FCO", "REVENUE", "2025-09-28", "2025-12-27", 110, "2026-01-30")
+    assert yoy(conn, co, date(2026, 3, 1))[0][1] == 10
+
+
+@pytest.mark.parametrize("base", [0, -5])
+def test_a_zero_or_negative_base_gives_no_year_over_year(conn, co, base):
+    add_fact(conn, "FCO", "REVENUE", "2024-01-01", "2024-03-31", base, "2024-04-18")
+    add_fact(conn, "FCO", "REVENUE", "2025-01-01", "2025-03-31", 10, "2025-04-18")
+    assert yoy(conn, co, date(2025, 6, 1)) == []
