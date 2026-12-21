@@ -25,6 +25,7 @@
   --color-on-strong: var(--on-strong);
   --color-selection: var(--selection);
   --color-select-bg: var(--select-bg);
+  --color-new-mark: var(--new-mark);
 }
 
 .select-overlay {

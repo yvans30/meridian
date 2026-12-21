@@ -17,6 +17,7 @@
   --on-strong: #ffffff;
   --selection: #b4a5ff;
   --select-bg: rgba(180, 165, 255, 0.18);
+  --new-mark: #7f93ad;
 }
 
 :root[data-theme='light'] {
@@ -38,4 +39,5 @@
   --on-strong: #ffffff;
   --selection: #6d4fd6;
   --select-bg: rgba(109, 79, 214, 0.1);
+  --new-mark: #5d7391;
 }

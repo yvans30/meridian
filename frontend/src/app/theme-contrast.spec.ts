@@ -51,6 +51,12 @@ describe('theme contrast', () => {
     }
   });
 
+  it.each(['dark', 'light'])('keeps the new-value mark visible against the cell in the %s theme', (theme) => {
+    const palette = tokens(theme);
+    const surface = parse(palette['surface']);
+    expect(contrast(parse(palette['new-mark']), surface)).toBeGreaterThanOrEqual(3);
+  });
+
   it('defines the same tokens in both themes', () => {
     expect(Object.keys(tokens('light')).sort()).toEqual(Object.keys(tokens('dark')).sort());
     expect(Object.keys(tokens('dark')).length).toBeGreaterThan(15);

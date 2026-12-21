@@ -1,25 +1,38 @@
 export type Granularity = 'day' | 'week' | 'month' | 'quarter' | 'year';
-export type Group = 'PERFORMANCE' | 'MARCHÉ' | 'MACRO · US' | 'AUTRES';
+export type Group = 'PERFORMANCE' | 'MARCHÉ' | 'FONDAMENTAUX' | 'MACRO · US' | 'AUTRES';
 export type Intensity = 'none' | 'low' | 'medium' | 'strong';
 
-const SIGNED = new Set(['return', 'spread']);
+const AMOUNTS = [
+  'revenue', 'net_income', 'eps_diluted', 'operating_income', 'operating_cash_flow', 'capex', 'free_cash_flow',
+];
+const FUNDAMENTALS = [...AMOUNTS, ...AMOUNTS.flatMap((key) => [`${key}_yoy`, `${key}_ttm`]), 'operating_margin_ttm'];
+const SIGNED = new Set(['return', 'spread', ...AMOUNTS.map((key) => `${key}_yoy`)]);
 const GROUPS: Record<string, Group> = {
   close: 'PERFORMANCE', return: 'PERFORMANCE', spread: 'PERFORMANCE', volume: 'MARCHÉ',
   fed_funds: 'MACRO · US', us10y: 'MACRO · US', inflation: 'MACRO · US', unemployment: 'MACRO · US',
+  ...Object.fromEntries(FUNDAMENTALS.map((key) => [key, 'FONDAMENTAUX' as Group])),
 };
-const UNITS: Record<string, string> = { usd: '$', percent: '%', points: 'pts', shares: 'M' };
+const UNITS: Record<string, string> = { usd: '$', usd_total: 'M$', percent: '%', points: 'pts', shares: 'M' };
 const THRESHOLDS: Record<Granularity, [number, number]> = {
   day: [1.5, 4], week: [3, 8], month: [5, 15], quarter: [10, 30], year: [20, 80],
 };
 
 export function formatValue(key: string, unit: string, value: number | null): string {
   if (value === null) return '—';
-  const scaled = unit === 'shares' ? value / 1_000_000 : value;
-  const digits = unit === 'points' || unit === 'shares' ? 1 : 2;
-  const text = Math.abs(scaled).toFixed(digits);
+  const scaled = unit === 'shares' || unit === 'usd_total' ? value / 1_000_000 : value;
+  const digits = unit === 'usd_total' ? 0 : unit === 'points' || unit === 'shares' ? 1 : 2;
+  const text = thousands(Math.abs(scaled).toFixed(digits), unit === 'usd_total');
   if (Number(text) === 0) return text;
   if (scaled < 0) return `−${text}`;
   return SIGNED.has(key) ? `+${text}` : text;
+}
+
+function thousands(text: string, apply: boolean): string {
+  return apply ? text.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') : text;
+}
+
+export function isDetail(key: string): boolean {
+  return key.endsWith('_yoy') || key.endsWith('_ttm');
 }
 
 export function unitLabel(unit: string): string {

@@ -1,4 +1,4 @@
-import { formatValue, groupOf, intensity, periodLabel, rangeLabel, unitLabel } from './format';
+import { formatValue, groupOf, intensity, isDetail, periodLabel, rangeLabel, unitLabel } from './format';
 
 describe('formatValue', () => {
   it('shows signs on return and spread only, with a real minus', () => {
@@ -21,9 +21,33 @@ describe('formatValue', () => {
   });
 });
 
+describe('fundamentals formats', () => {
+  it('shows company amounts in millions with a thin no-break space', () => {
+    expect(formatValue('revenue', 'usd_total', 11_510_310_000)).toBe('11\u202f510');
+    expect(formatValue('revenue', 'usd_total', -2_500_000)).toBe('−3');
+    expect(formatValue('revenue', 'usd_total', 0)).toBe('0');
+  });
+
+  it('signs year-over-year changes and leaves the margin unsigned', () => {
+    expect(formatValue('revenue_yoy', 'percent', 17.61)).toBe('+17.61');
+    expect(formatValue('revenue_yoy', 'percent', -3.2)).toBe('−3.20');
+    expect(formatValue('operating_margin_ttm', 'percent', 20.5)).toBe('20.50');
+    expect(formatValue('revenue', 'usd_total', null)).toBe('—');
+  });
+
+  it('puts all 22 rows in their own group and tells the details apart', () => {
+    expect(groupOf('capex_ttm')).toBe('FONDAMENTAUX');
+    expect(groupOf('operating_margin_ttm')).toBe('FONDAMENTAUX');
+    expect(groupOf('eps_diluted')).toBe('FONDAMENTAUX');
+    expect(groupOf('volume')).toBe('MARCHÉ');
+    expect(['revenue_ttm', 'net_income_yoy', 'operating_margin_ttm'].every(isDetail)).toBe(true);
+    expect(['revenue', 'eps_diluted', 'free_cash_flow'].some(isDetail)).toBe(false);
+  });
+});
+
 describe('unitLabel', () => {
   it('shortens the units of the API', () => {
-    expect(['usd', 'percent', 'points', 'shares'].map(unitLabel)).toEqual(['$', '%', 'pts', 'M']);
+    expect(['usd', 'usd_total', 'percent', 'points', 'shares'].map(unitLabel)).toEqual(['$', 'M$', '%', 'pts', 'M']);
   });
 });
 
