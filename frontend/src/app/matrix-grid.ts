@@ -1,14 +1,20 @@
 import { Component, HostListener, computed, inject } from '@angular/core';
 import { MatrixOut } from './api/types';
-import { Granularity, Group, formatValue, groupOf, intensity, periodLabel, unitLabel } from './format';
+import {
+  Granularity, Group, formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, unitLabel,
+} from './format';
+import { FundamentalsService } from './fundamentals.service';
 import { MatrixService } from './matrix.service';
 import { OrderService } from './order.service';
 import { SelectionService } from './selection.service';
 import { SummaryService } from './summary.service';
 
 type Row = MatrixOut['rows'][number];
+type Mark = Row['marks'][number];
 
-const GROUP_ORDER: Group[] = ['PERFORMANCE', 'MARCHÉ', 'MACRO · US', 'AUTRES'];
+const GROUP_ORDER: Group[] = ['PERFORMANCE', 'MARCHÉ', 'FONDAMENTAUX', 'MACRO · US', 'AUTRES'];
+const NOTE =
+  'Dates de dépôt auprès de la SEC ; le communiqué de résultats précède en général de 1 à 3 jours.';
 const HEAT_CLASS: Record<string, string> = {
   'low-up': 'bg-heat-low-up',
   'medium-up': 'bg-heat-mid-up',
@@ -54,8 +60,28 @@ const HEAT_CLASS: Record<string, string> = {
                 <th
                   [attr.colspan]="data.periods.length + 1"
                   class="bg-panel px-3 py-1 text-left font-sans text-xs tracking-wider text-muted"
-                >{{ group.name }}</th>
+                >
+                  {{ group.name }}
+                  @if (group.name === 'FONDAMENTAUX') {
+                    <button
+                      type="button"
+                      data-details-toggle
+                      class="ml-4 cursor-pointer font-sans text-xs text-muted underline"
+                      [attr.aria-expanded]="fundamentals.details()"
+                      (click)="fundamentals.toggle()"
+                    >Détails {{ fundamentals.details() ? '▾' : '▸' }}</button>
+                  }
+                </th>
               </tr>
+              @if (group.name === 'FONDAMENTAUX') {
+                <tr>
+                  <td
+                    data-fundamentals-note
+                    [attr.colspan]="data.periods.length + 1"
+                    class="px-3 py-1 font-sans text-xs text-muted"
+                  >{{ note }}</td>
+                </tr>
+              }
               @for (row of group.rows; track row.key) {
                 <tr [attr.data-row]="row.key" class="border-b border-line">
                   <th
@@ -67,7 +93,10 @@ const HEAT_CLASS: Record<string, string> = {
                   @for (value of row.values; track $index; let column = $index) {
                     <td
                       class="whitespace-nowrap px-3 py-2 text-right"
-                      [class]="cellClass(row, value, data.granularity)"
+                      [class]="cellClass(row, value, data.granularity, row.marks[column])"
+                      [attr.data-new]="row.marks[column]?.is_new ? '' : null"
+                      [attr.data-carried]="row.marks[column] && !row.marks[column]!.is_new ? '' : null"
+                      [attr.title]="title(row.marks[column], data.periods[column])"
                       [class.select-overlay]="selected(column)"
                       [attr.data-selected]="selected(column) ? '' : null"
                       [attr.data-heat]="row.key === 'return' ? heat(data.granularity, value) : null"
@@ -85,6 +114,7 @@ const HEAT_CLASS: Record<string, string> = {
 export class MatrixGrid {
   protected readonly matrix = inject(MatrixService);
   protected readonly selection = inject(SelectionService);
+  protected readonly fundamentals = inject(FundamentalsService);
   private readonly order = inject(OrderService);
   private readonly summary = inject(SummaryService);
   protected readonly busy = computed(() => this.matrix.state().kind === 'loading');
@@ -92,11 +122,14 @@ export class MatrixGrid {
   protected readonly view = computed<MatrixOut | null>(() => {
     const data = this.matrix.matrix();
     if (!data || this.order.order() === 'oldest-first') return data;
-    const rows = data.rows.map((row) => ({ ...row, values: [...row.values].reverse() }));
+    const rows = data.rows.map((row) => ({
+      ...row, values: [...row.values].reverse(), marks: [...row.marks].reverse(),
+    }));
     return { ...data, periods: [...data.periods].reverse(), rows };
   });
   protected readonly groups = computed(() => {
-    const rows = this.view()?.rows ?? [];
+    const showDetails = this.fundamentals.details();
+    const rows = (this.view()?.rows ?? []).filter((row) => showDetails || !isDetail(row.key));
     return GROUP_ORDER.map((name) => ({ name, rows: rows.filter((row) => groupOf(row.key) === name) })).filter(
       (group) => group.rows.length > 0,
     );
@@ -132,6 +165,7 @@ export class MatrixGrid {
     this.summary.show(shown.map((period) => period.start).sort()[0], shown.map((period) => period.end).sort().at(-1)!);
   }
 
+  protected readonly note = NOTE;
   protected label = periodLabel;
   protected unit = unitLabel;
 
@@ -144,8 +178,14 @@ export class MatrixGrid {
     return `${intensity(granularity, value)}-${value >= 0 ? 'up' : 'down'}`;
   }
 
-  protected cellClass(row: Row, value: number | null, granularity: Granularity): string {
+  protected title(mark: Mark | undefined, period: MatrixOut['periods'][number]): string | null {
+    if (!mark) return null;
+    return markTitle(mark, period.partial ? new Date().toISOString().slice(0, 10) : period.end);
+  }
+
+  protected cellClass(row: Row, value: number | null, granularity: Granularity, mark?: Mark): string {
     if (value === null) return '';
+    if (mark) return mark.is_new ? 'font-bold border-l-2 border-new-mark' : 'text-muted';
     if (row.key === 'return') return HEAT_CLASS[this.heat(granularity, value)] ?? '';
     if (row.key === 'spread') return value >= 0 ? 'text-up-ink' : 'text-down-ink';
     return '';

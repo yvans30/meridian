@@ -2,13 +2,16 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import assets from '../testing/assets.json';
+import nflxFundamentals from '../testing/nflx-fundamentals-month.json';
 import nflxMonth from '../testing/nflx-month.json';
 import nflxSummary from '../testing/nflx-summary.json';
 import { AssetOut, MatrixOut, SummaryOut } from './api/types';
 import { App } from './app';
+import { FundamentalsService } from './fundamentals.service';
 import { OrderService } from './order.service';
 
 const NFLX_MONTH = nflxMonth as MatrixOut;
+const NFLX_FUNDAMENTALS = nflxFundamentals as MatrixOut;
 const SUMMARY = nflxSummary as SummaryOut;
 const SUMMARY_APR_SEP = '/api/assets/AAPL/summary?from=2026-04-01&to=2026-09-30';
 const MATRIX_URL = '/api/assets/AAPL/matrix?granularity=month';
@@ -420,6 +423,130 @@ describe('App', () => {
       fixture.detectChanges();
       expect(panel()).toBeNull();
       expect(selectedHeaders()).toBe(0);
+    });
+  });
+
+  describe('fundamentals', () => {
+    const toggle = () => screen.querySelector<HTMLButtonElement>('[data-details-toggle]')!;
+    const groupNames = () =>
+      [...screen.querySelectorAll('tr[data-group]')].map((g) => g.textContent?.replace(/\s+/g, ' ').trim());
+    const keys = () => rows().map((row) => row.dataset['row']);
+    const FUNDAMENTAL_KEYS = [
+      'revenue', 'net_income', 'eps_diluted', 'operating_income', 'operating_cash_flow', 'capex', 'free_cash_flow',
+    ];
+
+    beforeEach(() => {
+      localStorage.clear();
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-12-21T12:00:00Z'));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('shows the group between the market and the macro, folded to 7 rows', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      expect(groupNames().map((name) => name?.split(' Détails')[0])).toEqual([
+        'PERFORMANCE', 'MARCHÉ', 'FONDAMENTAUX', 'MACRO · US',
+      ]);
+      expect(keys().filter((key) => FUNDAMENTAL_KEYS.includes(key!))).toEqual(FUNDAMENTAL_KEYS);
+      expect(rows().length).toBe(15);
+    });
+
+    it('unfolds the details under their amount and keeps the margin last, and remembers it', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      toggle().click();
+      fixture.detectChanges();
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(rows().length).toBe(30);
+      const shown = keys();
+      expect(shown.slice(shown.indexOf('revenue'), shown.indexOf('revenue') + 3)).toEqual([
+        'revenue', 'revenue_yoy', 'revenue_ttm',
+      ]);
+      expect(shown.indexOf('operating_margin_ttm')).toBe(shown.indexOf('free_cash_flow_ttm') + 1);
+      expect(localStorage.getItem('meridian-fundamentals-details')).toBe('open');
+      expect(TestBed.inject(FundamentalsService).details()).toBe(true);
+    });
+
+    it('opens unfolded when it was left unfolded', async () => {
+      localStorage.setItem('meridian-fundamentals-details', 'open');
+      await open(NFLX_FUNDAMENTALS);
+      expect(rows().length).toBe(30);
+    });
+
+    it('says the dates are those of the SEC filings', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      expect(screen.querySelector('[data-fundamentals-note]')?.textContent).toContain(
+        'Dates de dépôt auprès de la SEC ; le communiqué de résultats précède en général de 1 à 3 jours.',
+      );
+    });
+
+    it('marks a new value in bold and a carried one in grey', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      const revenue = cells('revenue');
+      expect(revenue[0].textContent?.trim()).toBe('12\u202f051');
+      expect(revenue[0].hasAttribute('data-new')).toBe(true);
+      expect(revenue[0].classList).toContain('font-bold');
+      expect(revenue[1].hasAttribute('data-carried')).toBe(true);
+      expect(revenue[1].classList).toContain('text-muted');
+      expect(revenue[1].classList).not.toContain('font-bold');
+      expect(revenue[3].hasAttribute('data-new')).toBe(true);
+      const eps = cells('eps_diluted');
+      expect(eps[0].textContent?.trim()).toBe('0.59');
+      expect(eps[0].hasAttribute('data-carried')).toBe(true);
+    });
+
+    it('explains a carried cell on hover, counting to the end of its column', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      expect(cells('revenue')[1].getAttribute('title')).toBe('T4 2025 · publié le 2026-01-23 (il y a 36 jours)');
+    });
+
+    it('counts to today for the column in progress', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      expect(cells('revenue')[11].getAttribute('title')).toBe('T3 2026 · publié le 2026-10-21 (il y a 61 jours)');
+    });
+
+    it('leaves the period out when the fiscal label is missing', async () => {
+      const rowsWithoutLabel = NFLX_FUNDAMENTALS.rows.map((row) =>
+        row.key === 'revenue' ? { ...row, marks: row.marks.map((mark) => mark && { ...mark, label: null }) } : row,
+      );
+      await open({ ...NFLX_FUNDAMENTALS, rows: rowsWithoutLabel });
+      expect(cells('revenue')[1].getAttribute('title')).toBe('publié le 2026-01-23 (il y a 36 jours)');
+    });
+
+    it('keeps the bold on the right column when the order is reversed', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      TestBed.inject(OrderService).toggle();
+      fixture.detectChanges();
+      const revenue = cells('revenue');
+      expect(revenue[11].hasAttribute('data-new')).toBe(true);
+      expect(revenue[11].textContent?.trim()).toBe('12\u202f051');
+      expect(revenue[8].hasAttribute('data-new')).toBe(true);
+      expect(revenue[10].hasAttribute('data-carried')).toBe(true);
+      expect(revenue[0].hasAttribute('data-new')).toBe(false);
+    });
+
+    it('shows an empty cell as a dash, neither bold nor grey', async () => {
+      const emptied = NFLX_FUNDAMENTALS.rows.map((row) =>
+        row.key === 'capex'
+          ? {
+              ...row,
+              values: row.values.map((v, i) => (i === 0 ? null : v)),
+              marks: row.marks.map((m, i) => (i === 0 ? null : m)),
+            }
+          : row,
+      );
+      await open({ ...NFLX_FUNDAMENTALS, rows: emptied });
+      const cell = cells('capex')[0];
+      expect(cell.textContent?.trim()).toBe('—');
+      expect(cell.hasAttribute('data-new') || cell.hasAttribute('data-carried')).toBe(false);
+      expect(cell.getAttribute('title')).toBeNull();
+    });
+
+    it('shows no group, button or note without fundamentals', async () => {
+      await open();
+      expect(groupNames().some((name) => name?.startsWith('FONDAMENTAUX'))).toBe(false);
+      expect(toggle()).toBeNull();
+      expect(screen.querySelector('[data-fundamentals-note]')).toBeNull();
     });
   });
 

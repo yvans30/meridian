@@ -1,3 +1,5 @@
+import { CellMarkOut } from './api/types';
+
 export type Granularity = 'day' | 'week' | 'month' | 'quarter' | 'year';
 export type Group = 'PERFORMANCE' | 'MARCHÉ' | 'FONDAMENTAUX' | 'MACRO · US' | 'AUTRES';
 export type Intensity = 'none' | 'low' | 'medium' | 'strong';
@@ -29,6 +31,12 @@ export function formatValue(key: string, unit: string, value: number | null): st
 
 function thousands(text: string, apply: boolean): string {
   return apply ? text.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') : text;
+}
+
+export function markTitle(mark: CellMarkOut, until: string): string {
+  const days = Math.max(0, Math.round((Date.parse(until) - Date.parse(mark.published_at)) / 86_400_000));
+  const age = `il y a ${days} ${days > 1 ? 'jours' : 'jour'}`;
+  return `${mark.label ? `${mark.label} · ` : ''}publié le ${mark.published_at} (${age})`;
 }
 
 export function isDetail(key: string): boolean {

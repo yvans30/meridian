@@ -1,0 +1,2045 @@
+{
+    "asset": {
+        "ticker": "NFLX",
+        "name": "NetFlix Inc",
+        "currency": "USD"
+    },
+    "granularity": "month",
+    "periods": [
+        {
+            "start": "2026-01-01",
+            "end": "2026-01-31",
+            "partial": false
+        },
+        {
+            "start": "2026-02-01",
+            "end": "2026-02-28",
+            "partial": false
+        },
+        {
+            "start": "2026-03-01",
+            "end": "2026-03-31",
+            "partial": false
+        },
+        {
+            "start": "2026-04-01",
+            "end": "2026-04-30",
+            "partial": false
+        },
+        {
+            "start": "2026-05-01",
+            "end": "2026-05-31",
+            "partial": false
+        },
+        {
+            "start": "2026-06-01",
+            "end": "2026-06-30",
+            "partial": false
+        },
+        {
+            "start": "2026-07-01",
+            "end": "2026-07-31",
+            "partial": false
+        },
+        {
+            "start": "2026-08-01",
+            "end": "2026-08-31",
+            "partial": false
+        },
+        {
+            "start": "2026-09-01",
+            "end": "2026-09-30",
+            "partial": false
+        },
+        {
+            "start": "2026-10-01",
+            "end": "2026-10-31",
+            "partial": false
+        },
+        {
+            "start": "2026-11-01",
+            "end": "2026-11-30",
+            "partial": false
+        },
+        {
+            "start": "2026-12-01",
+            "end": "2026-12-31",
+            "partial": true
+        }
+    ],
+    "rows": [
+        {
+            "key": "close",
+            "label": "Clôture ajustée",
+            "description": "Dernière clôture de la période, ajustée des splits.",
+            "unit": "usd",
+            "values": [
+                83.49,
+                96.24,
+                96.15,
+                93.61,
+                86.02,
+                71.4,
+                71.71,
+                81.05,
+                69.58,
+                62.08,
+                61.58,
+                58.57
+            ],
+            "marks": []
+        },
+        {
+            "key": "return",
+            "label": "Rendement",
+            "description": "Variation de la clôture ajustée par rapport à la dernière clôture avant la période.",
+            "unit": "percent",
+            "values": [
+                -10.953498293515358,
+                15.27128997484729,
+                -0.09351620947630923,
+                -2.641705668226729,
+                -8.108108108108109,
+                -16.99604743083004,
+                0.4341736694677871,
+                13.02468274996514,
+                -14.151758173966687,
+                -10.778959471112389,
+                -0.8054123711340206,
+                -4.887950633322507
+            ],
+            "marks": []
+        },
+        {
+            "key": "spread",
+            "label": "Écart au S&P 500",
+            "description": "Rendement de l'actif moins celui de SPY, le fonds qui réplique le S&P 500, sur les mêmes séances, en points de pourcentage.",
+            "unit": "points",
+            "values": [
+                -12.427278209047968,
+                16.135489289846497,
+                5.1033525495435015,
+                -13.146979832510029,
+                -13.370680117124888,
+                -15.712470865686216,
+                0.3993570592665171,
+                10.34473683079188,
+                -13.575524551647412,
+                -9.872884441281409,
+                2.211578048598155,
+                1.1631872807745292
+            ],
+            "marks": []
+        },
+        {
+            "key": "volume",
+            "label": "Volume ajusté",
+            "description": "Nombre de titres échangés sur la période, ajusté des splits, en millions.",
+            "unit": "shares",
+            "values": [
+                1048001128.0,
+                1039167709.319153,
+                948579761.255505,
+                875387406.143636,
+                665204829.673993,
+                1004130646.759522,
+                1080794907.421379,
+                612947042.595922,
+                703189528.119041,
+                976111930.145535,
+                780454738.936748,
+                416702766.859092
+            ],
+            "marks": []
+        },
+        {
+            "key": "fed_funds",
+            "label": "Taux Fed",
+            "description": "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période.",
+            "unit": "percent",
+            "values": [
+                3.64,
+                3.64,
+                3.64,
+                3.64,
+                3.63,
+                3.63,
+                3.63,
+                3.63,
+                3.75,
+                3.88,
+                3.88,
+                null
+            ],
+            "marks": []
+        },
+        {
+            "key": "us10y",
+            "label": "Taux 10 ans",
+            "description": "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
+            "unit": "percent",
+            "values": [
+                4.26,
+                3.97,
+                4.3,
+                4.4,
+                4.45,
+                4.44,
+                4.75,
+                4.75,
+                5.29,
+                4.94,
+                4.93,
+                4.86
+            ],
+            "marks": []
+        },
+        {
+            "key": "inflation",
+            "label": "Inflation sur un an",
+            "description": "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période.",
+            "unit": "percent",
+            "values": [
+                2.38643124490432,
+                2.4141129866304,
+                3.2564204390883,
+                3.81084493212176,
+                4.24867403916445,
+                3.53142506378638,
+                3.3648250414799,
+                3.39654789243648,
+                3.73768472906404,
+                null,
+                3.67701050838882,
+                null
+            ],
+            "marks": []
+        },
+        {
+            "key": "unemployment",
+            "label": "Chômage",
+            "description": "Taux de chômage américain, dernier mois connu de la période.",
+            "unit": "percent",
+            "values": [
+                4.3,
+                4.4,
+                4.3,
+                4.3,
+                4.3,
+                4.2,
+                4.1,
+                4.1,
+                4.2,
+                4.1,
+                4.0,
+                null
+            ],
+            "marks": []
+        },
+        {
+            "key": "revenue",
+            "label": "Revenu",
+            "description": "Revenu, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                12050762000.0,
+                12050762000.0,
+                12050762000.0,
+                12249757000.0,
+                12249757000.0,
+                12249757000.0,
+                12559938000.0,
+                12559938000.0,
+                12559938000.0,
+                12874176000.0,
+                12874176000.0,
+                12874176000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "revenue_yoy",
+            "label": "Revenu, sur un an",
+            "description": "Revenu, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                17.60841956673456,
+                17.60841956673456,
+                17.60841956673456,
+                16.19072578530127,
+                16.19072578530127,
+                16.19072578530127,
+                13.36537425289954,
+                13.36537425289954,
+                13.36537425289954,
+                11.84911054066586,
+                11.84911054066586,
+                11.84911054066586
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "revenue_ttm",
+            "label": "Revenu, 12 mois",
+            "description": "Revenu, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                45183036000.0,
+                45183036000.0,
+                45183036000.0,
+                46889992000.0,
+                46889992000.0,
+                46889992000.0,
+                48370764000.0,
+                48370764000.0,
+                48370764000.0,
+                49734633000.0,
+                49734633000.0,
+                49734633000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "net_income",
+            "label": "Résultat net",
+            "description": "Résultat net, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                2418521000.0,
+                2418521000.0,
+                2418521000.0,
+                5282791000.0,
+                5282791000.0,
+                5282791000.0,
+                3401414000.0,
+                3401414000.0,
+                3401414000.0,
+                3663927000.0,
+                3663927000.0,
+                3663927000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "net_income_yoy",
+            "label": "Résultat net, sur un an",
+            "description": "Résultat net, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                29.42908808540266,
+                29.42908808540266,
+                29.42908808540266,
+                82.77333790947881,
+                82.77333790947881,
+                82.77333790947881,
+                8.83086491289311,
+                8.83086491289311,
+                8.83086491289311,
+                43.85739459016316,
+                43.85739459016316,
+                43.85739459016316
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "net_income_ttm",
+            "label": "Résultat net, 12 mois",
+            "description": "Résultat net, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                10981201000.0,
+                10981201000.0,
+                10981201000.0,
+                13373641000.0,
+                13373641000.0,
+                13373641000.0,
+                13649642000.0,
+                13649642000.0,
+                13649642000.0,
+                14766653000.0,
+                14766653000.0,
+                14766653000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "eps_diluted",
+            "label": "Résultat par action",
+            "description": "Résultat par action dilué, ajusté des splits, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd",
+            "values": [
+                0.587,
+                0.587,
+                0.587,
+                1.23,
+                1.23,
+                1.23,
+                0.8,
+                0.8,
+                0.8,
+                0.87,
+                0.87,
+                0.87
+            ],
+            "marks": [
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "eps_diluted_yoy",
+            "label": "Résultat par action, sur un an",
+            "description": "Résultat par action dilué, ajusté des splits, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                8.703703703703704,
+                8.703703703703704,
+                8.703703703703704,
+                86.08169440242058,
+                86.08169440242058,
+                86.08169440242058,
+                11.265646731571627,
+                11.265646731571627,
+                11.265646731571627,
+                48.21124361158433,
+                48.21124361158433,
+                48.21124361158433
+            ],
+            "marks": [
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "eps_diluted_ttm",
+            "label": "Résultat par action, 12 mois",
+            "description": "Résultat par action dilué, ajusté des splits, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd",
+            "values": [
+                2.53,
+                2.53,
+                2.53,
+                3.099,
+                3.099,
+                3.099,
+                3.18,
+                3.18,
+                3.18,
+                3.463,
+                3.463,
+                3.463
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "operating_income",
+            "label": "Résultat d'exploitation",
+            "description": "Résultat d'exploitation, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                2956663000.0,
+                2956663000.0,
+                2956663000.0,
+                3956997000.0,
+                3956997000.0,
+                3956997000.0,
+                4192610000.0,
+                4192610000.0,
+                4192610000.0,
+                4458600000.0,
+                4458600000.0,
+                4458600000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "operating_income_yoy",
+            "label": "Résultat d'exploitation, sur un an",
+            "description": "Résultat d'exploitation, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                30.09095525012254,
+                30.09095525012254,
+                30.09095525012254,
+                18.22522205713237,
+                18.22522205713237,
+                18.22522205713237,
+                11.07151996956574,
+                11.07151996956574,
+                11.07151996956574,
+                37.26172917268915,
+                37.26172917268915,
+                37.26172917268915
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "operating_income_ttm",
+            "label": "Résultat d'exploitation, 12 mois",
+            "description": "Résultat d'exploitation, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                13326603000.0,
+                13326603000.0,
+                13326603000.0,
+                13936601000.0,
+                13936601000.0,
+                13936601000.0,
+                14354517000.0,
+                14354517000.0,
+                14354517000.0,
+                15564870000.0,
+                15564870000.0,
+                15564870000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "operating_cash_flow",
+            "label": "Flux d'exploitation",
+            "description": "Flux de trésorerie d'exploitation, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                2111642000.0,
+                2111642000.0,
+                2111642000.0,
+                5290205000.0,
+                5290205000.0,
+                5290205000.0,
+                1743812000.0,
+                1743812000.0,
+                1743812000.0,
+                3162279000.0,
+                3162279000.0,
+                3162279000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "operating_cash_flow_yoy",
+            "label": "Flux d'exploitation, sur un an",
+            "description": "Flux de trésorerie d'exploitation, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                37.39672352159615,
+                37.39672352159615,
+                37.39672352159615,
+                89.66753537485135,
+                89.66753537485135,
+                89.66753537485135,
+                -28.038533247388433,
+                -28.038533247388433,
+                -28.038533247388433,
+                11.93218541583633,
+                11.93218541583633,
+                11.93218541583633
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "operating_cash_flow_ttm",
+            "label": "Flux d'exploitation, 12 mois",
+            "description": "Flux de trésorerie d'exploitation, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                10149273000.0,
+                10149273000.0,
+                10149273000.0,
+                12650279000.0,
+                12650279000.0,
+                12650279000.0,
+                11970833000.0,
+                11970833000.0,
+                11970833000.0,
+                12307938000.0,
+                12307938000.0,
+                12307938000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "capex",
+            "label": "Investissements",
+            "description": "Investissements (capex), dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                239335000.0,
+                239335000.0,
+                239335000.0,
+                196130000.0,
+                196130000.0,
+                196130000.0,
+                218644000.0,
+                218644000.0,
+                218644000.0,
+                278766000.0,
+                278766000.0,
+                278766000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "capex_yoy",
+            "label": "Investissements, sur un an",
+            "description": "Investissements (capex), variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                50.83441521610346,
+                50.83441521610346,
+                50.83441521610346,
+                52.895686678048286,
+                52.895686678048286,
+                52.895686678048286,
+                40.25620794283112,
+                40.25620794283112,
+                40.25620794283112,
+                69.2373071716074,
+                69.2373071716074,
+                69.2373071716074
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "capex_ttm",
+            "label": "Investissements, 12 mois",
+            "description": "Investissements (capex), cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                688220000.0,
+                688220000.0,
+                688220000.0,
+                756073000.0,
+                756073000.0,
+                756073000.0,
+                818828000.0,
+                818828000.0,
+                818828000.0,
+                932875000.0,
+                932875000.0,
+                932875000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "free_cash_flow",
+            "label": "Free cash flow",
+            "description": "Free cash flow, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                1872307000.0,
+                1872307000.0,
+                1872307000.0,
+                5094075000.0,
+                5094075000.0,
+                5094075000.0,
+                1525168000.0,
+                1525168000.0,
+                1525168000.0,
+                2883513000.0,
+                2883513000.0,
+                2883513000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "free_cash_flow_yoy",
+            "label": "Free cash flow, sur un an",
+            "description": "Free cash flow, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                35.8496466456734,
+                35.8496466456734,
+                35.8496466456734,
+                91.44022259953505,
+                91.44022259953505,
+                91.44022259953505,
+                -32.7340190326321,
+                -32.7340190326321,
+                -32.7340190326321,
+                8.3842049574227,
+                8.3842049574227,
+                8.3842049574227
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "free_cash_flow_ttm",
+            "label": "Free cash flow, 12 mois",
+            "description": "Free cash flow, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                9461053000.0,
+                9461053000.0,
+                9461053000.0,
+                11894206000.0,
+                11894206000.0,
+                11894206000.0,
+                11152005000.0,
+                11152005000.0,
+                11152005000.0,
+                11375063000.0,
+                11375063000.0,
+                11375063000.0
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        },
+        {
+            "key": "operating_margin_ttm",
+            "label": "Marge d'exploitation, 12 mois",
+            "description": "Résultat d'exploitation sur revenu, cumuls sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                29.494704605507252,
+                29.494704605507252,
+                29.494704605507252,
+                29.721909528156882,
+                29.721909528156882,
+                29.721909528156882,
+                29.676018762077028,
+                29.676018762077028,
+                29.676018762077028,
+                31.295837650998653,
+                31.295837650998653,
+                31.295837650998653
+            ],
+            "marks": [
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": true
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T4 2025",
+                    "published_at": "2026-01-23",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T1 2026",
+                    "published_at": "2026-04-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": true
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T2 2026",
+                    "published_at": "2026-07-17",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": false
+                }
+            ]
+        }
+    ],
+    "warnings": []
+}

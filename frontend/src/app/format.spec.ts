@@ -1,4 +1,4 @@
-import { formatValue, groupOf, intensity, isDetail, periodLabel, rangeLabel, unitLabel } from './format';
+import { formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, rangeLabel, unitLabel } from './format';
 
 describe('formatValue', () => {
   it('shows signs on return and spread only, with a real minus', () => {
@@ -42,6 +42,22 @@ describe('fundamentals formats', () => {
     expect(groupOf('volume')).toBe('MARCHÉ');
     expect(['revenue_ttm', 'net_income_yoy', 'operating_margin_ttm'].every(isDetail)).toBe(true);
     expect(['revenue', 'eps_diluted', 'free_cash_flow'].some(isDetail)).toBe(false);
+  });
+});
+
+describe('markTitle', () => {
+  const mark = { label: 'T4 2025', published_at: '2026-01-23', is_new: true };
+
+  it('gives the fiscal period, the filing date and its age at the end of the column', () => {
+    expect(markTitle(mark, '2026-02-28')).toBe('T4 2025 · publié le 2026-01-23 (il y a 36 jours)');
+  });
+
+  it('omits the period without a label and counts a single day in the singular', () => {
+    expect(markTitle({ ...mark, label: null }, '2026-01-24')).toBe('publié le 2026-01-23 (il y a 1 jour)');
+  });
+
+  it('never shows a negative age for a filing published inside the column', () => {
+    expect(markTitle(mark, '2026-01-23')).toBe('T4 2025 · publié le 2026-01-23 (il y a 0 jour)');
   });
 });
 
