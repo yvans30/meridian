@@ -35,7 +35,7 @@ Fondamentaux, livraison 2 faite (API : `usd_total` et `marks` ; écran : groupe 
 `--new-mark`). Preuve du 2026-12-21 sur NFLX réel : les 360 cellules de `/assets/NFLX/matrix` (mensuel, 30 lignes) égalent
 la sortie de `python -m meridian.matrix NFLX` (0 écart, arrondi au centième) ; réponse en 0,29 s. Mesurée directement sur
 l'API (:8000), pas via le proxy `ng serve`. Le rendu n'a pas été regardé dans un navigateur par l'assistant (extension
-Chrome non connectée) : **à vérifier à l'œil** (gras et trait, gris, infobulle, bouton Détails). Ensuite : téléphone (#11),
+Chrome non connectée) : **à vérifier à l'œil** (gras et trait, gris, infobulle, bouton Détails). Macro vide en quotidien : ticket #15 (reporter la dernière valeur connue). Ensuite : téléphone (#11),
 langues (#12), remarques de relecture (#7). Le panneau « Period detail » n'affiche rien sur les fondamentaux : à décider
 après avoir vu la grille.
 
