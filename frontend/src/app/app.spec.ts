@@ -505,6 +505,12 @@ describe('App', () => {
       expect(cells('revenue')[11].getAttribute('title')).toBe('T3 2026 · publié le 2026-10-21 (il y a 61 jours)');
     });
 
+    it('takes today from the local calendar, not from UTC', async () => {
+      vi.setSystemTime(new Date(2026, 11, 22, 0, 30));
+      await open(NFLX_FUNDAMENTALS);
+      expect(cells('revenue')[11].getAttribute('title')).toBe('T3 2026 · publié le 2026-10-21 (il y a 62 jours)');
+    });
+
     it('leaves the period out when the fiscal label is missing', async () => {
       const rowsWithoutLabel = NFLX_FUNDAMENTALS.rows.map((row) =>
         row.key === 'revenue' ? { ...row, marks: row.marks.map((mark) => mark && { ...mark, label: null }) } : row,

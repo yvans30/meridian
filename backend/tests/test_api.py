@@ -46,7 +46,8 @@ def test_the_matrix_comes_by_rows_with_numbers(client, market):
     assert client.get("/assets/zza/matrix?periods=1&until=2025-11-30").json() == {
         "asset": {"ticker": "ZZA", "name": "ZZA", "currency": None}, "granularity": "month",
         "periods": [{"start": "2025-11-01", "end": "2025-11-30", "partial": False}],
-        "rows": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": unit, "values": [value], "marks": []}
+        "rows": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": unit, "values": [value],
+                  "marks": []}
                  for key, label, unit, value in rows],
         "warnings": ["US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"]}
 

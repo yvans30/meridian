@@ -178,9 +178,15 @@ export class MatrixGrid {
     return `${intensity(granularity, value)}-${value >= 0 ? 'up' : 'down'}`;
   }
 
+  private today(): string {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+
   protected title(mark: Mark | undefined, period: MatrixOut['periods'][number]): string | null {
     if (!mark) return null;
-    return markTitle(mark, period.partial ? new Date().toISOString().slice(0, 10) : period.end);
+    return markTitle(mark, period.partial ? this.today() : period.end);
   }
 
   protected cellClass(row: Row, value: number | null, granularity: Granularity, mark?: Mark): string {

@@ -1,8 +1,6 @@
 from datetime import date
 from decimal import Decimal
 
-import pytest
-
 from meridian.timeline.service import build_matrix
 
 TODAY = date(2025, 12, 16)
