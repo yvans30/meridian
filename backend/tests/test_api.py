@@ -46,7 +46,7 @@ def test_the_matrix_comes_by_rows_with_numbers(client, market):
     assert client.get("/assets/zza/matrix?periods=1&until=2025-11-30").json() == {
         "asset": {"ticker": "ZZA", "name": "ZZA", "currency": None}, "granularity": "month",
         "periods": [{"start": "2025-11-01", "end": "2025-11-30", "partial": False}],
-        "rows": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": unit, "values": [value]}
+        "rows": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": unit, "values": [value], "marks": []}
                  for key, label, unit, value in rows],
         "warnings": ["US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"]}
 
@@ -106,8 +106,8 @@ def test_an_unexpected_failure_is_still_a_sentence(monkeypatch):
 
 def test_the_contract_lists_the_allowed_values():
     schemas = app.openapi()["components"]["schemas"]
-    assert schemas["RowOut"]["properties"]["unit"]["enum"] == ["usd", "percent", "points", "shares"]
-    assert schemas["MacroOut"]["properties"]["unit"]["enum"] == ["usd", "percent", "points", "shares"]
+    assert schemas["RowOut"]["properties"]["unit"]["enum"] == ["usd", "usd_total", "percent", "points", "shares"]
+    assert schemas["MacroOut"]["properties"]["unit"]["enum"] == ["usd", "usd_total", "percent", "points", "shares"]
     assert schemas["MatrixOut"]["properties"]["granularity"]["enum"] == ["day", "week", "month", "quarter", "year"]
     assert schemas["AssetOut"]["properties"]["type"]["enum"] == ["STOCK", "ETF"]
 
@@ -116,3 +116,28 @@ def test_each_route_announces_only_the_errors_it_returns():
     paths = app.openapi()["paths"]
     assert sorted(paths["/assets"]["get"]["responses"]) == ["200", "500", "503"]
     assert sorted(paths["/assets/{ticker}/matrix"]["get"]["responses"]) == ["200", "404", "422", "500", "503"]
+
+
+FUNDAMENTAL_UNITS = {"revenue": "usd_total", "revenue_ttm": "usd_total", "capex_ttm": "usd_total", "eps_diluted": "usd",
+                     "eps_diluted_ttm": "usd", "revenue_yoy": "percent", "operating_margin_ttm": "percent"}
+
+
+def test_a_stock_with_facts_returns_22_fundamental_rows_with_marks(client, facts):
+    rows = client.get("/assets/ZZA/matrix?periods=2&until=2025-11-30").json()["rows"]
+    assert len(rows) == 30
+    fundamentals = {row["key"]: row for row in rows[8:]}
+    assert all(len(row["marks"]) == len(row["values"]) for row in fundamentals.values())
+    assert {key: fundamentals[key]["unit"] for key in FUNDAMENTAL_UNITS} == FUNDAMENTAL_UNITS
+    assert fundamentals["revenue"]["marks"][1] == {"label": "T4 2025", "published_at": "2025-11-05", "is_new": True}
+    assert all(row["marks"] == [] for row in rows[:8])
+
+
+def test_a_stock_without_facts_keeps_the_eight_rows_and_empty_marks(client, market):
+    rows = client.get("/assets/ZZA/matrix?periods=1&until=2025-11-30").json()["rows"]
+    assert len(rows) == 8 and all(row["marks"] == [] for row in rows)
+
+
+def test_an_empty_fundamental_cell_has_a_null_mark(client, facts):
+    margin = next(r for r in client.get("/assets/ZZA/matrix?periods=2&until=2025-11-30").json()["rows"]
+                  if r["key"] == "operating_margin_ttm")
+    assert margin["values"][0] is None and margin["marks"][0] is None

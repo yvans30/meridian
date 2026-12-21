@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import psycopg
 import pytest
-from helpers import add_split, add_stock, add_values
+from helpers import add_fact, add_split, add_stock, add_values
 from testcontainers.community.postgres import PostgresContainer
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "db" / "migrations"
@@ -74,3 +74,15 @@ def market(conn, zza):
         ("US_UNEMPLOYMENT", "UNEMPLOYMENT", "2025-09-01", "2025-09-30", "4.4"),
     ]:
         add_values(conn, ticker, metric, start, end, [value])
+
+
+@pytest.fixture
+def facts(conn, market):
+    conn.execute("insert into asset_fiscal_calendar select id, '0930' from assets where ticker = 'ZZA'")
+    for code, quarter, nine_months, year in [("REVENUE", 100, 270, 400), ("EPS_DILUTED", 3, 9, 12),
+                                             ("OPERATING_INCOME", 20, 60, 100)]:
+        add_fact(conn, "ZZA", code, "2025-04-01", "2025-06-30", quarter, "2025-07-25")
+        add_fact(conn, "ZZA", code, "2024-10-01", "2025-06-30", nine_months, "2025-07-25")
+        add_fact(conn, "ZZA", code, "2024-10-01", "2025-09-30", year, "2025-11-05")
+    add_fact(conn, "ZZA", "OPERATING_CASH", "2025-07-01", "2025-09-30", 200, "2025-11-05")
+    add_fact(conn, "ZZA", "CAPEX", "2025-07-01", "2025-09-30", 50, "2025-11-05")

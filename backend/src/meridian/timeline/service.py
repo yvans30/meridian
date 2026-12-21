@@ -46,20 +46,21 @@ ROWS = (
 
 
 FUNDAMENTALS = (
-    ("revenue", "Revenu", "Revenu"), ("net_income", "Résultat net", "Résultat net"),
-    ("eps_diluted", "Résultat par action", "Résultat par action dilué, ajusté des splits"),
-    ("operating_income", "Résultat d'exploitation", "Résultat d'exploitation"),
-    ("operating_cash_flow", "Flux d'exploitation", "Flux de trésorerie d'exploitation"),
-    ("capex", "Investissements", "Investissements (capex)"), ("free_cash_flow", "Free cash flow", "Free cash flow"),
+    ("revenue", "Revenu", "Revenu", "usd_total"), ("net_income", "Résultat net", "Résultat net", "usd_total"),
+    ("eps_diluted", "Résultat par action", "Résultat par action dilué, ajusté des splits", "usd"),
+    ("operating_income", "Résultat d'exploitation", "Résultat d'exploitation", "usd_total"),
+    ("operating_cash_flow", "Flux d'exploitation", "Flux de trésorerie d'exploitation", "usd_total"),
+    ("capex", "Investissements", "Investissements (capex)", "usd_total"),
+    ("free_cash_flow", "Free cash flow", "Free cash flow", "usd_total"),
 )
 WHEN = "tel que déposé auprès de la SEC, connu à la fin de la période"
 FUNDAMENTAL_ROWS = tuple(
     Row(key + suffix, label + shown, unit, f"{what}{detail} {WHEN}.")
-    for key, label, what in FUNDAMENTALS
+    for key, label, what, amount in FUNDAMENTALS
     for suffix, shown, unit, detail in (
-        ("", "", "usd", ", dernier trimestre,"),
+        ("", "", amount, ", dernier trimestre,"),
         ("_yoy", ", sur un an", "percent", ", variation du trimestre sur un an,"),
-        ("_ttm", ", 12 mois", "usd", ", cumul sur 12 mois,"))
+        ("_ttm", ", 12 mois", amount, ", cumul sur 12 mois,"))
 ) + (Row("operating_margin_ttm", "Marge d'exploitation, 12 mois", "percent",
          f"Résultat d'exploitation sur revenu, cumuls sur 12 mois, {WHEN}."),)
 

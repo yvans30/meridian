@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-Unit = Literal["usd", "percent", "points", "shares"]
+Unit = Literal["usd", "usd_total", "percent", "points", "shares"]
 Granularity = Literal["day", "week", "month", "quarter", "year"]
 UNIT_HELP = "percent and points are in percentage points: 20.0 means 20 %"
 
@@ -31,12 +31,19 @@ class PeriodOut(BaseModel):
     partial: bool
 
 
+class CellMarkOut(BaseModel):
+    label: str | None
+    published_at: date
+    is_new: bool
+
+
 class RowOut(BaseModel):
     key: str
     label: str
     description: str
     unit: Unit = Field(description=UNIT_HELP)
     values: list[float | None]
+    marks: list[CellMarkOut | None] = []
 
 
 class MatrixOut(BaseModel):

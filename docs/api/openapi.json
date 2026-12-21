@@ -335,6 +335,37 @@
         ],
         "title": "AssetRef"
       },
+      "CellMarkOut": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Published At"
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "published_at",
+          "is_new"
+        ],
+        "title": "CellMarkOut"
+      },
       "ErrorOut": {
         "properties": {
           "detail": {
@@ -366,6 +397,7 @@
             "type": "string",
             "enum": [
               "usd",
+              "usd_total",
               "percent",
               "points",
               "shares"
@@ -498,6 +530,7 @@
             "type": "string",
             "enum": [
               "usd",
+              "usd_total",
               "percent",
               "points",
               "shares"
@@ -518,6 +551,21 @@
             },
             "type": "array",
             "title": "Values"
+          },
+          "marks": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CellMarkOut"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Marks",
+            "default": []
           }
         },
         "type": "object",

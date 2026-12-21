@@ -92,6 +92,18 @@ export interface components {
             /** Currency */
             currency: string | null;
         };
+        /** CellMarkOut */
+        CellMarkOut: {
+            /** Label */
+            label: string | null;
+            /**
+             * Published At
+             * Format: date
+             */
+            published_at: string;
+            /** Is New */
+            is_new: boolean;
+        };
         /** ErrorOut */
         ErrorOut: {
             /** Detail */
@@ -110,7 +122,7 @@ export interface components {
              * @description percent and points are in percentage points: 20.0 means 20 %
              * @enum {string}
              */
-            unit: "usd" | "percent" | "points" | "shares";
+            unit: "usd" | "usd_total" | "percent" | "points" | "shares";
             /** Before */
             before: number | null;
             /** After */
@@ -159,9 +171,14 @@ export interface components {
              * @description percent and points are in percentage points: 20.0 means 20 %
              * @enum {string}
              */
-            unit: "usd" | "percent" | "points" | "shares";
+            unit: "usd" | "usd_total" | "percent" | "points" | "shares";
             /** Values */
             values: (number | null)[];
+            /**
+             * Marks
+             * @default []
+             */
+            marks: (components["schemas"]["CellMarkOut"] | null)[];
         };
         /** SummaryOut */
         SummaryOut: {

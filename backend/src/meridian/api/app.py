@@ -83,7 +83,7 @@ def matrix(
     ticker: str, conn: Conn, today: Today, granularity: Granularity = "month",
     periods: Annotated[int, Query(ge=1, le=10000)] = 12, until: IsoDate | None = None,
 ):
-    built = build_matrix(conn, ticker, granularity, periods, until, today)
+    built = build_matrix(conn, ticker, granularity, periods, until, today, with_fundamentals=True)
     content = built.model_dump(exclude={"ticker"})
     return {"asset": asset_ref(conn, built.ticker), **content}
 
