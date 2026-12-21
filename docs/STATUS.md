@@ -31,7 +31,7 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 ## Prochaine action
 
-Fondamentaux, livraison 2 : exposer les lignes `fund_*` et leurs `marks` dans l'API, puis l'écran (valeur nouvelle en gras, reportée en grise, âge en infobulle). Relecture finale de la livraison 1 à faire avant. Ensuite : téléphone (#11), langues (#12), remarques de relecture (#7).
+Fondamentaux, livraison 2 : la spec est approuvée et commitée (`docs/superpowers/specs/2026-12-21-fundamentals-screen-design.md`) ; la relecture finale de la livraison 1 est faite et corrigée. Reste à écrire le plan (skill writing-plans), puis exécuter : API (`usd_total`, `marks`), écran (groupe « FONDAMENTAUX », bouton Détails, jeton `--new-mark`). Ensuite : téléphone (#11), langues (#12), remarques de relecture (#7).
 
 Limite connue (choix de l'utilisateur, option 1) : à dépôt égal, `RevenueFromContract…` passe avant `Revenues` ; une société qui publie les deux avec des périmètres différents pourrait avoir un trimestre dérivé faux. Non vérifié sur une société réelle.
 
