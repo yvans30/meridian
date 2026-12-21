@@ -299,3 +299,17 @@ _2026-12-20 · statut : active_
 - **Compromis :** mesuré sur 32 sociétés, 28 ont les six chiffres (NVAX n'a plus d'investissements depuis 2022) ; XOM,
   PFE et BBW n'ont pas de résultat d'exploitation et JPM, une banque, n'a pas non plus les investissements. Un
   changement de la liste de concepts demande de supprimer les observations d'une société avant de la recharger.
+
+## D33 — Fondamentaux à l'écran : `usd_total`, `marks` parallèle, 7 lignes visibles
+_2026-12-21 · statut : active_
+
+- **Décision :** l'API gagne l'unité `usd_total` (montants d'entreprise en dollars ; l'écran affiche des millions) et un
+  champ `marks` parallèle à `values` (étiquette fiscale, date de dépôt, `is_new`). L'écran montre 7 lignes de
+  fondamentaux et replie les 15 autres derrière « Détails » (état gardé dans `localStorage`). Une valeur nouvelle est en
+  gras avec un trait (`--new-mark`), une valeur reportée en gris.
+- **Raison (utilisateur) :** 22 lignes repoussent la macro hors de l'écran ; l'unité fait partie du contrat, comme
+  `shares` pour le volume ; `values` reste inchangé pour l'existant.
+- **Alternatives écartées :** 22 lignes toujours visibles ; l'API qui divise par un million ; `values` en liste d'objets.
+- **Compromis :** la date affichée est celle du dépôt auprès de la SEC, pas celle du communiqué (1 à 3 jours plus tôt) :
+  la note de l'écran le dit. Une action sans fondamentaux n'a pas de groupe, sans message.
+

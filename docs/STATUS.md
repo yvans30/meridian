@@ -1,10 +1,10 @@
 # État du projet
 
-_Dernière mise à jour : 2026-12-20_
+_Dernière mise à jour : 2026-12-21_
 
 ## Phase actuelle
 
-**Sous-projets 1 à 3 livrés sur `main`. Sous-projet 4 (front matrice) : livraisons 1 (la grille, #8) et 2 (sélection et détail de la période, #10) faites. Restent le téléphone (#11) et le français/anglais (#12). Fondamentaux US (#13) : livraison 1 faite (ingestion EDGAR, 22 lignes SQL, commande `meridian.matrix`) ; livraison 2 (API et écran) à faire.**
+**Sous-projets 1 à 3 livrés sur `main`. Sous-projet 4 (front matrice) : livraisons 1 (la grille, #8) et 2 (sélection et détail de la période, #10) faites. Restent le téléphone (#11) et le français/anglais (#12). Fondamentaux US (#13) : livraison 1 faite (ingestion EDGAR, 22 lignes SQL, commande `meridian.matrix`) ; livraison 2 (API et écran) faite.**
 
 Fondamentaux, preuve sur NFLX réel (2026-12-20) : 714 faits chargés, rejeu = 0 inséré ; T3 2025 de 11 510,31 M$ nouveau en octobre 2025, T4 de 12 050,76 M$ nouveau en janvier 2026, pas de T4 en décembre, BPA T1 2025 à 0,66 $ après le split. Temps : 0,9 s en mensuel (9 colonnes), 8,8 s en quotidien (500 colonnes), à surveiller pour l'API. Le premier appel après l'ingestion a dépassé 120 s, sans doute faute de statistiques de table (non prouvé).
 
@@ -31,7 +31,13 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 
 ## Prochaine action
 
-Fondamentaux, livraison 2 : la spec est approuvée et commitée (`docs/superpowers/specs/2026-12-21-fundamentals-screen-design.md`) ; la relecture finale de la livraison 1 est faite et corrigée. Reste à écrire le plan (skill writing-plans), puis exécuter : API (`usd_total`, `marks`), écran (groupe « FONDAMENTAUX », bouton Détails, jeton `--new-mark`). Ensuite : téléphone (#11), langues (#12), remarques de relecture (#7).
+Fondamentaux, livraison 2 faite (API : `usd_total` et `marks` ; écran : groupe « FONDAMENTAUX », bouton Détails, jeton
+`--new-mark`). Preuve du 2026-12-21 sur NFLX réel : les 360 cellules de `/assets/NFLX/matrix` (mensuel, 30 lignes) égalent
+la sortie de `python -m meridian.matrix NFLX` (0 écart, arrondi au centième) ; réponse en 0,29 s. Mesurée directement sur
+l'API (:8000), pas via le proxy `ng serve`. Le rendu n'a pas été regardé dans un navigateur par l'assistant (extension
+Chrome non connectée) : **à vérifier à l'œil** (gras et trait, gris, infobulle, bouton Détails). Ensuite : téléphone (#11),
+langues (#12), remarques de relecture (#7). Le panneau « Period detail » n'affiche rien sur les fondamentaux : à décider
+après avoir vu la grille.
 
 Limite connue (choix de l'utilisateur, option 1) : à dépôt égal, `RevenueFromContract…` passe avant `Revenues` ; une société qui publie les deux avec des périmètres différents pourrait avoir un trimestre dérivé faux. Non vérifié sur une société réelle.
 
