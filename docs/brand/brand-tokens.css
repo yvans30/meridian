@@ -1,12 +1,11 @@
-/* Nouveaux tokens de marque. Ne redéfinit aucun token existant de frontend/src/styles/theme.css. */
+/* Nouveaux tokens de marque. Remplace seulement --warn-ink de frontend/src/styles/theme.css. */
 :root[data-theme='dark'] {
   --panel-raised: #181c22;
   --line-strong: #5f6877;
   --faint: #4d5562;
   --focus-ring: #b4a5ff;
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px #232830;
-  --brand: #5ad1b4;
-  --on-brand: #0a0c0f;
+  --warn-ink: #eadf5c;
 }
 
 :root[data-theme='light'] {
@@ -15,19 +14,19 @@
   --faint: #9aa3b0;
   --focus-ring: #6d4fd6;
   --shadow-pop: 0 8px 24px rgba(20, 24, 30, 0.12), 0 0 0 1px #e1e4e9;
-  --brand: #0b6b5f;
-  --on-brand: #ffffff;
+  --warn-ink: #585000;
 }
 
 :root {
   --text-2xs: 0.6875rem;
-  --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-base: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.75rem;
   --text-display: 2.5rem;
+  --row-h: 32px;
+  --row-h-compact: 28px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

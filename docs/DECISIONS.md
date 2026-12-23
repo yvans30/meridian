@@ -355,3 +355,22 @@ _2026-12-23 · statut : active · modifie D33 pour la granularité année_
 - **Compromis :** le cumul sur 12 mois peut encore être pris pour l'exercice ; un seul état Détails pour toutes les
   granularités.
 
+
+## D37 — Logo : piste A (colonnes de cellules et ligne méridienne)
+_2026-12-23 · statut : active · ticket #14_
+
+- **Décision :** le symbole est la piste A : deux colonnes de trois cellules arrondies séparées par une ligne verticale
+  violette qui dépasse. Cellules en gris `--muted` (opaques, plus de transparence), ligne en violet de sélection.
+  Logotype Geist 500 vectorisé. Fichiers dans `docs/brand/logo/final/`.
+- **Raison :** choix de l'utilisateur, après comparaison avec les pistes B, C, N1 à N5, E1 et E2. A est la plus fidèle
+  au produit (une matrice coupée à une date). Plusieurs avis indépendants (web designer, psychologie cognitive) la
+  jugeaient moins mémorable que d'autres pistes ; l'utilisateur l'assume.
+- **Alternatives écartées :** C (M avec une barre, manque de personnalité), E1-3 et e2-2 (arches, plus mémorables mais
+  le lien avec la ligne méridienne s'affaiblit), N1 (le décalage se lit comme une baisse).
+- **Décisions liées (validées par l'utilisateur) :** pas de couleur de marque, la ligne reste en violet de sélection
+  (`--brand` supprimé) ; signature « Tout, au même instant. », « Lire un actif à sa date. » en descriptif ;
+  `--warn-ink` déplacé à 55° pour le séparer de `--down-ink` (28°), échelle sans 12 px, lignes de matrice à 32 px
+  (28 px en compact), deux graisses, base 14 px.
+- **Compromis :** risque d'icône « colonnes » générique ; le logo partage sa couleur avec la sélection, donc jamais sur
+  la heatmap ni accolé à un élément sélectionné. Le front n'est pas modifié : les nouveaux tokens et `--warn-ink` sont
+  à brancher dans un ticket à part.

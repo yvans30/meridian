@@ -15,6 +15,7 @@ Preuve sur données réelles faite le 2026-12-10 : 4188 vintages du PIB chargés
 - [x] Spec de départ lue (`docs/reference/financial-timeline-research.md`)
 - [x] Maquette retenue : direction A « Financial OS » (`docs/reference/design-canvas.md`)
 - [x] Nom choisi : **Meridian**
+- [x] Identité de marque (#14) : logo piste A, charte visuelle, voix, signature ; fichiers dans `docs/brand/`, décision D37. Reste à brancher dans le front (tokens, favicon) : ticket à ouvrir
 - [x] Cadrage : plan C (pour soi d'abord, frontières propres ensuite)
 - [x] Critère de stack : choisie sur le besoin, pas sur la familiarité
 - [x] Sources de données : gratuit d'abord, derrière des interfaces par type (`ObservationProvider`, `PriceProvider`, `CorporateActionProvider` et `AssetDirectory`)

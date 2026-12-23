@@ -151,7 +151,7 @@ Contraintes : pas de promesse de performance, pas de métaphore boursière, pas 
 | 7 | Voir sans être conseillé. | See, without being advised. | Affirme la règle absolue. Défensive, formulée par la négative, et elle donne envie de se demander pourquoi on parle de conseil. À réserver à une page « Principes ». |
 | 8 | Situez l'actif. | Place the asset. | Courte, fidèle à la ligne de référence. Impérative : le ton « ordre » est à l'opposé de la voix calme, et « situer » reste flou. |
 
-**Recommandation.** Signature principale : **n° 2, « Lire un actif à sa date. » / "Read an asset at its date."** Elle est factuelle, elle suit le mode « on lit, on ne décide pas », elle fonctionne dans les deux langues et ne promet aucun résultat. Si on veut une version plus chaleureuse pour la page d'accueil : **n° 1, « Tout, au même instant. »**. Le n° 7 sert de ligne de principe, pas de slogan.
+**Recommandation.** Signature principale : **n° 1, « Tout, au même instant. » / "Everything, at the same moment."** C'est la vraie promesse du produit (voir l'actif et son contexte à la fois). Le web designer l'a préférée à la n° 2, jugée ambiguë et dont l'anglais est peu idiomatique. **« Lire un actif à sa date. »** (n° 2) reste comme descriptif, par exemple en sous-titre ou dans la description du dépôt. Le n° 7 sert de ligne de principe, pas de slogan.
 
 ## 5. Microcopy
 
