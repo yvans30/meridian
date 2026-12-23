@@ -26,46 +26,66 @@ class Row(NamedTuple):
 
 
 ROWS = (
-    Row("close", "Clôture ajustée", "usd", "Dernière clôture de la période, ajustée des splits."),
+    Row("close", "Clôture ajustée", "usd",
+        "Dernier cours de clôture de la période, corrigé des splits pour rester comparable dans le temps : après un "
+        "split de 10 pour 1, les anciens cours sont divisés par 10."),
     Row("return", "Rendement", "percent",
-        "Variation de la clôture ajustée par rapport à la dernière clôture avant la période."),
+        "Variation du cours en % entre la dernière clôture avant la période et la dernière clôture de la période, "
+        "splits compris."),
     Row("spread", "Écart au S&P 500", "points",
-        "Rendement de l'actif moins celui de SPY, le fonds qui réplique le S&P 500, sur les mêmes séances, "
-        "en points de pourcentage."),
+        "Rendement de l'action moins celui du marché américain (SPY, le fonds qui réplique le S&P 500) sur les mêmes "
+        "séances, en points de % : -5 veut dire 5 points de moins que le marché."),
     Row("volume", "Volume ajusté", "shares",
-        "Nombre de titres échangés sur la période, ajusté des splits, en millions."),
+        "Nombre d'actions échangées sur la période, en millions, corrigé des splits pour rester comparable."),
     Row("fed_funds", "Taux Fed", "percent",
-        "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période." + DAILY,
-        "US_FED_FUNDS"),
+        "Taux auquel les banques américaines se prêtent au jour le jour, piloté par la Réserve fédérale : moyenne des "
+        "mois de la période." + DAILY, "US_FED_FUNDS"),
     Row("us10y", "Taux 10 ans", "percent",
-        "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
-        "US10Y", daily=True),
+        "Taux auquel l'État américain emprunte pour 10 ans, référence des taux longs : dernière valeur quotidienne de "
+        "la période.", "US10Y", daily=True),
     Row("inflation", "Inflation sur un an", "percent",
-        "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période." + DAILY,
-        "US_CPI_NSA"),
+        "Hausse des prix à la consommation aux États-Unis sur un an (indice CPI non désaisonnalisé), au dernier mois "
+        "mesuré de la période : 3 veut dire des prix 3 % plus hauts qu'un an avant." + DAILY, "US_CPI_NSA"),
     Row("unemployment", "Chômage", "percent",
-        "Taux de chômage américain, dernier mois connu de la période." + DAILY, "US_UNEMPLOYMENT"),
+        "Part de la population active américaine qui cherche un emploi sans en avoir, au dernier mois mesuré de la "
+        "période." + DAILY, "US_UNEMPLOYMENT"),
 )
 
 
 FUNDAMENTALS = (
-    ("revenue", "Revenu", "Revenu", "usd_total"), ("net_income", "Résultat net", "Résultat net", "usd_total"),
-    ("eps_diluted", "Résultat par action", "Résultat par action dilué, ajusté des splits", "usd"),
-    ("operating_income", "Résultat d'exploitation", "Résultat d'exploitation", "usd_total"),
-    ("operating_cash_flow", "Flux d'exploitation", "Flux de trésorerie d'exploitation", "usd_total"),
-    ("capex", "Investissements", "Investissements (capex)", "usd_total"),
-    ("free_cash_flow", "Free cash flow", "Free cash flow", "usd_total"),
+    ("revenue", "Revenu", "usd_total",
+     "Chiffre d'affaires : l'argent facturé aux clients pour les produits et services vendus, avant toute dépense."),
+    ("net_income", "Résultat net", "usd_total",
+     "Ce qui reste du chiffre d'affaires une fois payées toutes les charges, intérêts et impôts compris ; négatif en "
+     "cas de perte, parfois à cause d'un élément ponctuel."),
+    ("eps_diluted", "Résultat par action", "usd",
+     "Résultat net divisé par le nombre d'actions, en comptant celles qui peuvent encore être créées (options, "
+     "obligations convertibles), corrigé des splits. Les sociétés ne publient pas le 4e trimestre seul : il garde le "
+     "3e jusqu'au trimestre suivant."),
+    ("operating_income", "Résultat d'exploitation", "usd_total",
+     "Ce que rapporte l'activité elle-même : chiffre d'affaires moins les coûts de fonctionnement, avant intérêts, "
+     "impôts et éléments financiers."),
+    ("operating_cash_flow", "Flux d'exploitation", "usd_total",
+     "Argent réellement entré en caisse grâce à l'activité ; il diffère du résultat à cause des délais de paiement et "
+     "des charges sans sortie d'argent."),
+    ("capex", "Investissements", "usd_total",
+     "Capex : argent dépensé pour acheter ou améliorer des biens durables (bâtiments, serveurs, machines)."),
+    ("free_cash_flow", "Free cash flow", "usd_total",
+     "Flux de trésorerie disponible : flux d'exploitation moins investissements, l'argent qui reste pour rembourser "
+     "des dettes, racheter des actions ou verser des dividendes."),
 )
-WHEN = "tel que déposé auprès de la SEC, connu à la fin de la période"
+WHEN = ("Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin "
+        "(gras le jour du dépôt, gris ensuite).")
 FUNDAMENTAL_ROWS = tuple(
-    Row(key + suffix, label + shown, unit, f"{what}{detail} {WHEN}.")
-    for key, label, what, amount in FUNDAMENTALS
+    Row(key + suffix, label + shown, unit, f"{what} {detail} {WHEN}")
+    for key, label, amount, what in FUNDAMENTALS
     for suffix, shown, unit, detail in (
-        ("", "", amount, ", dernier trimestre,"),
-        ("_yoy", ", sur un an", "percent", ", variation du trimestre sur un an,"),
-        ("_ttm", ", 12 mois", amount, ", cumul sur 12 mois,"))
+        ("", "", amount, "Chiffre du dernier trimestre."),
+        ("_yoy", ", sur un an", "percent", "Variation en % par rapport au même trimestre un an plus tôt."),
+        ("_ttm", ", 12 mois", amount, "Cumul des 4 derniers trimestres (12 mois glissants)."))
 ) + (Row("operating_margin_ttm", "Marge d'exploitation, 12 mois", "percent",
-         f"Résultat d'exploitation sur revenu, cumuls sur 12 mois, {WHEN}."),)
+         "Part du chiffre d'affaires qui reste en résultat d'exploitation, sur les 12 derniers mois : 30 veut dire "
+         f"30 $ de résultat pour 100 $ de ventes. {WHEN}"),)
 
 
 def build_matrix(

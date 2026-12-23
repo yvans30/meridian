@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from meridian.api.app import app, get_conn, get_today
+from meridian.timeline.service import ROWS
 
 
 @pytest.fixture
@@ -21,20 +22,7 @@ def test_assets_lists_what_has_prices(client, market):
          "last_session": "2025-11-28"} for ticker, first in [("SPY", "2025-10-31"), ("ZZA", "2025-10-30")]]
 
 
-DAILY = " En vue jour et semaine : dernière valeur déjà publiée à la fin de la colonne."
-DESCRIPTIONS = {
-    "close": "Dernière clôture de la période, ajustée des splits.",
-    "return": "Variation de la clôture ajustée par rapport à la dernière clôture avant la période.",
-    "spread": "Rendement de l'actif moins celui de SPY, le fonds qui réplique le S&P 500, sur les mêmes séances, "
-              "en points de pourcentage.",
-    "volume": "Nombre de titres échangés sur la période, ajusté des splits, en millions.",
-    "fed_funds": "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période."
-                 + DAILY,
-    "us10y": "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
-    "inflation": "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période."
-                 + DAILY,
-    "unemployment": "Taux de chômage américain, dernier mois connu de la période." + DAILY,
-}
+DESCRIPTIONS = {row.key: row.description for row in ROWS}
 
 
 def test_no_asset_is_an_empty_list(client):
@@ -145,3 +133,13 @@ def test_an_empty_fundamental_cell_has_a_null_mark(client, facts):
     margin = next(r for r in client.get("/assets/ZZA/matrix?periods=2&until=2025-11-30").json()["rows"]
                   if r["key"] == "operating_margin_ttm")
     assert margin["values"][0] is None and margin["marks"][0] is None
+
+
+def test_descriptions_explain_without_repeating_the_label(client, facts):
+    rows = client.get("/assets/ZZA/matrix?periods=2&until=2025-11-30").json()["rows"]
+    assert len(rows) == 30
+    for row in rows:
+        description = row["description"].lower()
+        assert "connu à la fin de la période" not in description, row["key"]
+        assert len(description) > len(row["label"]) + 40, row["key"]
+        assert not {"bon", "mauvais", "élevé", "faible"} & set(description.replace(",", " ").split()), row["key"]
