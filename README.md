@@ -66,3 +66,20 @@ backend/.venv/bin/python -m meridian.api      # un terminal : l'API sur 127.0.0.
 cd frontend && npm install && npm start       # un autre : http://localhost:4200, relaie /api vers l'API
 npm test                                       # depuis frontend/
 ```
+
+## Déploiement (Docker)
+
+Tout dans des conteneurs : PostgreSQL, migrations dbmate, API, écran servi par nginx (qui relaie `/api` vers l'API).
+
+```bash
+cp deploy/.env.example deploy/.env    # mot de passe de la base, port de l'écran (8080 par défaut)
+cp .env.example .env                  # clés FRED et Massive, SEC_USER_AGENT : lues par le rafraîchissement
+cd deploy && docker compose up -d --build            # http://localhost:8080
+docker compose run --rm jobs python -m meridian.market add NFLX   # suivre une action (SPY sert de référence)
+docker compose run --rm jobs                         # cours, séries macro et fondamentaux de toutes les actions
+```
+
+Rafraîchissement quotidien par cron sur l'hôte, par exemple après la clôture américaine :
+`30 23 * * 1-5 cd /chemin/meridian/deploy && docker compose run --rm jobs`.
+
+L'écran n'est exposé que sur `127.0.0.1` : il n'y a pas d'authentification, ne pas l'ouvrir sur Internet tel quel.

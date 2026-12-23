@@ -328,3 +328,18 @@ _2026-12-23 · statut : active · révise une règle du moteur d'agrégation_
   connue, voir les questions ouvertes. L'inflation reste vide quand le mois de base manque (octobre 2025 absent de la
   base : 21 jours vides sur 500 pour NFLX).
 
+## D35 — Déploiement : compose à part, nginx devant l'API, rafraîchissement en tâche
+_2026-12-23 · statut : active_
+
+- **Décision :** `deploy/compose.yaml` (distinct du compose de développement) : `db` (PostgreSQL 16, sans port publié),
+  `migrate` (dbmate `--wait up`, une fois), `api` (image Python, uvicorn), `web` (Angular compilé, nginx, relaie `/api/`
+  vers l'API, publié sur `127.0.0.1:8080`), `jobs` (profil à part, `python -m meridian.refresh` : cours, 4 séries macro
+  des lignes, fondamentaux des actions suivies). Mot de passe de la base dans `deploy/.env`, clés dans `.env`.
+- **Raison :** l'utilisateur veut un produit lançable d'un bloc ; même chemin `/api` qu'en développement (proxy), donc
+  aucun changement de l'écran ; rafraîchissement explicite, déclenché par cron sur l'hôte, sans ordonnanceur à maintenir.
+- **Alternatives écartées :** API servant aussi les fichiers de l'écran (mélange) ; ordonnanceur dans un conteneur
+  (cron, APScheduler) ; exposition publique (pas d'authentification).
+- **Compromis :** vérifié le 2026-12-23 sur base vide : migrations, SPY et NFLX ajoutés, rafraîchissement complet en 20 s,
+  matrice de NFLX identique à celle de l'environnement de développement. Pas de HTTPS ni d'authentification : réservé à
+  un usage local.
+
