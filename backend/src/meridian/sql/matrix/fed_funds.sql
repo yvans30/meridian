@@ -3,8 +3,15 @@ with series as materialized (
   join assets a on a.id = l.asset_id join metrics m on m.id = l.metric_id
   where a.ticker = 'US_FED_FUNDS' and m.code = 'FED_FUNDS'
 )
-select p.period_start, avg(s.value)
+select p.period_start, coalesce(average.value, known.value), to_char(known.period_end, 'YYYY-MM'), known.published_on,
+       known.published_on between p.period_start and p.period_end
 from matrix_periods(%(asset_id)s, %(granularity)s, %(count)s, %(until)s, %(today)s) p
-left join series s on %(granularity)s not in ('day', 'week') and s.period_end between p.period_start and p.period_end
-group by p.period_start
+left join lateral (
+  select avg(value) as value from series where %(granularity)s not in ('day', 'week')
+    and period_end between p.period_start and p.period_end
+) average on true
+left join lateral (
+  select * from macro_latest_known('US_FED_FUNDS', 'FED_FUNDS', least(p.period_end, %(today)s::date))
+  where %(granularity)s in ('day', 'week')
+) known on true
 order by p.period_start;

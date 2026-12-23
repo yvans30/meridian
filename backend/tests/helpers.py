@@ -57,3 +57,14 @@ def add_fact(conn, ticker, code, start, end, value, published):
         [start, end, ticker, code]).fetchone()[0]
     published_at = datetime.fromisoformat(published).replace(tzinfo=UTC)
     conn.execute(VINTAGE_SQL, [observation_id, value, published_at, "source", 0])
+
+
+def add_vintages(conn, ticker, metric_code, period_start, period_end, vintages):
+    observation_id = conn.execute(
+        "insert into observations (asset_id, metric_id, source_id, period_start, period_end) "
+        "select a.id, m.id, s.id, %s, %s from assets a, metrics m, sources s "
+        "where a.ticker = %s and m.code = %s and s.provider = 'fred' returning id",
+        [period_start, period_end, ticker, metric_code]).fetchone()[0]
+    for revision, (value, published) in enumerate(vintages):
+        published_at = datetime.fromisoformat(published).replace(tzinfo=UTC)
+        conn.execute(VINTAGE_SQL, [observation_id, value, published_at, "source", revision])

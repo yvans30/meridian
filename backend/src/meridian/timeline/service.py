@@ -78,12 +78,9 @@ def build_matrix(
             "select * from matrix_periods(%(asset_id)s, %(granularity)s, %(count)s, %(until)s, %(today)s)", params))
     if not periods:
         raise NoPrices(f"no prices for {ticker} up to {until}")
-    rows = tuple(
-        MatrixRow(key=row.key, label=row.label, description=row.description, unit=row.unit,
-                  values=_values(conn, row.key, periods, params))
-        for row in ROWS)
+    rows = tuple(_row(conn, row, row.key, periods, params, marked_only=True) for row in ROWS)
     if with_fundamentals and _has_fundamentals(conn, asset_id):
-        rows += tuple(_fundamental_row(conn, row, periods, params) for row in FUNDAMENTAL_ROWS)
+        rows += tuple(_row(conn, row, f"fund_{row.key}", periods, params) for row in FUNDAMENTAL_ROWS)
     return Matrix(ticker=ticker, granularity=granularity, periods=periods, rows=rows,
                   warnings=_warnings(conn, rows, params["benchmark_id"], periods, granularity, today))
 
@@ -102,27 +99,24 @@ def tracked_asset_id(conn: psycopg.Connection, ticker: str) -> int:
     return asset_id
 
 
-def _values(conn: psycopg.Connection, key: str, periods: tuple[MatrixPeriod, ...], params: dict) -> tuple:
-    by_period = dict(conn.execute(load_sql(f"matrix/{key}"), params).fetchall())
-    return tuple(by_period.get(period.start) for period in periods)
-
-
 def _has_fundamentals(conn: psycopg.Connection, asset_id: int) -> bool:
     return conn.execute(
         "select exists (select 1 from observations o join metrics m on m.id = o.metric_id "
         "where o.asset_id = %s and m.category = 'Fundamentals')", [asset_id]).fetchone()[0]
 
 
-def _fundamental_row(
-    conn: psycopg.Connection, row: Row, periods: tuple[MatrixPeriod, ...], params: dict
+def _row(
+    conn: psycopg.Connection, row: Row, sql: str, periods: tuple[MatrixPeriod, ...], params: dict,
+    marked_only: bool = False,
 ) -> MatrixRow:
-    found = {start: rest for start, *rest in conn.execute(load_sql(f"matrix/fund_{row.key}"), params).fetchall()}
+    found = {start: rest for start, *rest in conn.execute(load_sql(f"matrix/{sql}"), params).fetchall()}
     cells = [found.get(period.start) for period in periods]
-    return MatrixRow(
-        key=row.key, label=row.label, description=row.description, unit=row.unit,
-        values=tuple(cell[0] if cell else None for cell in cells),
-        marks=tuple(CellMark(label=cell[1], published_at=cell[2], is_new=cell[3]) if cell and cell[0] is not None
-                    else None for cell in cells))
+    marks = tuple(CellMark(label=cell[1], published_at=cell[2], is_new=cell[3])
+                  if cell and cell[0] is not None and len(cell) > 1 and cell[2] is not None else None for cell in cells)
+    if marked_only and not any(marks):
+        marks = ()
+    return MatrixRow(key=row.key, label=row.label, description=row.description, unit=row.unit,
+                     values=tuple(cell[0] if cell else None for cell in cells), marks=marks)
 
 
 def _warnings(
