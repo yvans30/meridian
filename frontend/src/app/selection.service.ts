@@ -11,6 +11,7 @@ interface Selection {
   context: string;
   anchor: number;
   current: number;
+  picking?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -48,6 +49,16 @@ export class SelectionService {
   extend(index: number): void {
     if (!this.dragging()) return;
     this.selection.update((selection) => selection && { ...selection, current: index });
+  }
+
+  // Without a mouse to drag, a first pick sets the start and a second one the end.
+  pick(index: number): void {
+    const selection = this.selection();
+    if (selection?.picking && selection.context === this.context()) {
+      this.selection.set({ ...selection, current: index, picking: false });
+    } else {
+      this.selection.set({ context: this.context(), anchor: index, current: index, picking: true });
+    }
   }
 
   end(): void {

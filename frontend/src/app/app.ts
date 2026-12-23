@@ -37,7 +37,11 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
       <div class="flex flex-col lg:flex-row">
         <div class="min-w-0 flex-1"><app-matrix-grid /></div>
         @if (selection.range() && (!selection.dragging() || summary.state().kind !== 'idle')) {
-          <app-period-panel class="lg:w-96 lg:shrink-0" (closed)="selection.clear()" />
+          <app-period-panel
+            class="fixed inset-x-0 bottom-0 z-30 max-h-[60vh] overflow-y-auto shadow-lg lg:static lg:z-auto
+              lg:max-h-none lg:w-96 lg:shrink-0 lg:overflow-visible lg:shadow-none"
+            (closed)="selection.clear()"
+          />
         }
       </div>
     }

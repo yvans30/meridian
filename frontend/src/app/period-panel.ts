@@ -7,7 +7,7 @@ import { SummaryService } from './summary.service';
 @Component({
   selector: 'app-period-panel',
   template: `
-    <aside data-panel class="border-line bg-panel p-4 lg:border-l">
+    <aside data-panel class="border-t border-line bg-panel p-4 lg:border-l lg:border-t-0">
       <header class="mb-3 flex items-start justify-between gap-2">
         <div>
           <div class="font-semibold">{{ matrix.ticker() }}</div>

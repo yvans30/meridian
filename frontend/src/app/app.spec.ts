@@ -558,6 +558,69 @@ describe('App', () => {
     });
   });
 
+  describe('touch and keyboard', () => {
+    const SUMMARY_APR = '/api/assets/AAPL/summary?from=2026-04-01&to=2026-04-30';
+    const tap = (index: number, moved = 0) => {
+      const target = header(index);
+      target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: 100 }));
+      const release = { bubbles: true, pointerType: 'touch', clientX: 100 + moved };
+      target.dispatchEvent(new PointerEvent('pointerup', release));
+      fixture.detectChanges();
+    };
+    const enter = (index: number) => {
+      header(index).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+    };
+
+    it('selects a range with a tap on its first column then one on its last', async () => {
+      await open();
+      tap(3);
+      http.expectOne(SUMMARY_APR).flush(SUMMARY);
+      expect(selectedHeaders()).toBe(1);
+      tap(8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      expect(selectedHeaders()).toBe(6);
+    });
+
+    it('starts over on a third tap', async () => {
+      await open();
+      tap(3);
+      http.expectOne(SUMMARY_APR).flush(SUMMARY);
+      tap(8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      tap(3);
+      http.expectOne(SUMMARY_APR).flush(SUMMARY);
+      expect(selectedHeaders()).toBe(1);
+    });
+
+    it('takes a moving finger for a scroll, not a choice', async () => {
+      await open();
+      tap(3, 40);
+      expect(selectedHeaders()).toBe(0);
+    });
+
+    it('lets the keyboard pick the same way, from focusable headers', async () => {
+      await open();
+      expect(header(3).getAttribute('tabindex')).toBe('0');
+      enter(3);
+      http.expectOne(SUMMARY_APR).flush(SUMMARY);
+      enter(8);
+      http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
+      expect(selectedHeaders()).toBe(6);
+    });
+
+    it('slides the panel up from the bottom on a narrow screen', async () => {
+      await open();
+      tap(3);
+      http.expectOne(SUMMARY_APR).flush(SUMMARY);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const host = screen.querySelector('app-period-panel')!;
+      expect(host.classList).toContain('fixed');
+      expect(host.classList).toContain('lg:static');
+    });
+  });
+
   describe('legibility', () => {
     const LEGEND = 'gras : publié dans la colonne · gris : dernier chiffre connu, repris d\'avant · — : aucune donnée';
     const legend = () => screen.querySelector('[data-legend]')?.textContent?.replace(/\s+/g, ' ').trim();

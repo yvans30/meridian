@@ -55,8 +55,13 @@ const HEAT_CLASS: Record<string, string> = {
                     text-muted"
                   [class.select-overlay]="selected(column)"
                   [attr.data-selected]="selected(column) ? '' : null"
+                  tabindex="0"
                   (mousedown)="begin($event, column)"
                   (mouseenter)="enter($event, column)"
+                  (pointerdown)="press($event)"
+                  (pointerup)="tap($event, column)"
+                  (keydown.enter)="choose($event, column)"
+                  (keydown.space)="choose($event, column)"
                 >
                   {{ label(data.granularity, period.start) }}{{ period.partial ? '*' : '' }}
                   @if (period.partial) {
@@ -183,10 +188,41 @@ export class MatrixGrid {
     else this.selection.extend(column);
   }
 
+  private pressedAt: number | null = null;
+
+  protected press(event: PointerEvent): void {
+    if (event.pointerType !== 'touch') return;
+    // Cancelling the touch keeps the browser from replaying it as a mouse drag; scrolling is left to touch-action.
+    event.preventDefault();
+    this.pressedAt = event.clientX;
+  }
+
+  protected tap(event: PointerEvent, column: number): void {
+    if (event.pointerType !== 'touch' || this.pressedAt === null) return;
+    const moved = Math.abs(event.clientX - this.pressedAt);
+    this.pressedAt = null;
+    if (moved <= 10) this.pick(column);
+  }
+
+  protected choose(event: Event, column: number): void {
+    event.preventDefault();
+    this.pick(column);
+  }
+
+  private pick(column: number): void {
+    if (this.busy()) return;
+    this.selection.pick(column);
+    this.request();
+  }
+
   @HostListener('document:mouseup')
   protected release(): void {
     if (!this.selection.dragging()) return;
     this.selection.end();
+    this.request();
+  }
+
+  private request(): void {
     const range = this.selection.range();
     const periods = this.view()?.periods;
     if (!range || !periods?.[range.last]) return;

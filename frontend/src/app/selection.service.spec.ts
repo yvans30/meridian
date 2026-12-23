@@ -82,6 +82,24 @@ describe('SelectionService', () => {
     expect(selection.range()).toBeNull();
   });
 
+  it('picks a start then an end, and starts over on a third pick', () => {
+    const service = selection;
+    service.pick(8);
+    expect(service.range()).toEqual({ first: 8, last: 8 });
+    service.pick(3);
+    expect(service.range()).toEqual({ first: 3, last: 8 });
+    service.pick(5);
+    expect(service.range()).toEqual({ first: 5, last: 5 });
+  });
+
+  it('does not extend a dragged range on the next pick', () => {
+    const service = selection;
+    service.begin(2);
+    service.end();
+    service.pick(6);
+    expect(service.range()).toEqual({ first: 6, last: 6 });
+  });
+
   it('clears on demand', () => {
     selection.begin(1);
     selection.end();

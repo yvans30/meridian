@@ -1,4 +1,6 @@
-import { coverage, formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, rangeLabel, unitLabel } from './format';
+import {
+  coverage, formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, rangeLabel, unitLabel,
+} from './format';
 
 describe('formatValue', () => {
   it('shows signs on return and spread only, with a real minus', () => {
