@@ -18,6 +18,7 @@
   --selection: #b4a5ff;
   --select-bg: rgba(180, 165, 255, 0.18);
   --new-mark: #7f93ad;
+  --faint: #5c6470;
 }
 
 :root[data-theme='light'] {
@@ -40,4 +41,5 @@
   --selection: #6d4fd6;
   --select-bg: rgba(109, 79, 214, 0.1);
   --new-mark: #5d7391;
+  --faint: #858d9a;
 }

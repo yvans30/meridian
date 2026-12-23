@@ -28,7 +28,13 @@ const HEAT_CLASS: Record<string, string> = {
   selector: 'app-matrix-grid',
   template: `
     @if (view(); as data) {
-      <div class="overflow-x-auto" [class.select-none]="selection.dragging()">
+      @if (marked()) {
+        <p data-legend class="px-3 pb-2 font-sans text-xs text-muted">
+          <strong class="font-bold text-ink">gras</strong> : publié dans la colonne · gris : dernier chiffre connu,
+          repris d'avant · <span class="text-faint">—</span> : aucune donnée
+        </p>
+      }
+      <div class="max-h-[calc(100vh-10rem)] overflow-auto" [class.select-none]="selection.dragging()">
         <table
           class="w-full border-collapse font-mono text-sm transition-opacity"
           [class.opacity-50]="busy()"
@@ -36,11 +42,14 @@ const HEAT_CLASS: Record<string, string> = {
         >
           <thead>
             <tr>
-              <th class="sticky left-0 bg-surface px-3 py-2 text-left font-sans font-medium text-muted">Métrique</th>
+              <th class="sticky left-0 top-0 z-20 bg-surface px-3 py-2 text-left font-sans font-medium text-muted">
+                Métrique
+              </th>
               @for (period of data.periods; track period.start; let column = $index) {
                 <th
                   data-period
-                  class="cursor-pointer whitespace-nowrap px-3 py-2 text-right font-medium text-muted"
+                  class="sticky top-0 z-10 cursor-pointer whitespace-nowrap bg-surface px-3 py-2 text-right font-medium
+                    text-muted"
                   [class.select-overlay]="selected(column)"
                   [attr.data-selected]="selected(column) ? '' : null"
                   (mousedown)="begin($event, column)"
@@ -86,6 +95,8 @@ const HEAT_CLASS: Record<string, string> = {
                 <tr [attr.data-row]="row.key" class="border-b border-line">
                   <th
                     class="sticky left-0 whitespace-nowrap bg-surface px-3 py-2 text-left font-sans font-normal"
+                    [class.pl-8]="detail(row.key)"
+                    [class.text-xs]="detail(row.key)"
                     [attr.title]="row.description"
                   >
                     {{ row.label }} <span class="text-muted">{{ unit(row.unit) }}</span>
@@ -100,7 +111,12 @@ const HEAT_CLASS: Record<string, string> = {
                       [class.select-overlay]="selected(column)"
                       [attr.data-selected]="selected(column) ? '' : null"
                       [attr.data-heat]="row.key === 'return' ? heat(data.granularity, value) : null"
-                    >{{ show(row, value) }}</td>
+                  >
+                    <span data-value>{{ show(row, value) }}</span>
+                    @if (row.marks[column]; as mark) {
+                      <span class="sr-only">{{ mark.is_new ? 'nouvelle valeur' : 'valeur reportée' }}</span>
+                    }
+                  </td>
                   }
                 </tr>
               }
@@ -166,6 +182,8 @@ export class MatrixGrid {
   }
 
   protected readonly note = NOTE;
+  protected readonly detail = isDetail;
+  protected readonly marked = computed(() => !!this.view()?.rows.some((row) => row.marks.some((mark) => mark)));
   protected label = periodLabel;
   protected unit = unitLabel;
 
@@ -190,7 +208,7 @@ export class MatrixGrid {
   }
 
   protected cellClass(row: Row, value: number | null, granularity: Granularity, mark?: Mark): string {
-    if (value === null) return '';
+    if (value === null) return 'text-faint';
     if (mark) return mark.is_new ? 'font-bold border-l-2 border-new-mark' : 'text-muted';
     if (row.key === 'return') return HEAT_CLASS[this.heat(granularity, value)] ?? '';
     if (row.key === 'spread') return value >= 0 ? 'text-up-ink' : 'text-down-ink';

@@ -483,7 +483,7 @@ describe('App', () => {
     it('marks a new value in bold and a carried one in grey', async () => {
       await open(NFLX_FUNDAMENTALS);
       const revenue = cells('revenue');
-      expect(revenue[0].textContent?.trim()).toBe('12\u202f051');
+      expect(revenue[0].querySelector('[data-value]')?.textContent?.trim()).toBe('12\u202f051');
       expect(revenue[0].hasAttribute('data-new')).toBe(true);
       expect(revenue[0].classList).toContain('font-bold');
       expect(revenue[1].hasAttribute('data-carried')).toBe(true);
@@ -491,7 +491,7 @@ describe('App', () => {
       expect(revenue[1].classList).not.toContain('font-bold');
       expect(revenue[3].hasAttribute('data-new')).toBe(true);
       const eps = cells('eps_diluted');
-      expect(eps[0].textContent?.trim()).toBe('0.59');
+      expect(eps[0].querySelector('[data-value]')?.textContent?.trim()).toBe('0.59');
       expect(eps[0].hasAttribute('data-carried')).toBe(true);
     });
 
@@ -525,7 +525,7 @@ describe('App', () => {
       fixture.detectChanges();
       const revenue = cells('revenue');
       expect(revenue[11].hasAttribute('data-new')).toBe(true);
-      expect(revenue[11].textContent?.trim()).toBe('12\u202f051');
+      expect(revenue[11].querySelector('[data-value]')?.textContent?.trim()).toBe('12\u202f051');
       expect(revenue[8].hasAttribute('data-new')).toBe(true);
       expect(revenue[10].hasAttribute('data-carried')).toBe(true);
       expect(revenue[0].hasAttribute('data-new')).toBe(false);
@@ -553,6 +553,50 @@ describe('App', () => {
       expect(groupNames().some((name) => name?.startsWith('FONDAMENTAUX'))).toBe(false);
       expect(toggle()).toBeNull();
       expect(screen.querySelector('[data-fundamentals-note]')).toBeNull();
+    });
+  });
+
+  describe('legibility', () => {
+    const LEGEND = 'gras : publié dans la colonne · gris : dernier chiffre connu, repris d\'avant · — : aucune donnée';
+    const legend = () => screen.querySelector('[data-legend]')?.textContent?.replace(/\s+/g, ' ').trim();
+
+    beforeEach(() => localStorage.clear());
+
+    it('explains bold and grey cells in a legend when some cell is marked', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      expect(legend()).toBe(LEGEND);
+    });
+
+    it('shows no legend when no cell is marked', async () => {
+      await open();
+      expect(legend()).toBeUndefined();
+    });
+
+    it('draws a missing value fainter than a carried one', async () => {
+      await open(withReturns([null, ...NFLX_MONTH.rows.find((row) => row.key === 'return')!.values.slice(1)]));
+      expect(cells('return')[0].classList).toContain('text-faint');
+    });
+
+    it('keeps the dates on screen while the rows scroll', async () => {
+      await open();
+      expect([...screen.querySelectorAll('thead th')].every((th) => th.classList.contains('sticky'))).toBe(true);
+    });
+
+    it('indents the detail rows under their amount', async () => {
+      localStorage.setItem('meridian-fundamentals-details', 'open');
+      await open(NFLX_FUNDAMENTALS);
+      const label = (key: string) => screen.querySelector(`tr[data-row="${key}"] th`)!;
+      expect(label('revenue_ttm').classList).toContain('pl-8');
+      expect(label('operating_margin_ttm').classList).toContain('pl-8');
+      expect(label('revenue').classList).not.toContain('pl-8');
+    });
+
+    it('tells a screen reader whether a value is new or carried', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      const hidden = (index: number) => cells('revenue')[index].querySelector('.sr-only')?.textContent?.trim();
+      expect(hidden(0)).toBe('nouvelle valeur');
+      expect(hidden(1)).toBe('valeur reportée');
+      expect(cells('close')[0].querySelector('.sr-only')).toBeNull();
     });
   });
 

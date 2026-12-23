@@ -55,6 +55,8 @@ describe('theme contrast', () => {
     const palette = tokens(theme);
     const surface = parse(palette['surface']);
     expect(contrast(parse(palette['new-mark']), surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(parse(palette['faint']), surface), 'faint').toBeGreaterThanOrEqual(3);
+    expect(contrast(parse(palette['muted']), surface) - contrast(parse(palette['faint']), surface)).toBeGreaterThan(1);
   });
 
   it('defines the same tokens in both themes', () => {
