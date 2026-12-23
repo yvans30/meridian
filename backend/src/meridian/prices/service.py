@@ -77,9 +77,16 @@ class PriceService:
         action_source = self._source(self._action_provider.name)
         run_id = self._runs.start(price_source.id, f"{asset.ticker} prices+splits")
         try:
-            listed_on = self._listing_date(asset)
-            bars, splits = self._fetch(asset.ticker, listed_on)
-            result = self._store(asset, run_id, price_source.id, action_source.id, bars, splits, listed_on)
+            listed_on, warnings = self._listing_date(asset), []
+            if listed_on and listed_on > self._clock().astimezone(NEW_YORK).date():
+                # A wrong date would delete the whole history: better none than that one.
+                warnings.append(f"listing date {listed_on} is in the future, ignored")
+                listed_on = None
+                if isinstance(asset, AssetInfo):
+                    asset = asset.model_copy(update={"listed_on": None})
+            bars, splits, any_split = self._fetch(asset.ticker, listed_on)
+            result = self._store(asset, run_id, price_source.id, action_source.id, bars, splits, listed_on, any_split)
+            result = result.model_copy(update={"warnings": (*warnings, *result.warnings)})
         except Exception as error:
             self._runs.finish(run_id, "failed", str(error))
             raise
@@ -98,7 +105,7 @@ class PriceService:
         info = self._directory.lookup(asset.ticker)
         return info.listed_on if info else None
 
-    def _fetch(self, ticker: str, listed_on: date | None) -> tuple[list[PriceRecord], list[CorporateAction]]:
+    def _fetch(self, ticker: str, listed_on: date | None) -> tuple[list[PriceRecord], list[CorporateAction], bool]:
         today = self._clock().astimezone(NEW_YORK).date()
         start = max(today - HISTORY, listed_on) if listed_on else today - HISTORY
         request = FetchRequest(ticker=ticker, start=start, end=today - timedelta(days=1))
@@ -108,11 +115,11 @@ class PriceService:
         for bar in bars:
             _check_session_date(bar.trade_date, request.start)
         splits = list(self._action_provider.fetch_actions(ticker))
-        return bars, [split for split in splits if not listed_on or split.ex_date >= listed_on]
+        return bars, [split for split in splits if not listed_on or split.ex_date >= listed_on], bool(splits)
 
     def _store(
         self, asset: Asset | AssetInfo, run_id: int, price_source_id: int, action_source_id: int,
-        bars: list[PriceRecord], splits: list[CorporateAction], listed_on: date | None,
+        bars: list[PriceRecord], splits: list[CorporateAction], listed_on: date | None, any_split: bool,
     ) -> SyncResult:
         warnings = [] if bars else ["no prices returned"]
         deleted = prices_deleted = 0
@@ -128,7 +135,7 @@ class PriceService:
             if splits:
                 keep = [split.ex_date for split in splits]
                 deleted = self._actions.delete_missing(asset.id, action_source_id, keep)
-            elif self._actions.count(asset.id, action_source_id):
+            elif not any_split and self._actions.count(asset.id, action_source_id):
                 warnings.append("no splits returned, existing ones kept")
             if listed_on:
                 deleted += self._actions.delete_before(asset.id, listed_on)

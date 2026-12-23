@@ -171,3 +171,10 @@ def test_a_malformed_listing_date_is_a_massive_error():
     body["results"]["list_date"] = "soon"
     with pytest.raises(MassiveError, match="list_date"):
         provider((status, body)).lookup("NFLX")
+
+
+def test_a_listing_date_that_is_not_text_is_a_massive_error():
+    status, body = details()
+    body["results"]["list_date"] = 20260612
+    with pytest.raises(MassiveError, match="list_date"):
+        provider((status, body)).lookup("NFLX")

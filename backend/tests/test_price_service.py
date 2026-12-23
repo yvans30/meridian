@@ -220,3 +220,19 @@ def test_a_lookup_failure_during_refresh_fails_the_run_and_writes_nothing(conn):
         make_service(conn, LookupDown([bar(18, "101")])).refresh("ZZT")
     assert conn.execute("select status from ingestion_runs order by id desc").fetchone() == ("failed",)
     assert count(conn, "price_revisions") == 0
+
+
+def test_a_listing_date_in_the_future_is_ignored_and_deletes_nothing(conn):
+    make_service(conn, FakeMarket([bar(12), bar(18)])).add("ZZT")
+    future = LISTED.model_copy(update={"listed_on": date(2026, 1, 5)})
+    [result] = make_service(conn, FakeMarket([bar(18)], info=future)).refresh("ZZT")
+    assert count(conn, "prices") == 2 and result.prices_deleted == 0
+    assert "listing date 2026-01-05 is in the future, ignored" in result.warnings
+    assert conn.execute("select listed_on from assets where ticker = 'ZZT'").fetchone()[0] is None
+
+
+def test_splits_all_before_the_listing_date_do_not_read_as_missing(conn):
+    make_service(conn, FakeMarket([bar(18)], [split(5)])).add("ZZT")
+    [result] = make_service(conn, FakeMarket([bar(18)], [split(5)], info=LISTED)).refresh("ZZT")
+    assert not any("no splits returned" in warning for warning in result.warnings)
+    assert count(conn, "corporate_actions") == 0

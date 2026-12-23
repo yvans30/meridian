@@ -42,6 +42,8 @@ SERIES = {
 
 
 def _end_of_period(frequency: Frequency, start: date) -> date:
+    if frequency == "daily":
+        return start
     months = {"monthly": 1, "quarterly": 3}[frequency]
     last_month = start.month + months - 1
     return date(start.year, last_month, calendar.monthrange(start.year, last_month)[1])

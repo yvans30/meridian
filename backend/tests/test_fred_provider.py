@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from meridian.domain.models import FetchRequest
-from meridian.providers.fred import FredError, FredProvider
+from meridian.providers.fred import FredError, FredProvider, _end_of_period
 
 UTC = timezone.utc
 FIXTURE = Path(__file__).parent / "fixtures" / "fred_gdpc1_synthetic.json"
@@ -126,3 +126,7 @@ def test_a_daily_series_is_read_in_windows_without_inventing_publications():
 def test_the_unadjusted_price_index_is_a_monthly_series_of_its_own():
     record = next(iter(provider_for([obs("2025-11-01", "324.122")]).fetch(FetchRequest(ticker="US_CPI_NSA"))))
     assert (record.asset_ticker, record.metric_code, record.period_end) == ("US_CPI_NSA", "CPI", date(2025, 11, 30))
+
+
+def test_a_daily_period_ends_on_its_own_day():
+    assert _end_of_period("daily", date(2024, 2, 9)) == date(2024, 2, 9)

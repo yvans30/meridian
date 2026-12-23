@@ -48,7 +48,7 @@ class MassiveProvider:
             raise UnsupportedAsset(f"{ticker} is not a US stock or ETF quoted in USD")
         try:
             listed_on = date.fromisoformat(details["list_date"]) if details.get("list_date") else None
-        except ValueError:
+        except (ValueError, TypeError):
             raise MassiveError(f"Massive {label} returned an invalid list_date") from None
         return AssetInfo(
             ticker=details["ticker"], name=details["name"], asset_type=asset_type, country="USA", currency="USD",
