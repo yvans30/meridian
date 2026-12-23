@@ -68,15 +68,19 @@ Prix réels (2a) : tables `corporate_actions` et d'audit, `MassiveProvider`, ser
 
 Panneau « Period detail » (livraison 2) : glissé sur l'en-tête, résumé de l'API au relâchement. Les entrées du panneau ont été comparées à `curl …/summary` via le proxy dans 5 cas (plage normale, mois en cours, une colonne, début d'historique, plage inversée) : réponses identiques ; le rendu n'a pas été regardé dans un navigateur par l'assistant (extension Chrome non connectée).
 
-## Remarques de relecture à traiter plus tard
+## Remarques de relecture (#7)
 
-- `AsOfValue` n'expose pas la source : avec deux sources sur une métrique, les lignes d'une même période sont indiscernables.
-- `Provider.publishes_exact_dates` n'est lu nulle part.
-- `FredProvider` date `published_at` à 00:00 UTC, avant la publication réelle (léger look-ahead) ; les prix sont en fin de jour.
-- `_end_of_period` (`providers/fred.py`) ne gère pas `daily` : une série quotidienne `flow` lèverait `KeyError`.
-- `ingest.py` ne committe qu'en fin de run : la ligne `running` n'est jamais visible et disparaît si le processus est tué.
-- Date de première cotation : un actif sans `list_date` chez Massive est relu à chaque `refresh` ; un `list_date` futur ou erroné effacerait l'historique de l'actif (archivé) ; l'avertissement « no splits returned » est trompeur quand tous les splits précèdent la cotation ; un `list_date` non textuel lèverait une erreur Python brute au lieu d'une `MassiveError`.
-- `frontend/src/app/app.spec.ts` : une ligne de 121 caractères.
+Corrigées le 2026-12-23 : date de cotation future ignorée (elle aurait effacé l'historique), `list_date` non textuel
+en `MassiveError`, avertissement « no splits returned » seulement si la source n'en renvoie aucun, période `daily` de
+FRED, grille tolérante à une réponse sans `marks`, lignes de plus de 120 colonnes, mocks restaurés après chaque test.
+
+Acceptées en l'état (limites connues) :
+- `AsOfValue` n'expose pas la source (une seule source par métrique aujourd'hui).
+- `Provider.publishes_exact_dates` n'est lu nulle part (prévu pour des sources sans date exacte).
+- `FredProvider` date `published_at` à 00:00 UTC : sans effet sur les colonnes quotidiennes, qui s'arrêtent en fin de
+  journée (D34) ; seul un usage intrajournalier serait faussé.
+- `ingest.py` ne committe qu'en fin de run : la ligne `running` n'est pas visible pendant le run.
+- Une action sans `list_date` chez Massive est relue à chaque `refresh` (un appel de plus).
 
 ## Livré le 2026-12-17
 
