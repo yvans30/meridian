@@ -21,16 +21,19 @@ def test_assets_lists_what_has_prices(client, market):
          "last_session": "2025-11-28"} for ticker, first in [("SPY", "2025-10-31"), ("ZZA", "2025-10-30")]]
 
 
+DAILY = " En vue jour et semaine : dernière valeur déjà publiée à la fin de la colonne."
 DESCRIPTIONS = {
     "close": "Dernière clôture de la période, ajustée des splits.",
     "return": "Variation de la clôture ajustée par rapport à la dernière clôture avant la période.",
     "spread": "Rendement de l'actif moins celui de SPY, le fonds qui réplique le S&P 500, sur les mêmes séances, "
               "en points de pourcentage.",
     "volume": "Nombre de titres échangés sur la période, ajusté des splits, en millions.",
-    "fed_funds": "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période.",
+    "fed_funds": "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période."
+                 + DAILY,
     "us10y": "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
-    "inflation": "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période.",
-    "unemployment": "Taux de chômage américain, dernier mois connu de la période.",
+    "inflation": "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période."
+                 + DAILY,
+    "unemployment": "Taux de chômage américain, dernier mois connu de la période." + DAILY,
 }
 
 

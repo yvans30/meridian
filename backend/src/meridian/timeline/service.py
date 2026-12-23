@@ -13,6 +13,9 @@ class NoPrices(Exception):
     pass
 
 
+DAILY = " En vue jour et semaine : dernière valeur déjà publiée à la fin de la colonne."
+
+
 class Row(NamedTuple):
     key: str
     label: str
@@ -32,16 +35,16 @@ ROWS = (
     Row("volume", "Volume ajusté", "shares",
         "Nombre de titres échangés sur la période, ajusté des splits, en millions."),
     Row("fed_funds", "Taux Fed", "percent",
-        "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période.",
+        "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période." + DAILY,
         "US_FED_FUNDS"),
     Row("us10y", "Taux 10 ans", "percent",
         "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
         "US10Y", daily=True),
     Row("inflation", "Inflation sur un an", "percent",
-        "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période.",
+        "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période." + DAILY,
         "US_CPI_NSA"),
     Row("unemployment", "Chômage", "percent",
-        "Taux de chômage américain, dernier mois connu de la période.", "US_UNEMPLOYMENT"),
+        "Taux de chômage américain, dernier mois connu de la période." + DAILY, "US_UNEMPLOYMENT"),
 )
 
 

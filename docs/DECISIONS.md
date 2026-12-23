@@ -313,3 +313,18 @@ _2026-12-21 · statut : active_
 - **Compromis :** la date affichée est celle du dépôt auprès de la SEC, pas celle du communiqué (1 à 3 jours plus tôt) :
   la note de l'écran le dit. Une action sans fondamentaux n'a pas de groupe, sans message.
 
+## D34 — Macro mensuelle en vue jour et semaine : dernière valeur publiée
+_2026-12-23 · statut : active · révise une règle du moteur d'agrégation_
+
+- **Décision :** en `day` et `week`, Taux Fed, Inflation et Chômage montrent le dernier mois mesuré dont une version est
+  publiée au plus tard à la fin de la colonne (ou aujourd'hui), dans sa dernière version connue à cette date, avec une
+  marque (mois mesuré, date de publication, nouvelle/reportée). Fonctions SQL `macro_known` et `macro_latest_known`.
+- **Raison (utilisateur) :** comprendre une tendance, c'est voir ce que le marché savait le jour où le prix a bougé ; les
+  lignes vides en quotidien n'apprenaient rien. Les dates de publication viennent d'ALFRED et sont réelles.
+- **Alternatives écartées :** niveau du mois mesuré (affiche un chiffre pas encore publié) ; calcul en Python ;
+  pré-calcul par jour.
+- **Compromis :** mesuré sur NFLX : 12 colonnes quotidiennes en 0,33 s ; 500 colonnes passent de 5,2 s à 8,4 s (sans
+  optimisation, l'écran en demande 12). Les colonnes `month` et plus restent en valeurs connues aujourd'hui : incohérence
+  connue, voir les questions ouvertes. L'inflation reste vide quand le mois de base manque (octobre 2025 absent de la
+  base : 21 jours vides sur 500 pour NFLX).
+

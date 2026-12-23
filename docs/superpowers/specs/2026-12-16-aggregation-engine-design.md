@@ -96,8 +96,8 @@ flowchart TD
 | Inflation sur un an % | indice du dernier mois connu de la période / indice du même mois un an avant, moins 1 |
 | Chômage % | valeur du dernier mois connu de la période |
 
-- En `day` et `week`, les lignes mensuelles (taux Fed, inflation, chômage) sont vides : on ne répète pas une valeur
-  mensuelle sur chaque jour.
+- En `day` et `week`, les lignes mensuelles (taux Fed, inflation, chômage) montrent la dernière valeur déjà publiée à la
+  fin de la colonne, marquée nouvelle ou reportée (révisé le 2026-12-23, D34, `2026-12-23-daily-macro-design.md`).
 - Rendement et écart sont vides s'il n'existe aucune clôture avant la période.
 - Inflation vide si le mois de comparaison manque. Octobre 2025 n'a pas d'indice publié : en mensuel, la cellule est
   vide ; en trimestriel, le T4 utilise décembre.

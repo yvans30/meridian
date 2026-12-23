@@ -1,6 +1,6 @@
 # État du projet
 
-_Dernière mise à jour : 2026-12-21_
+_Dernière mise à jour : 2026-12-23_
 
 ## Phase actuelle
 
@@ -35,7 +35,7 @@ Fondamentaux, livraison 2 faite (API : `usd_total` et `marks` ; écran : groupe 
 `--new-mark`). Preuve du 2026-12-21 sur NFLX réel : les 360 cellules de `/assets/NFLX/matrix` (mensuel, 30 lignes) égalent
 la sortie de `python -m meridian.matrix NFLX` (0 écart, arrondi au centième) ; réponse en 0,29 s. Mesurée directement sur
 l'API (:8000), pas via le proxy `ng serve`. Le rendu n'a pas été regardé dans un navigateur par l'assistant (extension
-Chrome non connectée) : **à vérifier à l'œil** (gras et trait, gris, infobulle, bouton Détails). Macro vide en quotidien : ticket #15 (reporter la dernière valeur connue). Ensuite : téléphone (#11),
+Chrome non connectée) : **à vérifier à l'œil** (gras et trait, gris, infobulle, bouton Détails). Macro en quotidien (#15) faite le 2026-12-23 (D34). En cours : lisibilité de l'écran (#16), puis vue annuelle sur 12 mois, déploiement Docker, téléphone (#11),
 langues (#12), remarques de relecture (#7). Le panneau « Period detail » n'affiche rien sur les fondamentaux : à décider
 après avoir vu la grille.
 
@@ -82,6 +82,8 @@ Libellés sans doublon d'unité avec définitions au survol (D27), bouton de sen
 
 ## Questions ouvertes
 
+- Colonnes `month` et plus en valeurs connues aujourd'hui (révisées), alors que `day`/`week` sont as-of (D34) : vue
+  as-of complète à décider
 - Périodes fiscales : avec les fondamentaux (D21)
 
 - Changements d'année de base du PIB réel : les vintages d'un même trimestre ne sont pas toujours comparables entre eux (entrée du sous-projet 2)
