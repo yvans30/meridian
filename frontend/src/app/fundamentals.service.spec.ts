@@ -5,6 +5,7 @@ const KEY = 'meridian-fundamentals-details';
 
 describe('FundamentalsService', () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
 
   it('starts folded', () => {
     expect(TestBed.inject(FundamentalsService).details()).toBe(false);
@@ -39,6 +40,5 @@ describe('FundamentalsService', () => {
     const service = TestBed.inject(FundamentalsService);
     expect(() => service.toggle()).not.toThrow();
     expect(service.details()).toBe(true);
-    vi.restoreAllMocks();
   });
 });

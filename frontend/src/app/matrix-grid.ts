@@ -155,11 +155,14 @@ export class MatrixGrid {
   // The API is oldest first; the view follows the order the user picked.
   protected readonly view = computed<MatrixOut | null>(() => {
     const data = this.matrix.matrix();
-    if (!data || this.order.order() === 'oldest-first') return data;
-    const rows = data.rows.map((row) => ({
+    if (!data) return null;
+    // An API started before marks existed sends none: the grid draws plain cells rather than nothing.
+    const rows = data.rows.map((row) => ({ ...row, marks: row.marks ?? [] }));
+    if (this.order.order() === 'oldest-first') return { ...data, rows };
+    const reversed = rows.map((row) => ({
       ...row, values: [...row.values].reverse(), marks: [...row.marks].reverse(),
     }));
-    return { ...data, periods: [...data.periods].reverse(), rows };
+    return { ...data, periods: [...data.periods].reverse(), rows: reversed };
   });
   protected readonly groups = computed(() => {
     const showDetails = this.fundamentals.details();

@@ -550,6 +550,12 @@ describe('App', () => {
       expect(cell.getAttribute('title')).toBeNull();
     });
 
+    it('still draws a grid from a response without marks, as an older API sends', async () => {
+      const older = { ...NFLX_FUNDAMENTALS, rows: NFLX_FUNDAMENTALS.rows.map(({ marks, ...row }) => row) };
+      await open(older as unknown as MatrixOut);
+      expect(cells('revenue')[0].querySelector('[data-value]')?.textContent?.trim()).toBe('12\u202f051');
+    });
+
     it('shows no group, button or note without fundamentals', async () => {
       await open();
       expect(groupNames().some((name) => name?.startsWith('FONDAMENTAUX'))).toBe(false);
@@ -739,7 +745,8 @@ describe('App', () => {
       fixture.detectChanges();
       const row = (key: string) => panel()!.querySelector<HTMLElement>(`tr[data-macro="${key}"] th`)!;
       expect(words(row('fed_funds'))).toBe('Taux Fed %');
-      expect(row('fed_funds').getAttribute('title')).toBe(SUMMARY.macro.find((m) => m.key === 'fed_funds')!.description);
+      const fedFunds = SUMMARY.macro.find((m) => m.key === 'fed_funds')!;
+      expect(row('fed_funds').getAttribute('title')).toBe(fedFunds.description);
       expect(macro('unemployment')).toContain('— → —');
     });
   });
