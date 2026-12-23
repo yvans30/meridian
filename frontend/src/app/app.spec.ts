@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import assets from '../testing/assets.json';
 import nflxFundamentals from '../testing/nflx-fundamentals-month.json';
 import nflxMonth from '../testing/nflx-month.json';
+import nflxYear from '../testing/nflx-fundamentals-year.json';
 import nflxSummary from '../testing/nflx-summary.json';
 import { AssetOut, MatrixOut, SummaryOut } from './api/types';
 import { App } from './app';
@@ -12,6 +13,7 @@ import { OrderService } from './order.service';
 
 const NFLX_MONTH = nflxMonth as MatrixOut;
 const NFLX_FUNDAMENTALS = nflxFundamentals as MatrixOut;
+const NFLX_YEAR = nflxYear as MatrixOut;
 const SUMMARY = nflxSummary as SummaryOut;
 const SUMMARY_APR_SEP = '/api/assets/AAPL/summary?from=2026-04-01&to=2026-09-30';
 const MATRIX_URL = '/api/assets/AAPL/matrix?granularity=month';
@@ -597,6 +599,48 @@ describe('App', () => {
       expect(hidden(0)).toBe('nouvelle valeur');
       expect(hidden(1)).toBe('valeur reportée');
       expect(cells('close')[0].querySelector('.sr-only')).toBeNull();
+    });
+  });
+
+  describe('yearly view', () => {
+    const keys = () => rows().map((row) => row.dataset['row']);
+    const label = (key: string) => screen.querySelector(`tr[data-row="${key}"] th`)!;
+    const covered = (key: string, index: number) =>
+      cells(key)[index].querySelector('[data-coverage]')?.textContent?.trim();
+
+    beforeEach(() => localStorage.clear());
+
+    it('shows the twelve-month rows and folds the quarterly amounts', async () => {
+      await open(NFLX_YEAR);
+      expect(keys()).toContain('revenue_ttm');
+      expect(keys()).toContain('operating_margin_ttm');
+      expect(keys()).not.toContain('revenue');
+      expect(keys().length).toBe(16);
+    });
+
+    it('says the yearly columns are not the fiscal year', async () => {
+      await open(NFLX_YEAR);
+      expect(screen.querySelector('[data-yearly-note]')?.textContent).toContain(
+        "cumul des 4 derniers trimestres déposés à la fin de l'année affichée, pas l'exercice fiscal",
+      );
+    });
+
+    it('writes the quarter each cell covers', async () => {
+      await open(NFLX_YEAR);
+      expect(covered('revenue_ttm', 1)).toBe('à fin T3 2025');
+    });
+
+    it('indents the quarterly amounts once unfolded', async () => {
+      localStorage.setItem('meridian-fundamentals-details', 'open');
+      await open(NFLX_YEAR);
+      expect(label('revenue').classList).toContain('pl-8');
+      expect(label('revenue_ttm').classList).not.toContain('pl-8');
+    });
+
+    it('writes no coverage and no yearly note in the monthly view', async () => {
+      await open(NFLX_FUNDAMENTALS);
+      expect(screen.querySelector('[data-coverage]')).toBeNull();
+      expect(screen.querySelector('[data-yearly-note]')).toBeNull();
     });
   });
 

@@ -1,0 +1,740 @@
+{
+    "asset": {
+        "ticker": "NFLX",
+        "name": "NetFlix Inc",
+        "currency": "USD"
+    },
+    "granularity": "year",
+    "periods": [
+        {
+            "start": "2024-01-01",
+            "end": "2024-12-31",
+            "partial": true
+        },
+        {
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "partial": false
+        },
+        {
+            "start": "2026-01-01",
+            "end": "2026-12-31",
+            "partial": true
+        }
+    ],
+    "rows": [
+        {
+            "key": "close",
+            "label": "Clôture ajustée",
+            "description": "Dernière clôture de la période, ajustée des splits.",
+            "unit": "usd",
+            "values": [
+                89.132,
+                93.76,
+                61.53
+            ],
+            "marks": []
+        },
+        {
+            "key": "return",
+            "label": "Rendement",
+            "description": "Variation de la clôture ajustée par rapport à la dernière clôture avant la période.",
+            "unit": "percent",
+            "values": [
+                null,
+                5.19229906206525,
+                -34.375
+            ],
+            "marks": []
+        },
+        {
+            "key": "spread",
+            "label": "Écart au S&P 500",
+            "description": "Rendement de l'actif moins celui de SPY, le fonds qui réplique le S&P 500, sur les mêmes séances, en points de pourcentage.",
+            "unit": "points",
+            "values": [
+                null,
+                -11.1604172906511,
+                -41.04293758798686
+            ],
+            "marks": []
+        },
+        {
+            "key": "volume",
+            "label": "Volume ajusté",
+            "description": "Nombre de titres échangés sur la période, ajusté des splits, en millions.",
+            "unit": "shares",
+            "values": [
+                297256840.0,
+                10121596131.0,
+                10335089432.042982
+            ],
+            "marks": []
+        },
+        {
+            "key": "fed_funds",
+            "label": "Taux Fed",
+            "description": "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période.",
+            "unit": "percent",
+            "values": [
+                5.1433333333333335,
+                4.2125,
+                3.69
+            ],
+            "marks": []
+        },
+        {
+            "key": "us10y",
+            "label": "Taux 10 ans",
+            "description": "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
+            "unit": "percent",
+            "values": [
+                4.58,
+                4.18,
+                4.98
+            ],
+            "marks": []
+        },
+        {
+            "key": "inflation",
+            "label": "Inflation sur un an",
+            "description": "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période.",
+            "unit": "percent",
+            "values": [
+                2.88805721998005,
+                2.67708052787503,
+                3.67701050838882
+            ],
+            "marks": []
+        },
+        {
+            "key": "unemployment",
+            "label": "Chômage",
+            "description": "Taux de chômage américain, dernier mois connu de la période.",
+            "unit": "percent",
+            "values": [
+                4.1,
+                4.4,
+                4.0
+            ],
+            "marks": []
+        },
+        {
+            "key": "revenue",
+            "label": "Revenu",
+            "description": "Revenu, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                9824703000.0,
+                11510307000.0,
+                12874176000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "revenue_yoy",
+            "label": "Revenu, sur un an",
+            "description": "Revenu, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                15.0208952162505,
+                17.15679344200023,
+                11.84911054066586
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "revenue_ttm",
+            "label": "Revenu, 12 mois",
+            "description": "Revenu, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                37587278000.0,
+                43378787000.0,
+                49734633000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "net_income",
+            "label": "Résultat net",
+            "description": "Résultat net, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                2363509000.0,
+                2546916000.0,
+                3663927000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "net_income_yoy",
+            "label": "Résultat net, sur un an",
+            "description": "Résultat net, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                40.90127588644956,
+                7.75994506473214,
+                43.85739459016316
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "net_income_ttm",
+            "label": "Résultat net, 12 mois",
+            "description": "Résultat net, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                7780862000.0,
+                10431287000.0,
+                14766653000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "eps_diluted",
+            "label": "Résultat par action",
+            "description": "Résultat par action dilué, ajusté des splits, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd",
+            "values": [
+                0.54,
+                0.587,
+                0.87
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "eps_diluted_yoy",
+            "label": "Résultat par action, sur un an",
+            "description": "Résultat par action dilué, ajusté des splits, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                44.77211796246649,
+                8.703703703703704,
+                48.21124361158433
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "eps_diluted_ttm",
+            "label": "Résultat par action, 12 mois",
+            "description": "Résultat par action dilué, ajusté des splits, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd",
+            "values": [
+                1.769,
+                2.394,
+                3.463
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "operating_income",
+            "label": "Résultat d'exploitation",
+            "description": "Résultat d'exploitation, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                2909477000.0,
+                3248247000.0,
+                4458600000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "operating_income_yoy",
+            "label": "Résultat d'exploitation, sur un an",
+            "description": "Résultat d'exploitation, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                51.82039810185171,
+                11.64367341621879,
+                37.26172917268915
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "operating_income_ttm",
+            "label": "Résultat d'exploitation, 12 mois",
+            "description": "Résultat d'exploitation, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                9640957000.0,
+                12642706000.0,
+                15564870000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "operating_cash_flow",
+            "label": "Flux d'exploitation",
+            "description": "Flux de trésorerie d'exploitation, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                2321101000.0,
+                2825174000.0,
+                3162279000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "operating_cash_flow_yoy",
+            "label": "Flux d'exploitation, sur un an",
+            "description": "Flux de trésorerie d'exploitation, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                16.5027116695904,
+                21.71697827884267,
+                11.93218541583633
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "operating_cash_flow_ttm",
+            "label": "Flux d'exploitation, 12 mois",
+            "description": "Flux de trésorerie d'exploitation, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                7487484000.0,
+                9574525000.0,
+                12307938000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "capex",
+            "label": "Investissements",
+            "description": "Investissements (capex), dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                126863000.0,
+                164719000.0,
+                278766000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "capex_yoy",
+            "label": "Investissements, sur un an",
+            "description": "Investissements (capex), variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                22.066988039911863,
+                29.840063690753016,
+                69.2373071716074
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "capex_ttm",
+            "label": "Investissements, 12 mois",
+            "description": "Investissements (capex), cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                362496000.0,
+                607559000.0,
+                932875000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "free_cash_flow",
+            "label": "Free cash flow",
+            "description": "Free cash flow, dernier trimestre, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                2194238000.0,
+                2660455000.0,
+                2883513000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "free_cash_flow_yoy",
+            "label": "Free cash flow, sur un an",
+            "description": "Free cash flow, variation du trimestre sur un an, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                16.19647677964145,
+                21.24733050835871,
+                8.3842049574227
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "free_cash_flow_ttm",
+            "label": "Free cash flow, 12 mois",
+            "description": "Free cash flow, cumul sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "usd_total",
+            "values": [
+                7124988000.0,
+                8966966000.0,
+                11375063000.0
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        },
+        {
+            "key": "operating_margin_ttm",
+            "label": "Marge d'exploitation, 12 mois",
+            "description": "Résultat d'exploitation sur revenu, cumuls sur 12 mois, tel que déposé auprès de la SEC, connu à la fin de la période.",
+            "unit": "percent",
+            "values": [
+                25.649521628035956,
+                29.144904397626426,
+                31.295837650998653
+            ],
+            "marks": [
+                {
+                    "label": "T3 2024",
+                    "published_at": "2024-10-18",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2025",
+                    "published_at": "2025-10-22",
+                    "is_new": true
+                },
+                {
+                    "label": "T3 2026",
+                    "published_at": "2026-10-21",
+                    "is_new": true
+                }
+            ]
+        }
+    ],
+    "warnings": []
+}

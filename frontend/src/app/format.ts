@@ -8,6 +8,7 @@ const AMOUNTS = [
   'revenue', 'net_income', 'eps_diluted', 'operating_income', 'operating_cash_flow', 'capex', 'free_cash_flow',
 ];
 const FUNDAMENTALS = [...AMOUNTS, ...AMOUNTS.flatMap((key) => [`${key}_yoy`, `${key}_ttm`]), 'operating_margin_ttm'];
+const FUNDAMENTAL_KEYS = new Set(FUNDAMENTALS);
 const SIGNED = new Set(['return', 'spread', ...AMOUNTS.map((key) => `${key}_yoy`)]);
 const GROUPS: Record<string, Group> = {
   close: 'PERFORMANCE', return: 'PERFORMANCE', spread: 'PERFORMANCE', volume: 'MARCHÉ',
@@ -39,8 +40,17 @@ export function markTitle(mark: CellMarkOut, until: string): string {
   return `${mark.label ? `${mark.label} · ` : ''}publié le ${mark.published_at} (${age})`;
 }
 
-export function isDetail(key: string): boolean {
-  return key.endsWith('_yoy') || key.endsWith('_ttm');
+// In the yearly view a quarter is not the size of a column: the twelve-month rows take its place.
+export function isDetail(key: string, granularity: Granularity = 'month'): boolean {
+  if (!FUNDAMENTAL_KEYS.has(key)) return false;
+  const twelveMonths = key.endsWith('_ttm');
+  return granularity === 'year' ? !twelveMonths : twelveMonths || key.endsWith('_yoy');
+}
+
+export function coverage(mark: CellMarkOut | null | undefined, granularity: Granularity): string | null {
+  if (!mark?.label) return null;
+  if (granularity === 'quarter') return mark.label;
+  return granularity === 'year' ? `à fin ${mark.label}` : null;
 }
 
 export function unitLabel(unit: string): string {

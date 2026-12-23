@@ -1,7 +1,7 @@
 import { Component, HostListener, computed, inject } from '@angular/core';
 import { MatrixOut } from './api/types';
 import {
-  Granularity, Group, formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, unitLabel,
+  Granularity, Group, coverage, formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, unitLabel,
 } from './format';
 import { FundamentalsService } from './fundamentals.service';
 import { MatrixService } from './matrix.service';
@@ -13,6 +13,9 @@ type Row = MatrixOut['rows'][number];
 type Mark = Row['marks'][number];
 
 const GROUP_ORDER: Group[] = ['PERFORMANCE', 'MARCHÉ', 'FONDAMENTAUX', 'MACRO · US', 'AUTRES'];
+const YEARLY_NOTE =
+  "Vue annuelle : cumul des 4 derniers trimestres déposés à la fin de l'année affichée, pas l'exercice fiscal ; " +
+  "l'exercice complet apparaît dans la colonne de l'année suivante.";
 const NOTE =
   'Dates de dépôt auprès de la SEC ; le communiqué de résultats précède en général de 1 à 3 jours.';
 const HEAT_CLASS: Record<string, string> = {
@@ -88,15 +91,20 @@ const HEAT_CLASS: Record<string, string> = {
                     data-fundamentals-note
                     [attr.colspan]="data.periods.length + 1"
                     class="px-3 py-1 font-sans text-xs text-muted"
-                  >{{ note }}</td>
+                  >
+                    {{ note }}
+                    @if (data.granularity === 'year') {
+                      <span data-yearly-note class="block">{{ yearlyNote }}</span>
+                    }
+                  </td>
                 </tr>
               }
               @for (row of group.rows; track row.key) {
                 <tr [attr.data-row]="row.key" class="border-b border-line">
                   <th
                     class="sticky left-0 whitespace-nowrap bg-surface px-3 py-2 text-left font-sans font-normal"
-                    [class.pl-8]="detail(row.key)"
-                    [class.text-xs]="detail(row.key)"
+                    [class.pl-8]="detail(row.key, data.granularity)"
+                    [class.text-xs]="detail(row.key, data.granularity)"
                     [attr.title]="row.description"
                   >
                     {{ row.label }} <span class="text-muted">{{ unit(row.unit) }}</span>
@@ -113,6 +121,11 @@ const HEAT_CLASS: Record<string, string> = {
                       [attr.data-heat]="row.key === 'return' ? heat(data.granularity, value) : null"
                   >
                     <span data-value>{{ show(row, value) }}</span>
+                    @if (cover(row.marks[column], data.granularity); as covered) {
+                      <span data-coverage class="block font-sans text-[10px] font-normal text-muted">{{
+                        covered
+                      }}</span>
+                    }
                     @if (row.marks[column]; as mark) {
                       <span class="sr-only">{{ mark.is_new ? 'nouvelle valeur' : 'valeur reportée' }}</span>
                     }
@@ -145,7 +158,8 @@ export class MatrixGrid {
   });
   protected readonly groups = computed(() => {
     const showDetails = this.fundamentals.details();
-    const rows = (this.view()?.rows ?? []).filter((row) => showDetails || !isDetail(row.key));
+    const granularity = this.view()?.granularity ?? 'month';
+    const rows = (this.view()?.rows ?? []).filter((row) => showDetails || !isDetail(row.key, granularity));
     return GROUP_ORDER.map((name) => ({ name, rows: rows.filter((row) => groupOf(row.key) === name) })).filter(
       (group) => group.rows.length > 0,
     );
@@ -183,6 +197,8 @@ export class MatrixGrid {
 
   protected readonly note = NOTE;
   protected readonly detail = isDetail;
+  protected readonly cover = coverage;
+  protected readonly yearlyNote = YEARLY_NOTE;
   protected readonly marked = computed(() => !!this.view()?.rows.some((row) => row.marks.some((mark) => mark)));
   protected label = periodLabel;
   protected unit = unitLabel;

@@ -1,4 +1,4 @@
-import { formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, rangeLabel, unitLabel } from './format';
+import { coverage, formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, rangeLabel, unitLabel } from './format';
 
 describe('formatValue', () => {
   it('shows signs on return and spread only, with a real minus', () => {
@@ -40,8 +40,29 @@ describe('fundamentals formats', () => {
     expect(groupOf('operating_margin_ttm')).toBe('FONDAMENTAUX');
     expect(groupOf('eps_diluted')).toBe('FONDAMENTAUX');
     expect(groupOf('volume')).toBe('MARCHÉ');
-    expect(['revenue_ttm', 'net_income_yoy', 'operating_margin_ttm'].every(isDetail)).toBe(true);
-    expect(['revenue', 'eps_diluted', 'free_cash_flow'].some(isDetail)).toBe(false);
+    expect(['revenue_ttm', 'net_income_yoy', 'operating_margin_ttm'].every((key) => isDetail(key))).toBe(true);
+    expect(['revenue', 'eps_diluted', 'free_cash_flow'].some((key) => isDetail(key))).toBe(false);
+  });
+});
+
+describe('yearly view rules', () => {
+  const mark = { label: 'T3 2025', published_at: '2025-10-22', is_new: false };
+
+  it('folds the quarterly amounts and keeps the twelve-month rows in the yearly view', () => {
+    expect(isDetail('revenue', 'year')).toBe(true);
+    expect(isDetail('revenue_yoy', 'year')).toBe(true);
+    expect(isDetail('revenue_ttm', 'year')).toBe(false);
+    expect(isDetail('operating_margin_ttm', 'year')).toBe(false);
+    expect(isDetail('revenue', 'quarter')).toBe(false);
+    expect(isDetail('revenue_ttm', 'month')).toBe(true);
+  });
+
+  it('writes the fiscal period covered only in the quarterly and yearly views', () => {
+    expect(coverage(mark, 'quarter')).toBe('T3 2025');
+    expect(coverage(mark, 'year')).toBe('à fin T3 2025');
+    expect(coverage(mark, 'month')).toBeNull();
+    expect(coverage({ ...mark, label: null }, 'year')).toBeNull();
+    expect(coverage(null, 'year')).toBeNull();
   });
 });
 
