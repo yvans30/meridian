@@ -36,7 +36,7 @@ Fondamentaux, livraison 2 faite (API : `usd_total` et `marks` ; écran : groupe 
 la sortie de `python -m meridian.matrix NFLX` (0 écart, arrondi au centième) ; réponse en 0,29 s. Mesurée directement sur
 l'API (:8000), pas via le proxy `ng serve`. Le rendu n'a pas été regardé dans un navigateur par l'assistant (extension
 Chrome non connectée) : **à vérifier à l'œil** (gras et trait, gris, infobulle, bouton Détails). Macro en quotidien (#15) faite le 2026-12-23 (D34). Lisibilité de l'écran (#16) faite le 2026-12-23 (légende, absent en `--faint`, dates collantes, détails en retrait,
-lecteur d'écran, définitions en langage courant). Déploiement Docker (#17) fait le 2026-12-23 (`deploy/compose.yaml`, D35). En cours : vue annuelle sur 12 mois, puis téléphone (#11),
+lecteur d'écran, définitions en langage courant). Déploiement Docker (#17) fait le 2026-12-23 (`deploy/compose.yaml`, D35). Vue annuelle sur 12 mois (#18) faite le 2026-12-23 (D36). En cours : téléphone (#11),
 langues (#12), remarques de relecture (#7). Le panneau « Period detail » n'affiche rien sur les fondamentaux : à décider
 après avoir vu la grille.
 

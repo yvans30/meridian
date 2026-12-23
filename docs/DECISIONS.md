@@ -343,3 +343,15 @@ _2026-12-23 · statut : active_
   matrice de NFLX identique à celle de l'environnement de développement. Pas de HTTPS ni d'authentification : réservé à
   un usage local.
 
+## D36 — Vue annuelle : lignes 12 mois visibles, couverture écrite dans la cellule
+_2026-12-23 · statut : active · modifie D33 pour la granularité année_
+
+- **Décision :** en année, les lignes visibles des fondamentaux sont les cumuls sur 12 mois et la marge ; les montants
+  trimestriels et les variations sur un an passent dans Détails. En trimestre et en année, la période fiscale couverte
+  s'écrit sous la valeur (`T3 2025`, `à fin T3 2025`). Une note dit que l'année affichée n'est pas l'exercice fiscal.
+- **Raison :** avis d'un sous-agent spécialiste (autonomie accordée par l'utilisateur) : le cumul sur 12 mois est la
+  seule grandeur de taille « année » connue à la fin de la colonne ; un analyste ne survole pas chaque cellule.
+- **Alternatives écartées :** exercice fiscal complet dans la colonne (look-ahead) ; statu quo avec infobulle.
+- **Compromis :** le cumul sur 12 mois peut encore être pris pour l'exercice ; un seul état Détails pour toutes les
+  granularités.
+
