@@ -79,8 +79,9 @@ docker compose run --rm jobs python -m meridian.market add NFLX   # suivre une a
 docker compose run --rm jobs                         # cours, séries macro et fondamentaux de toutes les actions
 ```
 
-Rafraîchissement quotidien par cron sur l'hôte, par exemple après la clôture américaine :
-`30 23 * * 1-5 cd /chemin/meridian/deploy && docker compose run --rm jobs`.
+Le service `scheduler` rafraîchit tout seul chaque jour ouvré à 23:30 UTC, après la clôture américaine
+(`MERIDIAN_REFRESH_AT` dans `deploy/.env` pour changer l'heure). Son journal : `docker compose logs scheduler`.
+Pour forcer un passage : `docker compose exec scheduler python -m meridian.refresh`.
 
 L'écran n'est exposé que sur `127.0.0.1` : il n'y a pas d'authentification, ne pas l'ouvrir sur Internet tel quel.
 

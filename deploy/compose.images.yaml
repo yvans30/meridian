@@ -14,3 +14,6 @@ services:
   jobs:
     image: ghcr.io/yvans30/meridian-api:${MERIDIAN_TAG:-latest}
     build: !reset null
+  scheduler:
+    image: ghcr.io/yvans30/meridian-api:${MERIDIAN_TAG:-latest}
+    build: !reset null

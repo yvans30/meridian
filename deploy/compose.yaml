@@ -41,5 +41,15 @@ services:
     command: ["python", "-m", "meridian.refresh"]
     depends_on: {migrate: {condition: service_completed_successfully}}
 
+  scheduler:
+    build: ../backend
+    env_file: [../.env]
+    environment:
+      <<: *database-url
+      MERIDIAN_REFRESH_AT: ${MERIDIAN_REFRESH_AT:-23:30}
+    command: ["python", "-m", "meridian.schedule"]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    restart: unless-stopped
+
 volumes:
   pgdata:
