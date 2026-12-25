@@ -24,8 +24,17 @@ from meridian.domain.notices import Notice
 from meridian.timeline.service import NoPrices, build_matrix
 from meridian.timeline.summary import build_summary
 
-UNAVAILABLE = {code: {"model": ErrorOut} for code in (500, 503)}
-ERRORS = {code: {"model": ErrorOut} for code in (404, 422, 500, 503)}
+# Fixed here: Python names some statuses differently from one version to the next (422 Entity, then Content).
+STATUS_TEXT = {403: "Forbidden", 404: "Not Found", 409: "Conflict", 422: "Unprocessable Content",
+               500: "Internal Server Error", 503: "Service Unavailable"}
+
+
+def errors(*codes: int) -> dict[int | str, dict]:
+    return {code: {"model": ErrorOut, "description": STATUS_TEXT[code]} for code in codes}
+
+
+UNAVAILABLE = errors(500, 503)
+ERRORS = errors(404, 422, 500, 503)
 
 app = FastAPI(title="Meridian timeline", version="1")
 
@@ -134,7 +143,7 @@ def same_site(origin: Annotated[str | None, Header()] = None) -> None:
         raise tracking.TrackingRefused("forbidden_origin", 403, f"writes from {origin} are refused")
 
 
-WRITE_ERRORS = {code: {"model": ErrorOut} for code in (403, 404, 409, 422, 500, 503)}
+WRITE_ERRORS = errors(403, 404, 409, 422, 500, 503)
 
 
 @app.post("/assets", response_model=TrackOut, status_code=201, responses=WRITE_ERRORS | {200: {"model": TrackOut}},
