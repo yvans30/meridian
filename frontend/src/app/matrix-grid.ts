@@ -28,7 +28,7 @@ const HEAT_CLASS: Record<string, string> = {
   template: `
     @if (view(); as data) {
       @if (marked()) {
-        <p data-legend class="px-3 pb-2 font-sans text-xs text-muted">
+        <p data-legend class="px-3 pb-2 font-sans text-2xs text-muted">
           <strong class="font-bold text-ink">{{ i18n.t('grid.legendBold') }}</strong>
           {{ i18n.t('grid.legendText') }} <span class="text-faint">—</span> {{ i18n.t('grid.legendNone') }}
         </p>
@@ -61,7 +61,7 @@ const HEAT_CLASS: Record<string, string> = {
                 >
                   {{ label(data.granularity, period.start) }}{{ period.partial ? '*' : '' }}
                   @if (period.partial) {
-                    <span class="block font-sans text-[10px] font-normal">{{ i18n.t('grid.partial') }}</span>
+                    <span class="block font-sans text-2xs font-normal">{{ i18n.t('grid.partial') }}</span>
                   }
                 </th>
               }
@@ -72,14 +72,14 @@ const HEAT_CLASS: Record<string, string> = {
               <tr data-group>
                 <th
                   [attr.colspan]="data.periods.length + 1"
-                  class="bg-panel px-3 py-1 text-left font-sans text-xs tracking-wider text-muted"
+                  class="bg-panel px-3 py-1 text-left font-sans text-2xs tracking-wider text-muted"
                 >
                   {{ i18n.t(group.label) }}
                   @if (group.name === 'fundamentals') {
                     <button
                       type="button"
                       data-details-toggle
-                      class="ml-4 cursor-pointer font-sans text-xs text-muted underline"
+                      class="ml-4 cursor-pointer font-sans text-2xs text-muted underline"
                       [attr.aria-expanded]="fundamentals.details()"
                       (click)="fundamentals.toggle()"
                     >{{ i18n.t('grid.details') }} {{ fundamentals.details() ? '▾' : '▸' }}</button>
@@ -91,7 +91,7 @@ const HEAT_CLASS: Record<string, string> = {
                   <td
                     data-fundamentals-note
                     [attr.colspan]="data.periods.length + 1"
-                    class="px-3 py-1 font-sans text-xs text-muted"
+                    class="px-3 py-1 font-sans text-2xs text-muted"
                   >
                     {{ i18n.t('grid.note') }}
                     @if (data.granularity === 'year') {
@@ -103,16 +103,15 @@ const HEAT_CLASS: Record<string, string> = {
               @for (row of group.rows; track row.key) {
                 <tr [attr.data-row]="row.key" class="border-b border-line">
                   <th
-                    class="sticky left-0 whitespace-nowrap bg-surface px-3 py-2 text-left font-sans font-normal"
-                    [class.pl-8]="detail(row.key, data.granularity)"
-                    [class.text-xs]="detail(row.key, data.granularity)"
+                    class="sticky left-0 whitespace-nowrap bg-surface px-3 py-0 text-left font-sans font-normal"
+                    [class]="rowClass(row.key, data.granularity)"
                     [attr.title]="row.description"
                   >
                     {{ row.label }} <span class="text-muted">{{ unit(row.unit) }}</span>
                   </th>
                   @for (value of row.values; track $index; let column = $index) {
                     <td
-                      class="whitespace-nowrap px-3 py-2 text-right"
+                      class="whitespace-nowrap px-3 py-0 text-right"
                       [class]="cellClass(row, value, data.granularity, row.marks[column])"
                       [attr.data-new]="row.marks[column]?.is_new ? '' : null"
                       [attr.data-carried]="row.marks[column] && !row.marks[column]!.is_new ? '' : null"
@@ -123,7 +122,7 @@ const HEAT_CLASS: Record<string, string> = {
                   >
                     <span data-value>{{ show(row, value) }}</span>
                     @if (cover(row.marks[column], data.granularity); as covered) {
-                      <span data-coverage class="block font-sans text-[10px] font-normal text-muted">{{
+                      <span data-coverage class="block font-sans text-2xs font-normal text-muted">{{
                         covered
                       }}</span>
                     }
@@ -232,6 +231,11 @@ export class MatrixGrid {
   }
 
   protected readonly detail = isDetail;
+
+  // Detail rows sit under their amount, smaller and on the compact row height of the brand.
+  protected rowClass(key: string, granularity: Granularity): string {
+    return isDetail(key, granularity) ? 'h-(--row-h-compact) pl-8 text-2xs' : 'h-(--row-h)';
+  }
   protected readonly marked = computed(() => !!this.view()?.rows.some((row) => row.marks.some((mark) => mark)));
   protected label = periodLabel;
 

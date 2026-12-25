@@ -15,7 +15,7 @@ import { SummaryService } from './summary.service';
           <div class="font-semibold">{{ matrix.ticker() }}</div>
           <div class="font-mono text-sm text-muted">{{ range() }}</div>
           @if (summary.summary()?.partial) {
-            <div class="text-xs text-muted">{{ i18n.t('grid.partial') }}</div>
+            <div class="text-2xs text-muted">{{ i18n.t('grid.partial') }}</div>
           }
         </div>
         <button
@@ -45,7 +45,7 @@ import { SummaryService } from './summary.service';
             <dt class="font-sans text-muted">{{ i18n.t('panel.spread') }}</dt>
             <dd data-field="spread" class="text-right" [class]="spreadClass(data.spread)">{{ spread(data.spread) }}</dd>
           </dl>
-          <h3 class="mb-1 mt-4 text-xs tracking-wider text-muted">{{ i18n.t('group.macro') }}</h3>
+          <h3 class="mb-1 mt-4 text-2xs tracking-wider text-muted">{{ i18n.t('group.macro') }}</h3>
           <table class="w-full font-mono text-sm">
             @for (row of data.macro; track row.key) {
               <tr [attr.data-macro]="row.key">
@@ -60,7 +60,7 @@ import { SummaryService } from './summary.service';
           </table>
           @if (data.fundamentals.length > 0) {
             <section data-fundamentals-block>
-              <h3 class="mb-1 mt-4 text-xs tracking-wider text-muted">{{ i18n.t('panel.twelveMonths') }}</h3>
+              <h3 class="mb-1 mt-4 text-2xs tracking-wider text-muted">{{ i18n.t('panel.twelveMonths') }}</h3>
               <table class="w-full font-mono text-sm">
                 @for (row of data.fundamentals; track row.key) {
                   <tr [attr.data-fundamental]="row.key">
@@ -73,7 +73,7 @@ import { SummaryService } from './summary.service';
                   </tr>
                 }
               </table>
-              <h3 class="mb-1 mt-4 text-xs tracking-wider text-muted">{{ i18n.t('panel.filings') }}</h3>
+              <h3 class="mb-1 mt-4 text-2xs tracking-wider text-muted">{{ i18n.t('panel.filings') }}</h3>
               @for (filing of data.filings; track filing.published_at + filing.label) {
                 <div data-filing class="mb-2">
                   <div data-filing-title class="font-sans text-sm">
@@ -100,9 +100,14 @@ import { SummaryService } from './summary.service';
             </section>
           }
           @if (data.warnings.length > 0) {
-            <ul data-warnings class="mt-4 rounded bg-warn-bg px-3 py-2 text-sm text-warn-ink">
+            <ul
+              data-warnings
+              class="mt-4 rounded border-l-2 border-dotted border-warn-ink bg-warn-bg px-3 py-2 text-sm text-warn-ink"
+            >
               @for (warning of data.warnings; track $index) {
-                <li>{{ i18n.notice('warning', warning) }}</li>
+                <li><span data-warn-marker aria-hidden="true" class="mr-1 font-mono">~</span>{{
+                  i18n.notice('warning', warning)
+                }}</li>
               }
             </ul>
           }

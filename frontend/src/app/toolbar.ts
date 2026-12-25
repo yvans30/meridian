@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Granularity } from './format';
 import { Key } from './i18n';
+import { Logo } from './logo';
 import { I18nService } from './i18n.service';
 import { MatrixService } from './matrix.service';
 import { OrderService } from './order.service';
@@ -16,9 +17,10 @@ const GRANULARITIES: { value: Granularity; letter: string; name: Key }[] = [
 
 @Component({
   selector: 'app-toolbar',
+  imports: [Logo],
   template: `
     <header class="flex flex-wrap items-center gap-4 border-b border-line bg-panel px-4 py-3">
-      <span class="text-lg font-semibold tracking-tight">Meridian</span>
+      <app-logo class="h-7" />
       <label class="flex items-center gap-2 text-sm text-muted">
         {{ i18n.t('toolbar.asset') }}
         <select
@@ -51,7 +53,7 @@ const GRANULARITIES: { value: Granularity; letter: string; name: Key }[] = [
           >{{ item.letter }}</button>
         }
       </div>
-      <span class="hidden text-xs text-muted md:inline">{{ i18n.t('toolbar.keys') }}</span>
+      <span class="hidden text-2xs text-muted md:inline">{{ i18n.t('toolbar.keys') }}</span>
       <button
         type="button"
         data-order-toggle

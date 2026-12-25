@@ -28,6 +28,14 @@ function luminance([r, g, b]: Rgba): number {
   return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
 }
 
+function hue([r, g, b]: Rgba): number {
+  const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)];
+  if (max === min) return 0;
+  const d = max - min;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
 function contrast(text: Rgba, background: Rgba): number {
   const [a, b] = [luminance(text), luminance(background)].sort((x, y) => y - x);
   return (a + 0.05) / (b + 0.05);
@@ -57,6 +65,17 @@ describe('theme contrast', () => {
     expect(contrast(parse(palette['new-mark']), surface)).toBeGreaterThanOrEqual(3);
     expect(contrast(parse(palette['faint']), surface), 'faint').toBeGreaterThanOrEqual(3);
     expect(contrast(parse(palette['muted']), surface) - contrast(parse(palette['faint']), surface)).toBeGreaterThan(1);
+  });
+
+  it.each(['dark', 'light'])('keeps the warning hue at least 25 degrees from the fall hue in the %s theme', (theme) => {
+    const palette = tokens(theme);
+    const gap = Math.abs(hue(parse(palette['warn-ink'])) - hue(parse(palette['down-ink'])));
+    expect(Math.min(gap, 360 - gap)).toBeGreaterThanOrEqual(25);
+  });
+
+  it.each(['dark', 'light'])('adds the brand tokens to the %s theme', (theme) => {
+    expect(Object.keys(tokens(theme))).toEqual(
+      expect.arrayContaining(['panel-raised', 'line-strong', 'focus-ring', 'shadow-pop']));
   });
 
   it('defines the same tokens in both themes', () => {

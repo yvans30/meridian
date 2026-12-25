@@ -882,4 +882,34 @@ describe('App', () => {
       expect(document.documentElement.lang).toBe('en');
     });
   });
+
+  describe('brand', () => {
+    it('shows the logo in the toolbar, drawn with the theme colours', async () => {
+      await open();
+      const logo = screen.querySelector('header svg[data-logo]');
+      expect(logo?.querySelector('title')?.textContent).toBe('Meridian');
+      expect(logo?.innerHTML).toContain('var(--selection)');
+      expect(logo?.innerHTML).not.toMatch(/#[0-9a-f]{6}/i);
+    });
+
+    it('uses no 12 px text and gives the data rows the brand height', async () => {
+      localStorage.setItem('meridian-fundamentals-details', 'open');
+      await open({ ...NFLX_YEAR, granularity: 'month' });
+      mouse('mousedown', header(0));
+      mouse('mouseup', document);
+      http.expectOne((request) => request.url.endsWith('/summary')).flush({ ...SUMMARY_FUNDAMENTALS, partial: true });
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(screen.querySelectorAll('.text-xs, [class*="text-[10px]"]').length).toBe(0);
+      expect(screen.querySelector('tr[data-row="close"] th')?.className).toContain('h-(--row-h)');
+      expect(screen.querySelector('tr[data-row="revenue_ttm"] th')?.className).toContain('h-(--row-h-compact)');
+      localStorage.clear();
+    });
+
+    it('marks every warning with a sign, not with its colour alone', async () => {
+      await open({ ...NFLX_MONTH, warnings: [STALE] });
+      const item = screen.querySelector('[data-warnings] li');
+      expect(item?.querySelector('[data-warn-marker]')?.textContent?.trim()).toBe('~');
+    });
+  });
 });

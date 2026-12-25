@@ -7,9 +7,15 @@ import { MatrixService } from './matrix.service';
   template: `
     @if (matrix.matrix()?.warnings; as warnings) {
       @if (warnings.length > 0) {
-        <ul data-warnings class="border-b border-line bg-warn-bg px-4 py-2 text-sm text-warn-ink">
+        <ul
+          data-warnings
+          class="border-b border-l-2 border-dotted border-line border-l-warn-ink bg-warn-bg px-4 py-2 text-sm
+            text-warn-ink"
+        >
           @for (warning of warnings; track $index) {
-            <li>{{ i18n.notice('warning', warning) }}</li>
+            <li><span data-warn-marker aria-hidden="true" class="mr-1 font-mono">~</span>{{
+              i18n.notice('warning', warning)
+            }}</li>
           }
         </ul>
       }

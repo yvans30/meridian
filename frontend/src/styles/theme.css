@@ -6,7 +6,7 @@
   --muted: #8a93a1;
   --up-ink: #9fcfff;
   --down-ink: #ffc08a;
-  --warn-ink: #ffd166;
+  --warn-ink: #eadf5c;
   --warn-bg: #17140b;
   --heat-low-up: rgba(90, 176, 255, 0.08);
   --heat-mid-up: rgba(90, 176, 255, 0.24);
@@ -19,6 +19,10 @@
   --select-bg: rgba(180, 165, 255, 0.18);
   --new-mark: #7f93ad;
   --faint: #5c6470;
+  --panel-raised: #181c22;
+  --line-strong: #5f6877;
+  --focus-ring: #b4a5ff;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px #232830;
 }
 
 :root[data-theme='light'] {
@@ -29,7 +33,7 @@
   --muted: #5b6472;
   --up-ink: #1a5fb4;
   --down-ink: #a24d05;
-  --warn-ink: #6b4700;
+  --warn-ink: #585000;
   --warn-bg: #fff4d6;
   --heat-low-up: rgba(31, 111, 209, 0.1);
   --heat-mid-up: rgba(31, 111, 209, 0.22);
@@ -42,4 +46,25 @@
   --select-bg: rgba(109, 79, 214, 0.1);
   --new-mark: #5d7391;
   --faint: #858d9a;
+  --panel-raised: #ffffff;
+  --line-strong: #7a8494;
+  --focus-ring: #6d4fd6;
+  --shadow-pop: 0 8px 24px rgba(20, 24, 30, 0.12), 0 0 0 1px #e1e4e9;
+}
+
+/* Row, spacing and motion scales of the brand (docs/brand/brand-tokens.css); type sizes live in styles.css. */
+:root {
+  --row-h: 32px;
+  --row-h-compact: 28px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
 }
