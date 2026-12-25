@@ -83,6 +83,9 @@ Le service `scheduler` rafraîchit tout seul chaque jour ouvré à 23:30 UTC, ap
 (`MERIDIAN_REFRESH_AT` dans `deploy/.env` pour changer l'heure). Son journal : `docker compose logs scheduler`.
 Pour forcer un passage : `docker compose exec scheduler python -m meridian.refresh`.
 
+Une action se suit ou se retire depuis la barre de l'écran (champ « Ticker », bouton « Retirer ») ; les écritures ne
+sont acceptées que depuis `localhost` ou `127.0.0.1` (`MERIDIAN_ALLOWED_HOSTS` pour une autre adresse).
+
 L'écran n'est exposé que sur `127.0.0.1` : il n'y a pas d'authentification, ne pas l'ouvrir sur Internet tel quel.
 
 ## Intégration et livraison continues

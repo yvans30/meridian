@@ -123,8 +123,13 @@ def get_tracker() -> tracking.Tracker:
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
+def allowed_hosts() -> set[str]:
+    extra = os.environ.get("MERIDIAN_ALLOWED_HOSTS", "")
+    return LOCAL_HOSTS | {host.strip() for host in extra.split(",") if host.strip()}
+
+
 def same_site(origin: Annotated[str | None, Header()] = None) -> None:
-    if origin and urlsplit(origin).hostname not in LOCAL_HOSTS:
+    if origin and urlsplit(origin).hostname not in allowed_hosts():
         raise tracking.TrackingRefused("forbidden_origin", 403, f"writes from {origin} are refused")
 
 

@@ -69,13 +69,23 @@ export class MatrixService {
     this.load();
   }
 
-  private loadAssets(): void {
+  // After a stock is tracked or untracked: the wanted one if listed, else the one shown, else the first.
+  reloadAssets(wanted?: string): void {
+    this.loadAssets(wanted);
+  }
+
+  reload(): void {
+    this.load();
+  }
+
+  private loadAssets(wanted?: string): void {
     this.state.set({ kind: 'loading' });
     this.http.get<AssetOut[]>('/api/assets').subscribe({
       next: (assets) => {
         this.assets.set(assets);
         if (assets.length === 0) return this.state.set({ kind: 'empty' });
-        this.selectTicker(assets[0].ticker);
+        const listed = (ticker?: string | null) => assets.find((asset) => asset.ticker === ticker)?.ticker;
+        this.selectTicker(listed(wanted) ?? listed(this.ticker()) ?? assets[0].ticker);
       },
       error: (error) => this.state.set(failure(error)),
     });

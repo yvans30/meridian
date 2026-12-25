@@ -425,3 +425,20 @@ _2026-12-25 · statut : active · ticket #23_
   lendemain de la période.
 - **Compromis :** les prix n'ont pas de date de publication : une séance est connue le jour même. Les splits sont
   pris à leur date d'effet, pas à leur date d'annonce.
+
+## D41 — Suivre une action depuis l'écran : prix dans la requête, dépôts SEC en tâche de fond
+_2026-12-25 · statut : active · ticket #22 · avis d'un sous-agent architecte backend_
+
+- **Décision :** `POST /assets {ticker}` charge les cours dans la requête (quelques secondes ; un ticker inconnu
+  répond tout de suite), puis lance les dépôts SEC en tâche de fond sur leur propre connexion ; leur état vit dans
+  `asset_sync` (`pending`, `done`, `failed`, `none` pour un fonds) et l'écran le relève toutes les 3 s.
+  `DELETE /assets/{ticker}` met `assets.tracked` à faux et garde les données ; SPY est protégé.
+- **Garde-fous :** ticker validé (`^[A-Z][A-Z0-9.-]{0,9}$`) ; écriture refusée si `Origin` n'est pas une adresse
+  locale (formulaire d'un autre site, rebinding DNS), liste étendue par `MERIDIAN_ALLOWED_HOSTS` ; un seul ajout à
+  la fois (verrou consultatif PostgreSQL) ; l'ajout est validé avant la tâche de fond (`conn.transaction()`).
+- **Alternatives écartées :** tout en synchrone (jusqu'à une minute d'attente) ; file en base relevée par le
+  scheduler (une boucle de plus pour un utilisateur) ; suppression des données au retrait (perd l'historique
+  bitemporel, sept suppressions ordonnées).
+- **Compromis :** une tâche perdue au redémarrage de l'API laisse `pending` jusqu'au rafraîchissement de la nuit, qui
+  recharge les dépôts de toutes les actions suivies ; l'API détient maintenant les clés des sources ; un seul worker
+  uvicorn tant que les tâches tournent dans le processus. Pas de plafond d'actions suivies (un utilisateur).

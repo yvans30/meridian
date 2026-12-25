@@ -960,4 +960,82 @@ describe('App', () => {
       http.expectOne(MATRIX_URL).flush(NFLX_MONTH);
     });
   });
+
+  describe('tracking from the screen', () => {
+    const ASSETS = assets as AssetOut[];
+    const MSFT = { ...ASSETS[0], ticker: 'MSFT', name: 'Microsoft' };
+    const settle = async () => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const submit = (ticker: string) => {
+      const input = screen.querySelector<HTMLInputElement>('input[data-track-input]')!;
+      input.value = ticker;
+      input.dispatchEvent(new Event('input'));
+      screen.querySelector<HTMLFormElement>('form[data-track]')!.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+    };
+
+    afterEach(() => vi.useRealTimers());
+
+    it('tracks a stock, shows it and follows its filings until they are loaded', async () => {
+      await open();
+      vi.useFakeTimers();
+      submit(' msft ');
+      const post = http.expectOne({ method: 'POST', url: '/api/assets' });
+      expect(post.request.body).toEqual({ ticker: 'MSFT' });
+      expect(screen.querySelector('[data-track-status]')?.textContent).toContain('Chargement des cours de MSFT…');
+      post.flush({ asset: MSFT, fundamentals: 'pending' }, { status: 201, statusText: 'Created' });
+      http.expectOne('/api/assets').flush([...ASSETS, MSFT]);
+      http.expectOne('/api/assets/MSFT/matrix?granularity=month').flush(NFLX_MONTH);
+      fixture.detectChanges();
+      expect(screen.querySelector<HTMLSelectElement>('select')!.value).toBe('MSFT');
+      expect(screen.querySelector('[data-track-status]')?.textContent).toContain(
+        'Dépôts SEC de MSFT en cours de chargement…');
+      await vi.advanceTimersByTimeAsync(3000);
+      http.expectOne('/api/assets/MSFT/sync').flush({ fundamentals: 'pending' });
+      await vi.advanceTimersByTimeAsync(3000);
+      http.expectOne('/api/assets/MSFT/sync').flush({ fundamentals: 'done' });
+      http.expectOne('/api/assets/MSFT/matrix?granularity=month').flush(NFLX_FUNDAMENTALS);
+      fixture.detectChanges();
+      expect(screen.querySelector('[data-track-status]')).toBeNull();
+      expect(screen.querySelector<HTMLInputElement>('input[data-track-input]')!.value).toBe('');
+    });
+
+    it('says why a ticker is refused, in the language of the screen', async () => {
+      await open();
+      submit('NOPE');
+      http.expectOne({ method: 'POST', url: '/api/assets' }).flush(
+        { detail: 'unknown ticker NOPE', code: 'unknown_ticker', params: { ticker: 'NOPE' } },
+        { status: 404, statusText: 'x' });
+      fixture.detectChanges();
+      expect(screen.querySelector('[data-track-error]')?.textContent).toContain(
+        'NOPE : ticker inconnu de la source de cours.');
+    });
+
+    it('untracks the shown stock after a second click and shows the next one', async () => {
+      await open();
+      const button = () => screen.querySelector<HTMLButtonElement>('button[data-untrack]')!;
+      button().click();
+      fixture.detectChanges();
+      expect(button().textContent).toContain('Confirmer le retrait de AAPL');
+      button().click();
+      fixture.detectChanges();
+      http.expectOne({ method: 'DELETE', url: '/api/assets/AAPL' }).flush(null, { status: 204, statusText: 'x' });
+      http.expectOne('/api/assets').flush(ASSETS.slice(1));
+      http.expectOne('/api/assets/NFLX/matrix?granularity=month').flush(NFLX_MONTH);
+      await settle();
+      expect(screen.querySelector<HTMLSelectElement>('select')!.value).toBe('NFLX');
+    });
+
+    it('offers no untracking for the market benchmark', async () => {
+      await open();
+      const select = screen.querySelector('select')!;
+      select.value = 'SPY';
+      select.dispatchEvent(new Event('change'));
+      http.expectOne('/api/assets/SPY/matrix?granularity=month').flush(NFLX_MONTH);
+      await settle();
+      expect(screen.querySelector('button[data-untrack]')).toBeNull();
+    });
+  });
 });

@@ -122,3 +122,9 @@ def test_a_second_tracking_waits_for_the_first(client, migrated_dsn, market):
         response = client.post("/assets", json={"ticker": "ZZN"})
         other.execute("select pg_advisory_unlock(hashtext('meridian-tracking'))")
     assert (response.status_code, response.json()["code"]) == (409, "sync_in_progress")
+
+
+def test_another_host_can_be_allowed_for_writes(client, market, monkeypatch):
+    monkeypatch.setenv("MERIDIAN_ALLOWED_HOSTS", "meridian.lan, other.lan")
+    headers = {"Origin": "http://meridian.lan:8080"}
+    assert client.post("/assets", json={"ticker": "ZZN"}, headers=headers).status_code == 201

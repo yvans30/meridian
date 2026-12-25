@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Granularity } from './format';
 import { Key } from './i18n';
 import { Logo } from './logo';
@@ -6,6 +6,7 @@ import { I18nService } from './i18n.service';
 import { MatrixService } from './matrix.service';
 import { OrderService } from './order.service';
 import { ThemeService } from './theme.service';
+import { TrackingService } from './tracking.service';
 
 const GRANULARITIES: { value: Granularity; letter: string; name: Key }[] = [
   { value: 'day', letter: 'D', name: 'granularity.day' },
@@ -19,7 +20,7 @@ const GRANULARITIES: { value: Granularity; letter: string; name: Key }[] = [
   selector: 'app-toolbar',
   imports: [Logo],
   template: `
-    <header class="flex flex-wrap items-center gap-4 border-b border-line bg-panel px-4 py-3">
+    <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-panel px-4 py-3">
       <app-logo class="h-7" />
       <label class="flex items-center gap-2 text-sm text-muted">
         {{ i18n.t('toolbar.asset') }}
@@ -35,7 +36,31 @@ const GRANULARITIES: { value: Granularity; letter: string; name: Key }[] = [
       </label>
       @if (current(); as asset) {
         <span class="text-sm text-muted">{{ asset.name }} · {{ asset.currency }}</span>
+        @if (asset.ticker !== 'SPY') {
+          <button
+            type="button"
+            data-untrack
+            class="rounded border border-line px-2 py-1 text-sm text-muted hover:text-ink"
+            (click)="untrack(asset.ticker)"
+            (blur)="confirming.set(null)"
+          >{{ untrackLabel(asset.ticker) }}</button>
+        }
       }
+      <form data-track class="flex items-center gap-1" (submit)="track($event)">
+        <input
+          data-track-input
+          class="w-20 rounded border border-line bg-surface px-2 py-1 font-mono text-sm uppercase text-ink"
+          [placeholder]="i18n.t('track.placeholder')"
+          [attr.aria-label]="i18n.t('track.placeholder')"
+          [value]="draft()"
+          (input)="draft.set($any($event.target).value)"
+        />
+        <button
+          type="submit"
+          class="rounded border border-line px-2 py-1 text-sm text-muted hover:text-ink"
+          [disabled]="tracking.state().kind === 'adding'"
+        >{{ i18n.t('track.submit') }}</button>
+      </form>
       <div
         class="flex overflow-hidden rounded border border-line"
         role="group"
@@ -53,7 +78,7 @@ const GRANULARITIES: { value: Granularity; letter: string; name: Key }[] = [
           >{{ item.letter }}</button>
         }
       </div>
-      <span class="hidden text-2xs text-muted md:inline">{{ i18n.t('toolbar.keys') }}</span>
+      <span class="hidden text-2xs text-muted 2xl:inline">{{ i18n.t('toolbar.keys') }}</span>
       <label class="flex items-center gap-2 text-sm text-muted">
         {{ i18n.t('toolbar.asOf') }}
         <input
@@ -69,27 +94,27 @@ const GRANULARITIES: { value: Granularity; letter: string; name: Key }[] = [
         <button
           type="button"
           data-as-of-reset
-          class="rounded border border-line px-3 py-1 text-sm text-muted hover:text-ink"
+          class="rounded border border-line px-2 py-1 text-sm text-muted hover:text-ink"
           (click)="matrix.selectAsOf(null)"
         >{{ i18n.t('toolbar.today') }}</button>
       }
       <button
         type="button"
         data-order-toggle
-        class="ml-auto rounded border border-line px-3 py-1 text-sm text-muted hover:text-ink"
+        class="ml-auto rounded border border-line px-2 py-1 text-sm text-muted hover:text-ink"
         [attr.aria-pressed]="order.order() === 'newest-first'"
         (click)="order.toggle()"
       >{{ i18n.t(order.order() === 'newest-first' ? 'toolbar.newestFirst' : 'toolbar.oldestFirst') }}</button>
       <button
         type="button"
         data-theme-toggle
-        class="rounded border border-line px-3 py-1 text-sm text-muted hover:text-ink"
+        class="rounded border border-line px-2 py-1 text-sm text-muted hover:text-ink"
         (click)="theme.toggle()"
       >{{ i18n.t(theme.theme() === 'dark' ? 'toolbar.lightTheme' : 'toolbar.darkTheme') }}</button>
       <button
         type="button"
         data-lang-toggle
-        class="rounded border border-line px-3 py-1 text-sm text-muted hover:text-ink"
+        class="rounded border border-line px-2 py-1 text-sm text-muted hover:text-ink"
         [attr.lang]="i18n.lang() === 'fr' ? 'en' : 'fr'"
         [title]="i18n.t('toolbar.otherLangTitle')"
         (click)="i18n.toggle()"
@@ -102,6 +127,27 @@ export class Toolbar {
   protected readonly theme = inject(ThemeService);
   protected readonly order = inject(OrderService);
   protected readonly i18n = inject(I18nService);
+  protected readonly tracking = inject(TrackingService);
+  protected readonly draft = signal('');
+  protected readonly confirming = signal<string | null>(null);
+
+  protected track(event: Event): void {
+    event.preventDefault();
+    this.tracking.track(this.draft());
+    this.draft.set('');
+    (event.target as HTMLFormElement).reset();
+  }
+
+  protected untrackLabel(ticker: string): string {
+    return this.confirming() === ticker ? this.i18n.t('track.confirm', { ticker }) : this.i18n.t('track.untrack');
+  }
+
+  // A first click asks, a second one untracks: no browser dialog.
+  protected untrack(ticker: string): void {
+    if (this.confirming() !== ticker) return this.confirming.set(ticker);
+    this.confirming.set(null);
+    this.tracking.untrack(ticker);
+  }
   protected readonly today = new Date().toLocaleDateString('sv');
   protected readonly granularities = GRANULARITIES;
 
