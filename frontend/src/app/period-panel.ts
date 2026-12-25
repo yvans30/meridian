@@ -1,4 +1,5 @@
 import { Component, computed, inject, output } from '@angular/core';
+import { SummaryOut } from './api/types';
 import { formatValue, rangeLabel, unitLabel } from './format';
 import { I18nService } from './i18n.service';
 import { MatrixService } from './matrix.service';
@@ -57,6 +58,47 @@ import { SummaryService } from './summary.service';
               </tr>
             }
           </table>
+          @if (data.fundamentals.length > 0) {
+            <section data-fundamentals-block>
+              <h3 class="mb-1 mt-4 text-xs tracking-wider text-muted">{{ i18n.t('panel.twelveMonths') }}</h3>
+              <table class="w-full font-mono text-sm">
+                @for (row of data.fundamentals; track row.key) {
+                  <tr [attr.data-fundamental]="row.key">
+                    <th class="py-0.5 text-left font-sans font-normal text-muted" [attr.title]="row.description">
+                      {{ row.label }} {{ unit(row.unit) }}
+                    </th>
+                    <td class="whitespace-nowrap text-right">
+                      {{ show(row.key, row.unit, row.before) }} → {{ show(row.key, row.unit, row.after) }}
+                    </td>
+                  </tr>
+                }
+              </table>
+              <h3 class="mb-1 mt-4 text-xs tracking-wider text-muted">{{ i18n.t('panel.filings') }}</h3>
+              @for (filing of data.filings; track filing.published_at + filing.label) {
+                <div data-filing class="mb-2">
+                  <div data-filing-title class="font-sans text-sm">
+                    {{ filing.label ? filing.label + ' · ' : ''
+                    }}{{ i18n.t('mark.filed', { date: filing.published_at }) }}
+                  </div>
+                  <table class="w-full font-mono text-sm">
+                    @for (metric of filing.metrics; track metric.key) {
+                      <tr [attr.data-metric]="metric.key">
+                        <th
+                          class="py-0.5 pl-3 text-left font-sans font-normal text-muted"
+                          [attr.title]="metric.description"
+                        >
+                          {{ metric.label }} {{ unit(metric.unit) }}
+                        </th>
+                        <td class="whitespace-nowrap text-right">{{ figure(metric) }}</td>
+                      </tr>
+                    }
+                  </table>
+                </div>
+              } @empty {
+                <p data-no-filing class="text-sm text-muted">{{ i18n.t('panel.noFiling') }}</p>
+              }
+            </section>
+          }
           @if (data.warnings.length > 0) {
             <ul data-warnings class="mt-4 rounded bg-warn-bg px-3 py-2 text-sm text-warn-ink">
               @for (warning of data.warnings; track $index) {
@@ -99,6 +141,12 @@ export class PeriodPanel {
 
   protected unit(unit: string): string {
     return unitLabel(unit, this.i18n.lang());
+  }
+
+  protected figure(metric: SummaryOut['filings'][number]['metrics'][number]): string {
+    const value = this.show(metric.key, metric.unit, metric.value);
+    if (metric.value === null || metric.change === null) return value;
+    return `${value} (${this.show(`${metric.key}_yoy`, 'percent', metric.change)} ${unitLabel('percent')})`;
   }
 
   protected show(key: string, unit: string, value: number | null): string {

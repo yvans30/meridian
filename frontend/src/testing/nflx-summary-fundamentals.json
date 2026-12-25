@@ -1,0 +1,144 @@
+{
+  "asset": {
+    "ticker": "NFLX",
+    "name": "NetFlix Inc",
+    "currency": "USD"
+  },
+  "from": "2026-01-01",
+  "to": "2026-06-30",
+  "partial": false,
+  "return": -23.848122866894197,
+  "benchmark_return": 9.50991318629751,
+  "spread": -33.35803605319171,
+  "macro": [
+    {
+      "key": "fed_funds",
+      "label": "Taux Fed",
+      "description": "Taux auquel les banques américaines se prêtent au jour le jour, piloté par la Réserve fédérale : moyenne des mois de la période. En vue jour et semaine : dernière valeur déjà publiée à la fin de la colonne.",
+      "unit": "percent",
+      "before": 3.72,
+      "after": 3.63
+    },
+    {
+      "key": "us10y",
+      "label": "Taux 10 ans",
+      "description": "Taux auquel l'État américain emprunte pour 10 ans, référence des taux longs : dernière valeur quotidienne de la période.",
+      "unit": "percent",
+      "before": 4.18,
+      "after": 4.44
+    },
+    {
+      "key": "inflation",
+      "label": "Inflation sur un an",
+      "description": "Hausse des prix à la consommation aux États-Unis sur un an (indice CPI non désaisonnalisé), au dernier mois mesuré de la période : 3 veut dire des prix 3 % plus hauts qu'un an avant. En vue jour et semaine : dernière valeur déjà publiée à la fin de la colonne.",
+      "unit": "percent",
+      "before": 2.67708052787503,
+      "after": 3.53142506378638
+    },
+    {
+      "key": "unemployment",
+      "label": "Chômage",
+      "description": "Part de la population active américaine qui cherche un emploi sans en avoir, au dernier mois mesuré de la période. En vue jour et semaine : dernière valeur déjà publiée à la fin de la colonne.",
+      "unit": "percent",
+      "before": 4.4,
+      "after": 4.2
+    }
+  ],
+  "fundamentals": [
+    {
+      "key": "revenue_ttm",
+      "label": "Revenu, 12 mois",
+      "description": "Chiffre d'affaires : l'argent facturé aux clients pour les produits et services vendus, avant toute dépense. Cumul des 4 derniers trimestres (12 mois glissants). Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+      "unit": "usd_total",
+      "before": 43378787000.0,
+      "after": 46889992000.0
+    },
+    {
+      "key": "net_income_ttm",
+      "label": "Résultat net, 12 mois",
+      "description": "Ce qui reste du chiffre d'affaires une fois payées toutes les charges, intérêts et impôts compris ; négatif en cas de perte, parfois à cause d'un élément ponctuel. Cumul des 4 derniers trimestres (12 mois glissants). Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+      "unit": "usd_total",
+      "before": 10431287000.0,
+      "after": 13373641000.0
+    },
+    {
+      "key": "operating_margin_ttm",
+      "label": "Marge d'exploitation, 12 mois",
+      "description": "Part du chiffre d'affaires qui reste en résultat d'exploitation, sur les 12 derniers mois : 30 veut dire 30 $ de résultat pour 100 $ de ventes. Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+      "unit": "percent",
+      "before": 29.144904397626426,
+      "after": 29.721909528156882
+    },
+    {
+      "key": "free_cash_flow_ttm",
+      "label": "Free cash flow, 12 mois",
+      "description": "Flux de trésorerie disponible : flux d'exploitation moins investissements, l'argent qui reste pour rembourser des dettes, racheter des actions ou verser des dividendes. Cumul des 4 derniers trimestres (12 mois glissants). Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+      "unit": "usd_total",
+      "before": 8966966000.0,
+      "after": 11894206000.0
+    }
+  ],
+  "filings": [
+    {
+      "label": "T4 2025",
+      "published_at": "2026-01-23",
+      "metrics": [
+        {
+          "key": "revenue",
+          "label": "Revenu",
+          "description": "Chiffre d'affaires : l'argent facturé aux clients pour les produits et services vendus, avant toute dépense. Chiffre du dernier trimestre. Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+          "unit": "usd_total",
+          "value": 12050762000.0,
+          "change": 17.60841956673456
+        },
+        {
+          "key": "net_income",
+          "label": "Résultat net",
+          "description": "Ce qui reste du chiffre d'affaires une fois payées toutes les charges, intérêts et impôts compris ; négatif en cas de perte, parfois à cause d'un élément ponctuel. Chiffre du dernier trimestre. Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+          "unit": "usd_total",
+          "value": 2418521000.0,
+          "change": 29.42908808540266
+        },
+        {
+          "key": "eps_diluted",
+          "label": "Résultat par action",
+          "description": "Résultat net divisé par le nombre d'actions, en comptant celles qui peuvent encore être créées (options, obligations convertibles), corrigé des splits. Les sociétés ne publient pas le 4e trimestre seul : il garde le 3e jusqu'au trimestre suivant. Chiffre du dernier trimestre. Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+          "unit": "usd",
+          "value": null,
+          "change": null
+        }
+      ]
+    },
+    {
+      "label": "T1 2026",
+      "published_at": "2026-04-17",
+      "metrics": [
+        {
+          "key": "revenue",
+          "label": "Revenu",
+          "description": "Chiffre d'affaires : l'argent facturé aux clients pour les produits et services vendus, avant toute dépense. Chiffre du dernier trimestre. Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+          "unit": "usd_total",
+          "value": 12249757000.0,
+          "change": 16.19072578530127
+        },
+        {
+          "key": "net_income",
+          "label": "Résultat net",
+          "description": "Ce qui reste du chiffre d'affaires une fois payées toutes les charges, intérêts et impôts compris ; négatif en cas de perte, parfois à cause d'un élément ponctuel. Chiffre du dernier trimestre. Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+          "unit": "usd_total",
+          "value": 5282791000.0,
+          "change": 82.77333790947881
+        },
+        {
+          "key": "eps_diluted",
+          "label": "Résultat par action",
+          "description": "Résultat net divisé par le nombre d'actions, en comptant celles qui peuvent encore être créées (options, obligations convertibles), corrigé des splits. Les sociétés ne publient pas le 4e trimestre seul : il garde le 3e jusqu'au trimestre suivant. Chiffre du dernier trimestre. Source : dépôts auprès de la SEC ; chaque colonne montre le dernier chiffre déjà déposé à sa date de fin (gras le jour du dépôt, gris ensuite).",
+          "unit": "usd",
+          "value": 1.23,
+          "change": 86.08169440242058
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

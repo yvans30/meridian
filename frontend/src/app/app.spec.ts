@@ -6,6 +6,7 @@ import nflxFundamentals from '../testing/nflx-fundamentals-month.json';
 import nflxMonth from '../testing/nflx-month.json';
 import nflxYear from '../testing/nflx-fundamentals-year.json';
 import nflxSummary from '../testing/nflx-summary.json';
+import nflxSummaryFundamentals from '../testing/nflx-summary-fundamentals.json';
 import { AssetOut, MatrixOut, SummaryOut } from './api/types';
 import { App } from './app';
 import { FundamentalsService } from './fundamentals.service';
@@ -16,6 +17,7 @@ const NFLX_MONTH = nflxMonth as MatrixOut;
 const NFLX_FUNDAMENTALS = nflxFundamentals as MatrixOut;
 const NFLX_YEAR = nflxYear as MatrixOut;
 const SUMMARY = nflxSummary as SummaryOut;
+const SUMMARY_FUNDAMENTALS = nflxSummaryFundamentals as SummaryOut;
 const SUMMARY_APR_SEP = '/api/assets/AAPL/summary?from=2026-04-01&to=2026-09-30';
 const MATRIX_URL = '/api/assets/AAPL/matrix?granularity=month';
 const STALE = {
@@ -770,6 +772,47 @@ describe('App', () => {
     expect(document.documentElement.dataset['theme']).not.toBe(before);
   });
 
+  describe('fundamentals of the range', () => {
+    const settle = async () => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const choose = async (summary: SummaryOut) => {
+      await open(NFLX_FUNDAMENTALS);
+      drag(0, 5);
+      http.expectOne('/api/assets/AAPL/summary?from=2026-01-01&to=2026-06-30').flush(summary);
+      await settle();
+    };
+    const filings = () => [...(panel()?.querySelectorAll<HTMLElement>('[data-filing]') ?? [])];
+    const clean = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim();
+
+    it('shows the twelve-month figures known before the range and at its end', async () => {
+      await choose(SUMMARY_FUNDAMENTALS);
+      expect(text('tr[data-fundamental="revenue_ttm"]')).toContain('43 379 → 46 890');
+      expect(text('tr[data-fundamental="operating_margin_ttm"]')).toContain('29,14 → 29,72');
+    });
+
+    it('lists the filings of the range with each quarter, its date and its change over a year', async () => {
+      await choose(SUMMARY_FUNDAMENTALS);
+      expect(filings().length).toBe(2);
+      expect(clean(filings()[0].querySelector('[data-filing-title]'))).toBe('T4 2025 · publié le 2026-01-23');
+      expect(clean(filings()[0].querySelector('[data-metric="revenue"]'))).toContain('12 051 (+17,61 %)');
+      expect(clean(filings()[0].querySelector('[data-metric="eps_diluted"]'))).toContain('—');
+      expect(clean(filings()[1].querySelector('[data-metric="eps_diluted"]'))).toContain('1,23 (+86,08 %)');
+    });
+
+    it('says when no filing fell in the range', async () => {
+      await choose({ ...SUMMARY_FUNDAMENTALS, filings: [] });
+      expect(panel()?.querySelector('[data-no-filing]')?.textContent).toContain('Aucun dépôt dans la plage.');
+    });
+
+    it('shows no fundamental block for an asset without fundamentals', async () => {
+      await choose(SUMMARY);
+      expect(panel()?.querySelector('[data-fundamentals-block]')).toBeNull();
+      expect(field('return')).toBe('−27,63 %');
+    });
+  });
+
   describe('languages', () => {
     afterEach(() => localStorage.clear());
 
@@ -799,9 +842,14 @@ describe('App', () => {
       mouse('mousedown', header(0));
       mouse('mouseup', document);
       const gaps = { code: 'benchmark_gaps' as const, params: { ticker: 'SPY' }, message: 'SPY lacks closes' };
+      const keyed = <T extends { key: string }>(rows: T[]) =>
+        rows.map((row) => ({ ...row, label: row.key, description: row.key }));
       http.expectOne((request) => request.url.endsWith('/summary')).flush({
-        ...SUMMARY, partial: true, warnings: [gaps],
-        macro: SUMMARY.macro.map((row) => ({ ...row, label: row.key, description: row.key })),
+        ...SUMMARY_FUNDAMENTALS, partial: true, warnings: [gaps], macro: keyed(SUMMARY_FUNDAMENTALS.macro),
+        fundamentals: keyed(SUMMARY_FUNDAMENTALS.fundamentals),
+        filings: SUMMARY_FUNDAMENTALS.filings.map((filing) => ({
+          ...filing, label: filing.label?.replace('T', 'Q') ?? null, metrics: keyed(filing.metrics),
+        })),
       });
       await settle();
       expect(screen.textContent).toContain('Metric');

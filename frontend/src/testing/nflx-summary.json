@@ -1,48 +1,50 @@
 {
-    "asset": {
-        "ticker": "NFLX",
-        "name": "NetFlix Inc",
-        "currency": "USD"
+  "asset": {
+    "ticker": "NFLX",
+    "name": "NetFlix Inc",
+    "currency": "USD"
+  },
+  "from": "2026-04-01",
+  "to": "2026-09-30",
+  "partial": false,
+  "return": -27.63390535621425,
+  "benchmark_return": 17.26635298459267,
+  "spread": -44.90025834080692,
+  "macro": [
+    {
+      "key": "fed_funds",
+      "label": "Taux Fed",
+      "description": "Taux directeur de la Réserve fédérale américaine, moyenne des valeurs mensuelles de la période.",
+      "unit": "percent",
+      "before": 3.64,
+      "after": 3.75
     },
-    "from": "2026-04-01",
-    "to": "2026-09-30",
-    "partial": false,
-    "return": -27.63390535621425,
-    "benchmark_return": 17.26635298459267,
-    "spread": -44.90025834080692,
-    "macro": [
-        {
-            "key": "fed_funds",
-            "label": "Taux Fed",
-            "description": "Taux directeur de la R\u00e9serve f\u00e9d\u00e9rale am\u00e9ricaine, moyenne des valeurs mensuelles de la p\u00e9riode.",
-            "unit": "percent",
-            "before": 3.64,
-            "after": 3.75
-        },
-        {
-            "key": "us10y",
-            "label": "Taux 10 ans",
-            "description": "Taux d'emprunt de l'\u00c9tat am\u00e9ricain \u00e0 10 ans, derni\u00e8re valeur quotidienne de la p\u00e9riode.",
-            "unit": "percent",
-            "before": 4.3,
-            "after": 5.29
-        },
-        {
-            "key": "inflation",
-            "label": "Inflation sur un an",
-            "description": "Hausse de l'indice des prix \u00e0 la consommation sur un an, au dernier mois connu de la p\u00e9riode.",
-            "unit": "percent",
-            "before": 3.2564204390883,
-            "after": 3.73768472906404
-        },
-        {
-            "key": "unemployment",
-            "label": "Ch\u00f4mage",
-            "description": "Taux de ch\u00f4mage am\u00e9ricain, dernier mois connu de la p\u00e9riode.",
-            "unit": "percent",
-            "before": 4.3,
-            "after": 4.2
-        }
-    ],
-    "warnings": []
+    {
+      "key": "us10y",
+      "label": "Taux 10 ans",
+      "description": "Taux d'emprunt de l'État américain à 10 ans, dernière valeur quotidienne de la période.",
+      "unit": "percent",
+      "before": 4.3,
+      "after": 5.29
+    },
+    {
+      "key": "inflation",
+      "label": "Inflation sur un an",
+      "description": "Hausse de l'indice des prix à la consommation sur un an, au dernier mois connu de la période.",
+      "unit": "percent",
+      "before": 3.2564204390883,
+      "after": 3.73768472906404
+    },
+    {
+      "key": "unemployment",
+      "label": "Chômage",
+      "description": "Taux de chômage américain, dernier mois connu de la période.",
+      "unit": "percent",
+      "before": 4.3,
+      "after": 4.2
+    }
+  ],
+  "fundamentals": [],
+  "filings": [],
+  "warnings": []
 }
