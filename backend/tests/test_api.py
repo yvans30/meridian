@@ -191,3 +191,8 @@ def test_every_row_has_an_english_text(client, facts):
     french = client.get("/assets/ZZA/matrix?periods=2").json()["rows"]
     assert all(e["label"] != f["label"] or e["key"] == "free_cash_flow" for e, f in zip(english, french))
     assert all(e["description"] != f["description"] for e, f in zip(english, french))
+
+
+def test_a_wrong_method_still_says_which_ones_are_allowed(client):
+    response = client.post("/assets")
+    assert (response.status_code, response.json()["code"], response.headers["allow"]) == (405, "invalid_request", "GET")

@@ -69,6 +69,14 @@ Prix réels (2a) : tables `corporate_actions` et d'audit, `MassiveProvider`, ser
 
 Panneau « Period detail » (livraison 2) : glissé sur l'en-tête, résumé de l'API au relâchement. Les entrées du panneau ont été comparées à `curl …/summary` via le proxy dans 5 cas (plage normale, mois en cours, une colonne, début d'historique, plage inversée) : réponses identiques ; le rendu n'a pas été regardé dans un navigateur par l'assistant (extension Chrome non connectée).
 
+## Remarques de relecture des langues (#12), laissées pour plus tard
+
+- `Notice` (sous-classe de `str`) casse `copy`, `pickle` et `model_copy(deep=True)` ; rien ne s'en sert aujourd'hui.
+- `Accept-Language` : l'ordre compte, pas les `q` (`fr;q=0, en` donne `fr`) ; l'écran n'envoie qu'une langue.
+- Les réponses d'erreur n'ont pas `Content-Language` ni `Vary` (leur corps ne dépend pas de la langue).
+- Un 422 sur plusieurs paramètres ne nomme que le premier.
+- Bascule de langue et changement d'action dans le même cycle : une requête de résumé inutile, aussitôt annulée.
+
 ## Remarques de relecture (#7)
 
 Corrigées le 2026-12-23 : date de cotation future ignorée (elle aurait effacé l'historique), `list_date` non textuel

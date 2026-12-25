@@ -53,8 +53,10 @@ Conn = Annotated[psycopg.Connection, Depends(get_conn)]
 Today = Annotated[date, Depends(get_today)]
 
 
-def error(status: int, detail: str, code: str, params: dict[str, str] | None = None) -> JSONResponse:
-    return JSONResponse({"detail": detail, "code": code, "params": params or {}}, status_code=status)
+def error(
+    status: int, detail: str, code: str, params: dict[str, str] | None = None, headers: dict[str, str] | None = None
+) -> JSONResponse:
+    return JSONResponse({"detail": detail, "code": code, "params": params or {}}, status_code=status, headers=headers)
 
 
 def warnings_out(warnings: tuple[Notice, ...]) -> list[dict]:
@@ -70,8 +72,8 @@ def invalid_request(request: Request, exception: RequestValidationError) -> JSON
 
 @app.exception_handler(StarletteHTTPException)
 def http_error(request: Request, exception: StarletteHTTPException) -> JSONResponse:
-    return error(exception.status_code, str(exception.detail), "not_found" if exception.status_code == 404
-                 else "invalid_request")
+    code = "not_found" if exception.status_code == 404 else "invalid_request"
+    return error(exception.status_code, str(exception.detail), code, headers=exception.headers)
 
 
 @app.exception_handler(NoPrices)
