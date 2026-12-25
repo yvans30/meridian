@@ -237,6 +237,8 @@ _2026-12-17 · statut : active_
   au même endroit, partagé par la matrice et le résumé.
 - **Alternative écartée :** dictionnaire de définitions côté Angular (deux endroits à garder d'accord).
 - **Compromis :** le contrat OpenAPI change (champ `description` obligatoire) ; le `title` ne s'affiche qu'au survol.
+- **Précision (2026-12-25, D38) :** libellés, définitions et étiquettes fiscales viennent de l'API **dans la langue
+  demandée** par `Accept-Language`.
 
 ## D28 — Sens des colonnes choisi dans l'écran, l'API reste chronologique
 _2026-12-17 · statut : active_
@@ -374,3 +376,22 @@ _2026-12-23 · statut : active · ticket #14_
 - **Compromis :** risque d'icône « colonnes » générique ; le logo partage sa couleur avec la sélection, donc jamais sur
   la heatmap ni accolé à un élément sélectionné. Le front n'est pas modifié : les nouveaux tokens et `--warn-ink` sont
   à brancher dans un ticket à part.
+
+## D38 — Français et anglais : dictionnaire à l'exécution, textes de données par l'API, messages codés
+_2026-12-25 · statut : active · ticket #12_
+
+- **Décision :** l'écran traduit ses propres textes avec un dictionnaire maison (`i18n.ts`, ~55 clés, test de parité
+  fr/en) et un `I18nService` à signal ; la bascule se fait sans rechargement et se garde dans `localStorage`
+  (`meridian-lang`), français par défaut. L'API donne libellés, définitions et `T3 2025` / `Q3 2025` selon
+  `Accept-Language` (`Content-Language`, `Vary`). Avertissements et erreurs portent `code` et `params` (énumérations
+  du contrat) ; la phrase anglaise reste pour la ligne de commande. Nombres : virgule décimale et espace fine en
+  français, point et virgule en anglais.
+- **Raison :** avis d'un sous-agent architecte i18n : un build par langue (`@angular/localize`) est trop lourd pour un
+  sélecteur et un seul utilisateur ; les définitions décrivent un calcul du backend (D27) ; un code de message ne
+  casse pas quand la phrase change, et un code sans traduction se voit (repli sur la phrase anglaise).
+- **Écarts à la spec (pris en autonomie) :** pas de détection de la langue du navigateur (le français reste le
+  défaut) ; les dates restent en ISO et les colonnes gardent `2026-Q2` / `2026-W11` et les lettres D/W/M/Q/Y,
+  notations neutres ; l'en-tête est posé par les services, pas par un intercepteur.
+- **Compromis :** les textes des lignes vivent en deux langues dans `timeline/service.py` ; une nouvelle ligne doit
+  avoir son anglais (test `test_every_row_has_an_english_text`). Le texte de la ligne de commande reste en anglais.
+
