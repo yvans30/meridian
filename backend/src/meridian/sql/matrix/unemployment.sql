@@ -1,5 +1,5 @@
 with series as materialized (
-  select l.period_start, l.period_end, l.value from latest_values() l
+  select l.period_start, l.period_end, l.value from known_values(%(today)s) l
   join assets a on a.id = l.asset_id join metrics m on m.id = l.metric_id
   where a.ticker = 'US_UNEMPLOYMENT' and m.code = 'UNEMPLOYMENT'
 )

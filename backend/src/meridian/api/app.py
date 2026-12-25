@@ -48,6 +48,7 @@ def get_lang(response: Response, accept_language: Annotated[str | None, Header()
 
 
 IsoDate = Annotated[date, BeforeValidator(year_month_day)]
+AsOf = Annotated[IsoDate | None, Query(description="Known at this date: nothing published later shows")]
 Lang = Annotated[str, Depends(get_lang)]
 Conn = Annotated[psycopg.Connection, Depends(get_conn)]
 Today = Annotated[date, Depends(get_today)]
@@ -107,8 +108,11 @@ def assets(conn: Conn):
 def matrix(
     ticker: str, conn: Conn, today: Today, lang: Lang, granularity: Granularity = "month",
     periods: Annotated[int, Query(ge=1, le=10000)] = 12, until: IsoDate | None = None,
+    as_of: AsOf = None,
 ):
-    built = build_matrix(conn, ticker, granularity, periods, until, today, with_fundamentals=True, lang=lang)
+    known = min(as_of or today, today)
+    built = build_matrix(conn, ticker, granularity, periods, until or as_of and known, known, with_fundamentals=True,
+                         lang=lang)
     content = built.model_dump(exclude={"ticker", "warnings"})
     return {"asset": asset_ref(conn, built.ticker), **content, "warnings": warnings_out(built.warnings)}
 
@@ -116,10 +120,10 @@ def matrix(
 @app.get("/assets/{ticker}/summary", response_model=SummaryOut, responses=ERRORS)
 def summary(
     ticker: str, conn: Conn, today: Today, lang: Lang, start: Annotated[IsoDate, Query(alias="from")],
-    end: Annotated[IsoDate, Query(alias="to")],
+    end: Annotated[IsoDate, Query(alias="to")], as_of: AsOf = None,
 ):
     if start > end:
         return error(422, "invalid parameter from: it is after to", "range_reversed")
-    built = build_summary(conn, ticker, start, end, today, lang)
+    built = build_summary(conn, ticker, start, end, min(as_of or today, today), lang)
     content = built.model_dump(exclude={"ticker", "warnings"})
     return {"asset": asset_ref(conn, built.ticker), **content, "warnings": warnings_out(built.warnings)}

@@ -206,3 +206,25 @@ def test_the_summary_gives_the_fundamentals_and_the_filings_of_the_range(client,
     assert body["filings"][0]["metrics"][0] == {
         "key": "revenue", "label": "Revenue", "description": body["filings"][0]["metrics"][0]["description"],
         "unit": "usd_total", "value": 130.0, "change": None}
+
+
+def test_the_matrix_known_at_a_past_date_shows_nothing_published_after_it(client, facts):
+    # Sessions on 2025-10-31 and 2025-11-28; the yearly filing that gives the fourth quarter lands on 2025-11-05.
+    before = client.get("/assets/ZZA/matrix?periods=3&as_of=2025-11-04").json()
+    rows = {row["key"]: row for row in before["rows"]}
+    assert before["periods"][-1]["start"] == "2025-10-01"
+    assert rows["revenue"]["marks"][-1]["label"] == "T3 2025"
+    assert rows["fed_funds"]["values"][-1] == 4.09
+    october = client.get("/assets/ZZA/matrix?periods=3&as_of=2025-10-31").json()
+    assert {row["key"]: row for row in october["rows"]}["fed_funds"]["values"][-1] is None
+    after = client.get("/assets/ZZA/matrix?periods=3&as_of=2025-11-28").json()
+    rows = {row["key"]: row for row in after["rows"]}
+    assert after["periods"][-1]["start"] == "2025-11-01"
+    assert rows["revenue"]["marks"][-1] == {"label": "T4 2025", "published_at": "2025-11-05", "is_new": True}
+
+
+def test_a_future_date_is_today_and_the_summary_follows_the_date(client, facts):
+    future = client.get("/assets/ZZA/matrix?periods=2&as_of=2999-01-01").json()
+    assert future == client.get("/assets/ZZA/matrix?periods=2").json()
+    summary = client.get("/assets/ZZA/summary?from=2025-11-01&to=2025-11-30&as_of=2025-11-04").json()
+    assert summary["filings"] == [] and summary["fundamentals"][0]["after"] is None

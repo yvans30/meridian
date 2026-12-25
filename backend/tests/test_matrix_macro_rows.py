@@ -43,8 +43,10 @@ def test_inflation_compares_the_same_month_and_leaves_a_gap_empty(conn, asset):
                               ("2024-12-01", "2024-12-31", "301"), ("2025-11-01", "2025-11-30", "309"),
                               ("2025-12-01", "2025-12-31", "307.02")]:
         add_values(conn, "US_CPI_NSA", "CPI", start, end, [value])
-    assert row(conn, "inflation", asset) == [None, None, Decimal("3.00"), Decimal("2.00")]
-    assert row(conn, "inflation", asset, "quarter") == [None, Decimal("2.00")]
+    # December is published on the first days of January: not known yet on the 16th.
+    assert row(conn, "inflation", asset) == [None, None, Decimal("3.00"), None]
+    assert row(conn, "inflation", asset, "quarter") == [None, Decimal("3.00")]
+    assert [value for _, value, *_ in cells(conn, "inflation", asset, today="2026-01-05")][3] == Decimal("2.00")
 
 
 def test_unemployment_is_the_last_known_month(conn, asset):
@@ -126,3 +128,16 @@ def test_the_matrix_marks_daily_macro_cells_and_leaves_monthly_ones_unmarked(con
     assert (day.marks[-1].label, day.marks[-1].is_new) == ("2025-11", False)
     month = next(r for r in build_matrix(conn, "ZZD", "month", 12, None, today).rows if r.key == "unemployment")
     assert month.marks == ()
+
+
+def test_a_monthly_column_shows_the_version_known_on_the_day_the_view_is_set(conn, asset):
+    add_vintages(conn, "US_UNEMPLOYMENT", "UNEMPLOYMENT", "2025-10-01", "2025-10-31",
+                 [("4.30", "2025-11-07"), ("4.40", "2025-12-05")])
+    known = [value for _, value, *_ in cells(conn, "unemployment", asset, today="2025-11-20")]
+    revised = [value for _, value, *_ in cells(conn, "unemployment", asset, today="2025-12-16")]
+    assert (known[1], revised[1]) == (Decimal("4.30"), Decimal("4.40"))
+
+
+def test_the_ten_year_yield_ignores_a_value_published_after_the_day(conn, asset):
+    add_vintages(conn, "US10Y", "US10Y", None, "2025-11-14", [("4.10", "2025-11-17")])
+    assert [value for _, value, *_ in cells(conn, "us10y", asset, today="2025-11-16")][2] is None

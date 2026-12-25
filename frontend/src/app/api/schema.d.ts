@@ -335,6 +335,8 @@ export interface operations {
                 granularity?: "day" | "week" | "month" | "quarter" | "year";
                 periods?: number;
                 until?: string | null;
+                /** @description Known at this date: nothing published later shows */
+                as_of?: string | null;
             };
             header?: {
                 "accept-language"?: string | null;
@@ -398,6 +400,8 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                /** @description Known at this date: nothing published later shows */
+                as_of?: string | null;
             };
             header?: {
                 "accept-language"?: string | null;

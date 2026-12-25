@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 OBSERVATION_SQL = (
     "insert into observations (asset_id, metric_id, source_id, period_start, period_end) "
@@ -40,7 +40,8 @@ def add_values(conn, ticker, metric_code, period_start, period_end, values):
         "where a.ticker = %s and m.code = %s and s.provider = 'fred' returning id",
         [period_start, period_end, ticker, metric_code]).fetchone()[0]
     for revision, value in enumerate(values):
-        published_at = datetime(2026, 1, 1 + revision, tzinfo=UTC)
+        # Published the day after the period ends, a revision one day later each.
+        published_at = datetime.fromisoformat(str(period_end)).replace(tzinfo=UTC) + timedelta(days=1 + revision)
         conn.execute(VINTAGE_SQL, [observation_id, value, published_at, "source", revision])
 
 

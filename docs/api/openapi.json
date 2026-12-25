@@ -108,6 +108,25 @@
             }
           },
           {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Known at this date: nothing published later shows",
+              "title": "As Of"
+            },
+            "description": "Known at this date: nothing published later shows"
+          },
+          {
             "name": "accept-language",
             "in": "header",
             "required": false,
@@ -211,6 +230,25 @@
               "format": "date",
               "title": "To"
             }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Known at this date: nothing published later shows",
+              "title": "As Of"
+            },
+            "description": "Known at this date: nothing published later shows"
           },
           {
             "name": "accept-language",
