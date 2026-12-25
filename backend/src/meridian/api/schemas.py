@@ -1,7 +1,9 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from meridian.tracking import valid_ticker
 
 
 Unit = Literal["usd", "usd_total", "percent", "points", "shares"]
@@ -12,8 +14,10 @@ UNIT_HELP = "percent and points are in percentage points: 20.0 means 20 %"
 WarningCode = Literal["benchmark_untracked", "benchmark_gaps", "series_missing", "series_stale"]
 ErrorCode = Literal[
     "asset_untracked", "no_prices_until", "no_prices_between", "range_reversed", "invalid_parameter", "not_found",
-    "invalid_request", "database_unavailable", "internal_error",
+    "invalid_request", "database_unavailable", "internal_error", "unknown_ticker", "source_unavailable",
+    "sync_in_progress", "asset_protected", "not_tracked", "forbidden_origin",
 ]
+FundamentalsState = Literal["pending", "done", "failed", "none"]
 
 
 class ErrorOut(BaseModel):
@@ -38,6 +42,24 @@ class AssetOut(AssetRef):
     type: Literal["STOCK", "ETF"]
     first_session: date
     last_session: date
+
+
+class TrackIn(BaseModel):
+    ticker: str = Field(description="Ticker to track, such as NFLX")
+
+    @field_validator("ticker")
+    @classmethod
+    def known_shape(cls, value: str) -> str:
+        return valid_ticker(value)
+
+
+class TrackOut(BaseModel):
+    asset: AssetOut
+    fundamentals: FundamentalsState = Field(description="SEC filings load after the answer; none for a fund")
+
+
+class SyncOut(BaseModel):
+    fundamentals: FundamentalsState | None
 
 
 class PeriodOut(BaseModel):

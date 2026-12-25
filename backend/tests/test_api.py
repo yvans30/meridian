@@ -195,8 +195,9 @@ def test_every_row_has_an_english_text(client, facts):
 
 
 def test_a_wrong_method_still_says_which_ones_are_allowed(client):
-    response = client.post("/assets")
-    assert (response.status_code, response.json()["code"], response.headers["allow"]) == (405, "invalid_request", "GET")
+    response = client.put("/assets")
+    assert (response.status_code, response.json()["code"]) == (405, "invalid_request")
+    assert "GET" in response.headers["allow"]
 
 
 def test_the_summary_gives_the_fundamentals_and_the_filings_of_the_range(client, facts):

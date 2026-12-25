@@ -23,6 +23,8 @@ services:
 
   api:
     build: ../backend
+    # Tracking a stock from the screen calls the price and SEC sources: the API needs their keys.
+    env_file: [../.env]
     environment: *database-url
     depends_on: {migrate: {condition: service_completed_successfully}}
     restart: unless-stopped

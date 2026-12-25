@@ -5,13 +5,19 @@ from datetime import date
 from typing import Annotated
 
 import psycopg
-from fastapi import Depends, FastAPI, Header, Query, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BeforeValidator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from meridian.api.schemas import AssetOut, AssetRef, ErrorOut, Granularity, MatrixOut, SummaryOut
+from urllib.parse import urlsplit
+
+from meridian.api.schemas import (
+    AssetOut, AssetRef, ErrorOut, Granularity, MatrixOut, SummaryOut, SyncOut, TrackIn, TrackOut,
+)
+from meridian import tracking
+from meridian.prices.service import UnknownTicker
 from meridian.sql_loader import load_sql
 from meridian.domain.notices import Notice
 from meridian.timeline.service import NoPrices, build_matrix
@@ -71,6 +77,11 @@ def invalid_request(request: Request, exception: RequestValidationError) -> JSON
     return error(422, detail, "invalid_parameter", {"name": str(errors[0]["loc"][-1])})
 
 
+@app.exception_handler(tracking.TrackingRefused)
+def refused(request: Request, exception: tracking.TrackingRefused) -> JSONResponse:
+    return error(exception.status, str(exception), exception.code)
+
+
 @app.exception_handler(StarletteHTTPException)
 def http_error(request: Request, exception: StarletteHTTPException) -> JSONResponse:
     code = "not_found" if exception.status_code == 404 else "invalid_request"
@@ -102,6 +113,57 @@ def asset_ref(conn: psycopg.Connection, ticker: str) -> AssetRef:
 def assets(conn: Conn):
     fields = ("ticker", "name", "type", "currency", "first_session", "last_session")
     return [dict(zip(fields, found)) for found in conn.execute(load_sql("tracked_assets")).fetchall()]
+
+
+def get_tracker() -> tracking.Tracker:
+    return tracking.Tracker()
+
+
+# Writes come from this screen only: a page of another site, or one reached by DNS rebinding, sends its own Origin.
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def same_site(origin: Annotated[str | None, Header()] = None) -> None:
+    if origin and urlsplit(origin).hostname not in LOCAL_HOSTS:
+        raise tracking.TrackingRefused("forbidden_origin", 403, f"writes from {origin} are refused")
+
+
+WRITE_ERRORS = {code: {"model": ErrorOut} for code in (403, 404, 409, 422, 500, 503)}
+
+
+@app.post("/assets", response_model=TrackOut, status_code=201, responses=WRITE_ERRORS | {200: {"model": TrackOut}},
+          dependencies=[Depends(same_site)])
+def track(body: TrackIn, conn: Conn, background: BackgroundTasks, response: Response,
+          tracker: Annotated[tracking.Tracker, Depends(get_tracker)]):
+    # Committed before the filings load: they run on a connection of their own once the answer is sent.
+    try:
+        with conn.transaction():
+            started = tracking.track(conn, body.ticker, tracker.add_prices)
+            fund = tracking.asset_type(conn, body.ticker) == "ETF"
+            if fund or started:
+                tracking.set_fundamentals(conn, body.ticker, "none" if fund else "pending")
+    except UnknownTicker:
+        return error(404, f"unknown ticker {body.ticker}", "unknown_ticker", {"ticker": body.ticker})
+    except tracking.SourceUnavailable as unavailable:
+        return error(503, str(unavailable), "source_unavailable", {"source": unavailable.source})
+    if started and not fund:
+        background.add_task(tracking.load_fundamentals, tracker, body.ticker)
+    if not started:
+        response.status_code = 200
+    fields = ("ticker", "name", "type", "currency", "first_session", "last_session")
+    listed = next(dict(zip(fields, found)) for found in conn.execute(load_sql("tracked_assets")).fetchall()
+                  if found[0] == body.ticker)
+    return {"asset": listed, "fundamentals": tracking.fundamentals_state(conn, body.ticker) or "done"}
+
+
+@app.delete("/assets/{ticker}", status_code=204, responses=WRITE_ERRORS, dependencies=[Depends(same_site)])
+def untrack(ticker: str, conn: Conn) -> None:
+    tracking.untrack(conn, ticker.upper())
+
+
+@app.get("/assets/{ticker}/sync", response_model=SyncOut, responses=ERRORS)
+def sync(ticker: str, conn: Conn):
+    return {"fundamentals": tracking.fundamentals_state(conn, ticker.upper())}
 
 
 @app.get("/assets/{ticker}/matrix", response_model=MatrixOut, responses=ERRORS)

@@ -169,7 +169,8 @@ def find_asset_id(conn: psycopg.Connection, ticker: str) -> int | None:
 def tracked_asset_id(conn: psycopg.Connection, ticker: str) -> int:
     asset_id = find_asset_id(conn, ticker)
     if asset_id is None or not conn.execute(
-        "select exists (select 1 from prices where asset_id = %s)", [asset_id]
+        "select tracked and exists (select 1 from prices where asset_id = a.id) from assets a where a.id = %s",
+        [asset_id]
     ).fetchone()[0]:
         raise NoPrices("asset_untracked", ticker=ticker)
     return asset_id
