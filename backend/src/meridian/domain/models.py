@@ -162,13 +162,28 @@ class Matrix(Frozen):
     warnings: tuple[Notice, ...] = ()
 
 
-class MacroChange(Frozen):
+class Change(Frozen):
     key: str
     label: str
     description: str
     unit: str
     before: Decimal | None
     after: Decimal | None
+
+
+class FilingMetric(Frozen):
+    key: str
+    label: str
+    description: str
+    unit: str
+    value: Decimal | None
+    change: Decimal | None
+
+
+class Filing(Frozen):
+    label: str | None
+    published_at: date
+    metrics: tuple[FilingMetric, ...]
 
 
 class Summary(Frozen):
@@ -179,5 +194,7 @@ class Summary(Frozen):
     price_return: Decimal | None
     benchmark_return: Decimal | None
     spread: Decimal | None
-    macro: tuple[MacroChange, ...]
+    macro: tuple[Change, ...]
+    fundamentals: tuple[Change, ...] = ()
+    filings: tuple[Filing, ...] = ()
     warnings: tuple[Notice, ...] = ()

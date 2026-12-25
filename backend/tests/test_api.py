@@ -52,6 +52,7 @@ def test_the_summary_of_a_range(client, market):
         "partial": False, "return": 20.0, "benchmark_return": 2.0, "spread": 18.0,
         "macro": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": "percent",
                   "before": before, "after": after} for key, label, before, after in macro],
+        "fundamentals": [], "filings": [],
         "warnings": [{"code": "series_stale", "params": {"series": "US_UNEMPLOYMENT", "last": "2025-09-30"},
                       "message": "US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"}]}
 
@@ -116,7 +117,7 @@ def test_an_unexpected_failure_is_still_a_sentence(monkeypatch):
 def test_the_contract_lists_the_allowed_values():
     schemas = app.openapi()["components"]["schemas"]
     assert schemas["RowOut"]["properties"]["unit"]["enum"] == ["usd", "usd_total", "percent", "points", "shares"]
-    assert schemas["MacroOut"]["properties"]["unit"]["enum"] == ["usd", "usd_total", "percent", "points", "shares"]
+    assert schemas["ChangeOut"]["properties"]["unit"]["enum"] == ["usd", "usd_total", "percent", "points", "shares"]
     assert schemas["MatrixOut"]["properties"]["granularity"]["enum"] == ["day", "week", "month", "quarter", "year"]
     assert schemas["AssetOut"]["properties"]["type"]["enum"] == ["STOCK", "ETF"]
 
@@ -196,3 +197,12 @@ def test_every_row_has_an_english_text(client, facts):
 def test_a_wrong_method_still_says_which_ones_are_allowed(client):
     response = client.post("/assets")
     assert (response.status_code, response.json()["code"], response.headers["allow"]) == (405, "invalid_request", "GET")
+
+
+def test_the_summary_gives_the_fundamentals_and_the_filings_of_the_range(client, facts):
+    body = client.get("/assets/ZZA/summary?from=2025-11-01&to=2025-11-30", headers={"Accept-Language": "en"}).json()
+    assert [(row["key"], row["after"]) for row in body["fundamentals"]][:1] == [("revenue_ttm", 400.0)]
+    assert body["filings"][0]["label"] == "Q4 2025" and body["filings"][0]["published_at"] == "2025-11-05"
+    assert body["filings"][0]["metrics"][0] == {
+        "key": "revenue", "label": "Revenue", "description": body["filings"][0]["metrics"][0]["description"],
+        "unit": "usd_total", "value": 130.0, "change": None}

@@ -69,13 +69,28 @@ class MatrixOut(BaseModel):
     warnings: list[WarningOut]
 
 
-class MacroOut(BaseModel):
+class ChangeOut(BaseModel):
     key: str
     label: str
     description: str
     unit: Unit = Field(description=UNIT_HELP)
     before: float | None
     after: float | None
+
+
+class FilingMetricOut(BaseModel):
+    key: str
+    label: str
+    description: str
+    unit: Unit = Field(description=UNIT_HELP)
+    value: float | None
+    change: float | None = Field(description="Change from the same quarter a year earlier, in percent")
+
+
+class FilingOut(BaseModel):
+    label: str | None = Field(description="Fiscal quarter covered, such as T3 2025 or Q3 2025")
+    published_at: date
+    metrics: list[FilingMetricOut]
 
 
 class SummaryOut(BaseModel):
@@ -86,5 +101,7 @@ class SummaryOut(BaseModel):
     price_return: float | None = Field(serialization_alias="return")
     benchmark_return: float | None
     spread: float | None
-    macro: list[MacroOut]
+    macro: list[ChangeOut]
+    fundamentals: list[ChangeOut] = Field(description="Twelve-month figures known before and at the end of the range")
+    filings: list[FilingOut] = Field(description="SEC filings published in the range, oldest first")
     warnings: list[WarningOut]

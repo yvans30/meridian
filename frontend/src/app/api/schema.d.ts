@@ -104,6 +104,25 @@ export interface components {
             /** Is New */
             is_new: boolean;
         };
+        /** ChangeOut */
+        ChangeOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /**
+             * Unit
+             * @description percent and points are in percentage points: 20.0 means 20 %
+             * @enum {string}
+             */
+            unit: "usd" | "usd_total" | "percent" | "points" | "shares";
+            /** Before */
+            before: number | null;
+            /** After */
+            after: number | null;
+        };
         /** ErrorOut */
         ErrorOut: {
             /**
@@ -121,8 +140,8 @@ export interface components {
                 [key: string]: string;
             };
         };
-        /** MacroOut */
-        MacroOut: {
+        /** FilingMetricOut */
+        FilingMetricOut: {
             /** Key */
             key: string;
             /** Label */
@@ -135,10 +154,28 @@ export interface components {
              * @enum {string}
              */
             unit: "usd" | "usd_total" | "percent" | "points" | "shares";
-            /** Before */
-            before: number | null;
-            /** After */
-            after: number | null;
+            /** Value */
+            value: number | null;
+            /**
+             * Change
+             * @description Change from the same quarter a year earlier, in percent
+             */
+            change: number | null;
+        };
+        /** FilingOut */
+        FilingOut: {
+            /**
+             * Label
+             * @description Fiscal quarter covered, such as T3 2025 or Q3 2025
+             */
+            label: string | null;
+            /**
+             * Published At
+             * Format: date
+             */
+            published_at: string;
+            /** Metrics */
+            metrics: components["schemas"]["FilingMetricOut"][];
         };
         /** MatrixOut */
         MatrixOut: {
@@ -214,7 +251,17 @@ export interface components {
             /** Spread */
             spread: number | null;
             /** Macro */
-            macro: components["schemas"]["MacroOut"][];
+            macro: components["schemas"]["ChangeOut"][];
+            /**
+             * Fundamentals
+             * @description Twelve-month figures known before and at the end of the range
+             */
+            fundamentals: components["schemas"]["ChangeOut"][];
+            /**
+             * Filings
+             * @description SEC filings published in the range, oldest first
+             */
+            filings: components["schemas"]["FilingOut"][];
             /** Warnings */
             warnings: components["schemas"]["WarningOut"][];
         };

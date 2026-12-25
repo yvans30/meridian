@@ -398,45 +398,7 @@
         ],
         "title": "CellMarkOut"
       },
-      "ErrorOut": {
-        "properties": {
-          "detail": {
-            "type": "string",
-            "title": "Detail",
-            "description": "English sentence, for logs; a screen translates code and params"
-          },
-          "code": {
-            "type": "string",
-            "enum": [
-              "asset_untracked",
-              "no_prices_until",
-              "no_prices_between",
-              "range_reversed",
-              "invalid_parameter",
-              "not_found",
-              "invalid_request",
-              "database_unavailable",
-              "internal_error"
-            ],
-            "title": "Code"
-          },
-          "params": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object",
-            "title": "Params"
-          }
-        },
-        "type": "object",
-        "required": [
-          "detail",
-          "code",
-          "params"
-        ],
-        "title": "ErrorOut"
-      },
-      "MacroOut": {
+      "ChangeOut": {
         "properties": {
           "key": {
             "type": "string",
@@ -494,7 +456,141 @@
           "before",
           "after"
         ],
-        "title": "MacroOut"
+        "title": "ChangeOut"
+      },
+      "ErrorOut": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "English sentence, for logs; a screen translates code and params"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "asset_untracked",
+              "no_prices_until",
+              "no_prices_between",
+              "range_reversed",
+              "invalid_parameter",
+              "not_found",
+              "invalid_request",
+              "database_unavailable",
+              "internal_error"
+            ],
+            "title": "Code"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "code",
+          "params"
+        ],
+        "title": "ErrorOut"
+      },
+      "FilingMetricOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "usd",
+              "usd_total",
+              "percent",
+              "points",
+              "shares"
+            ],
+            "title": "Unit",
+            "description": "percent and points are in percentage points: 20.0 means 20 %"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change",
+            "description": "Change from the same quarter a year earlier, in percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "description",
+          "unit",
+          "value",
+          "change"
+        ],
+        "title": "FilingMetricOut"
+      },
+      "FilingOut": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "Fiscal quarter covered, such as T3 2025 or Q3 2025"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date",
+            "title": "Published At"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/FilingMetricOut"
+            },
+            "type": "array",
+            "title": "Metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "published_at",
+          "metrics"
+        ],
+        "title": "FilingOut"
       },
       "MatrixOut": {
         "properties": {
@@ -689,10 +785,26 @@
           },
           "macro": {
             "items": {
-              "$ref": "#/components/schemas/MacroOut"
+              "$ref": "#/components/schemas/ChangeOut"
             },
             "type": "array",
             "title": "Macro"
+          },
+          "fundamentals": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeOut"
+            },
+            "type": "array",
+            "title": "Fundamentals",
+            "description": "Twelve-month figures known before and at the end of the range"
+          },
+          "filings": {
+            "items": {
+              "$ref": "#/components/schemas/FilingOut"
+            },
+            "type": "array",
+            "title": "Filings",
+            "description": "SEC filings published in the range, oldest first"
           },
           "warnings": {
             "items": {
@@ -712,6 +824,8 @@
           "benchmark_return",
           "spread",
           "macro",
+          "fundamentals",
+          "filings",
           "warnings"
         ],
         "title": "SummaryOut"

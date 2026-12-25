@@ -155,7 +155,7 @@ def build_matrix(
     if not periods:
         raise NoPrices("no_prices_until", ticker=ticker, until=until)
     rows = tuple(_row(conn, row, row.key, periods, params, lang, marked_only=True) for row in ROWS)
-    if with_fundamentals and _has_fundamentals(conn, asset_id):
+    if with_fundamentals and has_fundamentals(conn, asset_id):
         rows += tuple(_row(conn, row, f"fund_{row.key}", periods, params, lang) for row in FUNDAMENTAL_ROWS)
     return Matrix(ticker=ticker, granularity=granularity, periods=periods, rows=rows,
                   warnings=_warnings(conn, rows, params["benchmark_id"], periods, granularity, today))
@@ -175,7 +175,7 @@ def tracked_asset_id(conn: psycopg.Connection, ticker: str) -> int:
     return asset_id
 
 
-def _has_fundamentals(conn: psycopg.Connection, asset_id: int) -> bool:
+def has_fundamentals(conn: psycopg.Connection, asset_id: int) -> bool:
     return conn.execute(
         "select exists (select 1 from observations o join metrics m on m.id = o.metric_id "
         "where o.asset_id = %s and m.category = 'Fundamentals')", [asset_id]).fetchone()[0]
