@@ -34,6 +34,13 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
       }
     }
     @if (matrix.state().kind === 'ready' || matrix.state().kind === 'loading') {
+      @if (matrix.asOf(); as day) {
+        <p
+          data-as-of-banner
+          role="status"
+          class="border-b border-l-2 border-line border-l-selection bg-select-bg px-4 py-2 text-sm text-ink"
+        >{{ i18n.t('toolbar.asOfBanner', { date: day }) }}</p>
+      }
       <app-warnings />
       <div class="flex flex-col lg:flex-row">
         <div class="min-w-0 flex-1"><app-matrix-grid /></div>

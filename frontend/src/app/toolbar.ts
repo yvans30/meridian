@@ -54,6 +54,25 @@ const GRANULARITIES: { value: Granularity; letter: string; name: Key }[] = [
         }
       </div>
       <span class="hidden text-2xs text-muted md:inline">{{ i18n.t('toolbar.keys') }}</span>
+      <label class="flex items-center gap-2 text-sm text-muted">
+        {{ i18n.t('toolbar.asOf') }}
+        <input
+          type="date"
+          data-as-of
+          class="rounded border border-line bg-surface px-2 py-1 font-mono text-ink"
+          [max]="today"
+          [value]="matrix.asOf() ?? ''"
+          (change)="matrix.selectAsOf($any($event.target).value)"
+        />
+      </label>
+      @if (matrix.asOf()) {
+        <button
+          type="button"
+          data-as-of-reset
+          class="rounded border border-line px-3 py-1 text-sm text-muted hover:text-ink"
+          (click)="matrix.selectAsOf(null)"
+        >{{ i18n.t('toolbar.today') }}</button>
+      }
       <button
         type="button"
         data-order-toggle
@@ -83,6 +102,7 @@ export class Toolbar {
   protected readonly theme = inject(ThemeService);
   protected readonly order = inject(OrderService);
   protected readonly i18n = inject(I18nService);
+  protected readonly today = new Date().toLocaleDateString('sv');
   protected readonly granularities = GRANULARITIES;
 
   protected current() {

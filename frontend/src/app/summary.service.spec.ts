@@ -20,7 +20,7 @@ describe('SummaryService', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: MatrixService, useValue: { ticker: signal('NFLX') } },
+        { provide: MatrixService, useValue: { ticker: signal('NFLX'), asOf: signal(null) } },
       ],
     });
     http = TestBed.inject(HttpTestingController);

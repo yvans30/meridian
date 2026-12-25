@@ -410,3 +410,18 @@ _2026-12-25 · statut : active · ticket #24_
   cible n'aurait pas besoin du code).
 - **Compromis :** les paquets ghcr.io sont privés par défaut (connexion nécessaire pour tirer) ; `latest` bouge à chaque
   push sur `main`, figer `MERIDIAN_TAG` pour une version stable.
+
+## D40 — Vue à une date passée : la date de connaissance remplace « aujourd'hui »
+_2026-12-25 · statut : active · ticket #23_
+
+- **Décision :** `as_of` sur `/matrix` et `/summary` ; l'API calcule tout comme si l'on était ce jour-là
+  (`today = min(as_of, aujourd'hui)`, dernière colonne celle qui contient la date). `latest_values()` est remplacée
+  par `known_values(jour)` : dernière version publiée au plus tard ce jour-là. Écran : champ « Connu au », bouton
+  « Aujourd'hui », bandeau tant qu'une date est choisie.
+- **Raison :** toutes les fonctions SQL prenaient déjà `p_today` (splits connus, dépôts, macro quotidienne) ; seule
+  `latest_values()` laissait passer des révisions postérieures. Un seul paramètre suffit.
+- **Effet de bord voulu :** la vue normale ne montre plus une valeur dont la date de publication est dans le futur
+  (cas d'une donnée de test ou d'une source mal datée) ; l'assistant de test `add_values` publie maintenant le
+  lendemain de la période.
+- **Compromis :** les prix n'ont pas de date de publication : une séance est connue le jour même. Les splits sont
+  pris à leur date d'effet, pas à leur date d'annonce.

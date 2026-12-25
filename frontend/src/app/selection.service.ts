@@ -71,6 +71,6 @@ export class SelectionService {
   }
 
   private context(): string {
-    return `${this.matrix.ticker()}/${this.matrix.granularity()}/${this.order.order()}`;
+    return `${this.matrix.ticker()}/${this.matrix.granularity()}/${this.order.order()}/${this.matrix.asOf()}`;
   }
 }

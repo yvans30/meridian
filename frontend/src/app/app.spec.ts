@@ -912,4 +912,52 @@ describe('App', () => {
       expect(item?.querySelector('[data-warn-marker]')?.textContent?.trim()).toBe('~');
     });
   });
+
+  describe('known at a past date', () => {
+    const pickDate = (value: string) => {
+      const input = screen.querySelector<HTMLInputElement>('input[data-as-of]')!;
+      input.value = value;
+      input.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+
+    it('asks the matrix and the range as known that day and says so in a banner', async () => {
+      await open();
+      expect(screen.querySelector('[data-as-of-banner]')).toBeNull();
+      pickDate('2026-03-15');
+      http.expectOne('/api/assets/AAPL/matrix?granularity=month&as_of=2026-03-15').flush(NFLX_MONTH);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(screen.querySelector('[data-as-of-banner]')?.textContent).toContain(
+        'Vue au 2026-03-15 : seul ce qui était publié ce jour-là apparaît');
+      drag(0, 1);
+      http.expectOne('/api/assets/AAPL/summary?from=2026-01-01&to=2026-02-28&as_of=2026-03-15').flush(SUMMARY);
+    });
+
+    it('goes back to today and forgets the range chosen in the past', async () => {
+      await open();
+      pickDate('2026-03-15');
+      http.expectOne('/api/assets/AAPL/matrix?granularity=month&as_of=2026-03-15').flush(NFLX_MONTH);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      drag(0, 1);
+      http.expectOne((request) => request.url.endsWith('/summary')).flush(SUMMARY);
+      screen.querySelector<HTMLButtonElement>('[data-as-of-reset]')!.click();
+      fixture.detectChanges();
+      http.expectOne(MATRIX_URL).flush(NFLX_MONTH);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(screen.querySelector('[data-as-of-banner]')).toBeNull();
+      expect(screen.querySelector<HTMLInputElement>('input[data-as-of]')!.value).toBe('');
+      expect(selectedHeaders()).toBe(0);
+    });
+
+    it('treats an emptied date as today', async () => {
+      await open();
+      pickDate('2026-03-15');
+      http.expectOne('/api/assets/AAPL/matrix?granularity=month&as_of=2026-03-15').flush(NFLX_MONTH);
+      pickDate('');
+      http.expectOne(MATRIX_URL).flush(NFLX_MONTH);
+    });
+  });
 });

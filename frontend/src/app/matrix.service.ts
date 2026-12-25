@@ -5,6 +5,7 @@ import { AssetOut, MatrixOut } from './api/types';
 import { Granularity } from './format';
 import { I18nService } from './i18n.service';
 
+type Request = { ticker: string; granularity: Granularity; lang: string; asOf: string | null };
 export type Failure = { kind: 'error'; code: string; params: Record<string, string>; detail: string };
 export type State = { kind: 'loading' } | { kind: 'empty' } | Failure | { kind: 'ready' };
 
@@ -12,11 +13,13 @@ export type State = { kind: 'loading' } | { kind: 'empty' } | Failure | { kind: 
 export class MatrixService {
   private readonly http = inject(HttpClient);
   private readonly i18n = inject(I18nService);
-  private readonly requests = new Subject<{ ticker: string; granularity: Granularity; lang: string }>();
+  private readonly requests = new Subject<Request>();
 
   readonly assets = signal<AssetOut[]>([]);
   readonly ticker = signal<string | null>(null);
   readonly granularity = signal<Granularity>('month');
+  // A past day the screen is read at: nothing published after it shows. Null is today.
+  readonly asOf = signal<string | null>(null);
   readonly state = signal<State>({ kind: 'loading' });
   // The last matrix received, still shown while the next one loads.
   readonly matrix = signal<MatrixOut | null>(null);
@@ -25,9 +28,9 @@ export class MatrixService {
     this.requests
       .pipe(
         // A newer request cancels the older one, so a slow answer can never replace a fresher one.
-        switchMap(({ ticker, granularity, lang }) =>
+        switchMap(({ ticker, granularity, lang, asOf }) =>
           this.http.get<MatrixOut>(`/api/assets/${ticker}/matrix`, {
-            params: { granularity }, headers: { 'Accept-Language': lang },
+            params: { granularity, ...(asOf ? { as_of: asOf } : {}) }, headers: { 'Accept-Language': lang },
           }).pipe(
             map((matrix): [State, MatrixOut | null] => [{ kind: 'ready' }, matrix]),
             catchError((error) => of<[State, MatrixOut | null]>([failure(error), null])),
@@ -56,6 +59,11 @@ export class MatrixService {
     this.load();
   }
 
+  selectAsOf(day: string | null): void {
+    this.asOf.set(day || null);
+    this.load();
+  }
+
   selectGranularity(granularity: Granularity): void {
     this.granularity.set(granularity);
     this.load();
@@ -75,8 +83,11 @@ export class MatrixService {
 
   private load(): void {
     const ticker = this.ticker();
-    if (ticker) this.requests.next({ ticker, granularity: this.granularity(), lang: this.i18n.lang() });
-    else if (this.state().kind === 'error') this.loadAssets();
+    if (!ticker) {
+      if (this.state().kind === 'error') this.loadAssets();
+      return;
+    }
+    this.requests.next({ ticker, granularity: this.granularity(), lang: this.i18n.lang(), asOf: this.asOf() });
   }
 }
 

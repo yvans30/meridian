@@ -13,7 +13,8 @@ describe('SelectionService', () => {
   beforeEach(() => {
     ticker.set('NFLX');
     granularity.set('month');
-    TestBed.configureTestingModule({ providers: [{ provide: MatrixService, useValue: { ticker, granularity } }] });
+    const matrix = { ticker, granularity, asOf: signal(null) };
+    TestBed.configureTestingModule({ providers: [{ provide: MatrixService, useValue: matrix }] });
     selection = TestBed.inject(SelectionService);
     TestBed.tick();
   });

@@ -25,7 +25,9 @@ export class SummaryService {
       .pipe(
         switchMap((request) => {
           if (!request) return of<Step>([{ kind: 'idle' }, null]);
-          const params = { from: request.from, to: request.to };
+          const asOf = this.matrix.asOf();
+          const params: Record<string, string> = { from: request.from, to: request.to };
+          if (asOf) params['as_of'] = asOf;
           const headers = { 'Accept-Language': request.lang };
           return this.http.get<SummaryOut>(`/api/assets/${request.ticker}/summary`, { params, headers }).pipe(
             map((summary): Step => [{ kind: 'ready' }, summary]),

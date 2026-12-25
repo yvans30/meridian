@@ -8,6 +8,10 @@ export const FR = {
   'toolbar.oldestFirst': 'Plus ancien à gauche',
   'toolbar.lightTheme': 'Thème clair',
   'toolbar.darkTheme': 'Thème sombre',
+  'toolbar.asOf': 'Connu au',
+  'toolbar.today': 'Aujourd\'hui',
+  'toolbar.asOfBanner': 'Vue au {date} : seul ce qui était publié ce jour-là apparaît, sans cours, dépôts ni '
+    + 'révisions postérieurs.',
   'toolbar.otherLang': 'English',
   'toolbar.otherLangTitle': 'Switch the screen to English',
   'granularity.day': 'Jour',
@@ -71,6 +75,10 @@ export const EN: Record<Key, string> = {
   'toolbar.oldestFirst': 'Oldest on the left',
   'toolbar.lightTheme': 'Light theme',
   'toolbar.darkTheme': 'Dark theme',
+  'toolbar.asOf': 'Known at',
+  'toolbar.today': 'Today',
+  'toolbar.asOfBanner': 'View as of {date}: only what was published by that day shows, without later prices, filings '
+    + 'or revisions.',
   'toolbar.otherLang': 'Français',
   'toolbar.otherLangTitle': 'Afficher l\'écran en français',
   'granularity.day': 'Day',
