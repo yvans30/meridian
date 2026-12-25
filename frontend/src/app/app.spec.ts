@@ -1002,6 +1002,24 @@ describe('App', () => {
       expect(screen.querySelector<HTMLInputElement>('input[data-track-input]')!.value).toBe('');
     });
 
+    it('stops asking after a while when the filings never end loading', async () => {
+      await open();
+      vi.useFakeTimers();
+      submit('MSFT');
+      http.expectOne({ method: 'POST', url: '/api/assets' }).flush({ asset: MSFT, fundamentals: 'pending' });
+      http.expectOne('/api/assets').flush([...ASSETS, MSFT]);
+      http.expectOne('/api/assets/MSFT/matrix?granularity=month').flush(NFLX_MONTH);
+      for (let i = 0; i < 100; i++) {
+        await vi.advanceTimersByTimeAsync(3000);
+        http.match('/api/assets/MSFT/sync').forEach((request) => request.flush({ fundamentals: 'pending' }));
+      }
+      await vi.advanceTimersByTimeAsync(30000);
+      expect(http.match('/api/assets/MSFT/sync')).toEqual([]);
+      fixture.detectChanges();
+      expect(screen.querySelector('[data-track-status]')?.textContent).toContain(
+        "Les dépôts SEC de MSFT n'ont pas pu être chargés");
+    });
+
     it('says why a ticker is refused, in the language of the screen', async () => {
       await open();
       submit('NOPE');

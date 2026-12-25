@@ -227,5 +227,19 @@ def test_the_matrix_known_at_a_past_date_shows_nothing_published_after_it(client
 def test_a_future_date_is_today_and_the_summary_follows_the_date(client, facts):
     future = client.get("/assets/ZZA/matrix?periods=2&as_of=2999-01-01").json()
     assert future == client.get("/assets/ZZA/matrix?periods=2").json()
-    summary = client.get("/assets/ZZA/summary?from=2025-11-01&to=2025-11-30&as_of=2025-11-04").json()
+    summary = client.get("/assets/ZZA/summary?from=2025-10-01&to=2025-11-30&as_of=2025-11-04").json()
     assert summary["filings"] == [] and summary["fundamentals"][0]["after"] is None
+
+
+def test_a_session_after_the_date_is_not_known_yet(client, market):
+    # ZZA closes at 1100 on 2025-11-14, splits 10 for 1 on 2025-11-17 and closes at 120 on 2025-11-28.
+    body = client.get("/assets/ZZA/matrix?periods=2&as_of=2025-11-14").json()
+    rows = {row["key"]: row for row in body["rows"]}
+    assert (rows["close"]["values"][-1], round(rows["return"]["values"][-1], 2)) == (1100.0, 10.0)
+    summary = client.get("/assets/ZZA/summary?from=2025-11-01&to=2025-11-30&as_of=2025-11-14").json()
+    assert round(summary["return"], 2) == 10.0
+
+
+def test_an_end_later_than_the_date_stops_at_the_date(client, market):
+    body = client.get("/assets/ZZA/matrix?periods=2&as_of=2025-10-30&until=2025-11-30").json()
+    assert body["periods"][-1]["start"] == "2025-10-01"

@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from helpers import add_stock
 
 from meridian.api.app import app, get_conn, get_today, get_tracker
-from meridian.prices.service import UnknownTicker
+from meridian.prices.service import UnknownTicker, UnsupportedAsset
 from meridian.tracking import SourceUnavailable
 
 
@@ -21,6 +21,11 @@ class FakeTracker:
             raise UnknownTicker(ticker)
         if ticker == "DOWN":
             raise SourceUnavailable("massive")
+        if ticker == "EMPTY":
+            conn.execute("insert into assets (ticker, name, asset_type) values ('EMPTY', 'EMPTY', 'STOCK')")
+            return
+        if ticker == "US10Y":
+            raise UnsupportedAsset("US10Y is not a stock or ETF")
         if conn.execute("select 1 from assets where ticker = %s", [ticker]).fetchone() is None:
             add_stock(conn, ticker, {"2025-12-15": ("10", "1")})
             if ticker == "ZZF":
@@ -128,3 +133,20 @@ def test_another_host_can_be_allowed_for_writes(client, market, monkeypatch):
     monkeypatch.setenv("MERIDIAN_ALLOWED_HOSTS", "meridian.lan, other.lan")
     headers = {"Origin": "http://meridian.lan:8080"}
     assert client.post("/assets", json={"ticker": "ZZN"}, headers=headers).status_code == 201
+
+
+def test_filings_left_pending_for_long_are_reported_as_failed(client, conn, market):
+    client.post("/assets", json={"ticker": "ZZF"})
+    add_stock(conn, "ZZP", {"2025-12-15": ("10", "1")})
+    conn.execute("insert into asset_sync (asset_id, fundamentals, updated_at) "
+                 "select id, 'pending', now() - interval '1 hour' from assets where ticker = 'ZZP'")
+    assert client.get("/assets/ZZP/sync").json() == {"fundamentals": "failed"}
+
+
+@pytest.mark.parametrize("ticker", ["EMPTY", "US10Y"])
+def test_a_ticker_without_prices_or_not_a_stock_is_refused_and_left_untracked(client, conn, market, ticker):
+    conn.execute("insert into assets (ticker, name, asset_type) values ('US10Y', 'US10Y', 'RATE') "
+                 "on conflict do nothing")
+    response = client.post("/assets", json={"ticker": ticker})
+    assert (response.status_code, response.json()["code"]) == (404, "unknown_ticker")
+    assert ticker not in tickers(client)

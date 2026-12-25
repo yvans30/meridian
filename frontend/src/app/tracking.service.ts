@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Subscription, switchMap, takeWhile, timer } from 'rxjs';
+import { Subscription, switchMap, take, takeWhile, timer } from 'rxjs';
 import { Failure, MatrixService, failure } from './matrix.service';
 
 type Sync = { fundamentals: 'pending' | 'done' | 'failed' | 'none' | null };
@@ -10,6 +10,8 @@ export type TrackState =
   | Failure;
 
 const POLL_MS = 3000;
+// Five minutes: past that the load is lost (API restarted) and the nightly refresh takes over.
+const MAX_POLLS = 100;
 
 @Injectable({ providedIn: 'root' })
 export class TrackingService {
@@ -48,19 +50,25 @@ export class TrackingService {
   // The filings load after the answer: ask until they are there, then show them.
   private follow(ticker: string): void {
     this.state.set({ kind: 'filings', ticker });
+    let asked = 0;
     this.polling = timer(POLL_MS, POLL_MS)
       .pipe(
         switchMap(() => this.http.get<Sync>(`/api/assets/${ticker}/sync`)),
         takeWhile((sync) => sync.fundamentals === 'pending', true),
+        take(MAX_POLLS),
       )
       .subscribe({
         next: (sync) => {
-          if (sync.fundamentals === 'pending') return;
-          if (sync.fundamentals === 'failed') return this.state.set({ kind: 'filings-failed', ticker });
+          if (sync.fundamentals === 'pending') return void (++asked === MAX_POLLS && this.lost(ticker));
+          if (sync.fundamentals === 'failed') return this.lost(ticker);
           this.state.set({ kind: 'idle' });
           if (this.matrix.ticker() === ticker) this.matrix.reload();
         },
-        error: () => this.state.set({ kind: 'filings-failed', ticker }),
+        error: () => this.lost(ticker),
       });
+  }
+
+  private lost(ticker: string): void {
+    this.state.set({ kind: 'filings-failed', ticker });
   }
 }

@@ -110,3 +110,12 @@ Libellés sans doublon d'unité avec définitions au survol (D27), bouton de sen
 - Performance d'ingestion sur de gros volumes (à mesurer)
 - Dates antérieures à ALFRED : comment représenter les vintages avant la couverture d'ALFRED
 - Conditions d'usage exactes des sources de prix gratuites : à vérifier avant de s'y fier
+
+## Relecture finale (2026-12-25) : points mineurs laissés ouverts
+
+- `same_site` ne compare que le nom d'hôte : une autre page servie sur un autre port de `localhost` peut écrire.
+- `schedule.py` : le commentaire sur l'heure de clôture US est faux (21:00 UTC en hiver, 20:00 en été) ; une heure
+  après minuit UTC sauterait la séance du vendredi ; `scheduler` et `jobs` peuvent lancer `refresh` en même temps.
+- `compose.yaml` : `${MERIDIAN_REFRESH_AT:-23:30}` est lu dans l'environnement de compose, avant `../.env`.
+- CI : images construites pour amd64 seulement ; `!reset` demande Compose ≥ 2.24.
+- Barre : le `max` du champ date est figé au chargement ; le bandeau affiche la date au format ISO brut.

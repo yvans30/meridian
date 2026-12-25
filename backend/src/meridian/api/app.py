@@ -18,6 +18,7 @@ from meridian.api.schemas import (
 )
 from meridian import tracking
 from meridian.prices.service import UnknownTicker
+from meridian.providers.base import UnsupportedAsset
 from meridian.sql_loader import load_sql
 from meridian.domain.notices import Notice
 from meridian.timeline.service import NoPrices, build_matrix
@@ -147,7 +148,7 @@ def track(body: TrackIn, conn: Conn, background: BackgroundTasks, response: Resp
             fund = tracking.asset_type(conn, body.ticker) == "ETF"
             if fund or started:
                 tracking.set_fundamentals(conn, body.ticker, "none" if fund else "pending")
-    except UnknownTicker:
+    except (UnknownTicker, UnsupportedAsset, tracking.NoSessions):
         return error(404, f"unknown ticker {body.ticker}", "unknown_ticker", {"ticker": body.ticker})
     except tracking.SourceUnavailable as unavailable:
         return error(503, str(unavailable), "source_unavailable", {"source": unavailable.source})
@@ -178,7 +179,8 @@ def matrix(
     as_of: AsOf = None,
 ):
     known = min(as_of or today, today)
-    built = build_matrix(conn, ticker, granularity, periods, until or as_of and known, known, with_fundamentals=True,
+    end = min(until or known, known) if as_of else until
+    built = build_matrix(conn, ticker, granularity, periods, end, known, with_fundamentals=True,
                          lang=lang)
     content = built.model_dump(exclude={"ticker", "warnings"})
     return {"asset": asset_ref(conn, built.ticker), **content, "warnings": warnings_out(built.warnings)}

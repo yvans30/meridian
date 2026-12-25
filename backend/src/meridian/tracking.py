@@ -22,6 +22,10 @@ class SourceUnavailable(Exception):
         super().__init__(f"{source} is unavailable")
 
 
+class NoSessions(Exception):
+    pass
+
+
 class TrackingRefused(Exception):
     def __init__(self, code: str, status: int, detail: str):
         self.code, self.status = code, status
@@ -68,6 +72,9 @@ def track(conn: psycopg.Connection, ticker: str, add_prices: Callable[[psycopg.C
         return False
     conn.execute("update assets set tracked = true where ticker = %s", [ticker])
     add_prices(conn, ticker)
+    if conn.execute("select 1 from prices p join assets a on a.id = p.asset_id where a.ticker = %s limit 1",
+                    [ticker]).fetchone() is None:
+        raise NoSessions(ticker)
     return True
 
 
@@ -91,8 +98,10 @@ def set_fundamentals(conn: psycopg.Connection, ticker: str, state: str) -> None:
 
 
 def fundamentals_state(conn: psycopg.Connection, ticker: str) -> str | None:
-    found = conn.execute("select s.fundamentals from asset_sync s join assets a on a.id = s.asset_id "
-                         "where a.ticker = %s", [ticker]).fetchone()
+    found = conn.execute(
+        "select case when s.fundamentals = 'pending' and s.updated_at < now() - interval '15 minutes' then 'failed' "
+        "else s.fundamentals end from asset_sync s join assets a on a.id = s.asset_id where a.ticker = %s",
+        [ticker]).fetchone()
     return found[0] if found else None
 
 
