@@ -83,3 +83,20 @@ Rafraîchissement quotidien par cron sur l'hôte, par exemple après la clôture
 `30 23 * * 1-5 cd /chemin/meridian/deploy && docker compose run --rm jobs`.
 
 L'écran n'est exposé que sur `127.0.0.1` : il n'y a pas d'authentification, ne pas l'ouvrir sur Internet tel quel.
+
+## Intégration et livraison continues
+
+`.github/workflows/ci.yml` tourne à chaque push et pull request : ruff et pytest (PostgreSQL jetable lancé par
+testcontainers) pour le backend, contrat des types, tests et build pour l'écran. Sur `main` au vert, trois images sont
+publiées sur `ghcr.io/yvans30` : `meridian-api`, `meridian-web` et `meridian-migrations`, taguées du commit et `latest`.
+
+Pour déployer ces images au lieu de construire sur place (paquets privés : `docker login ghcr.io` d'abord, avec un jeton
+qui a `read:packages`) :
+
+```
+cd deploy
+docker compose -f compose.yaml -f compose.images.yaml pull
+docker compose -f compose.yaml -f compose.images.yaml up -d
+```
+
+`MERIDIAN_TAG=<sha>` dans `deploy/.env` fige une version ; revenir en arrière, c'est remettre le tag précédent.

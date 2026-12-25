@@ -38,7 +38,8 @@ la sortie de `python -m meridian.matrix NFLX` (0 écart, arrondi au centième) ;
 l'API (:8000), pas via le proxy `ng serve`. Le rendu n'a pas été regardé dans un navigateur par l'assistant (extension
 Chrome non connectée) : **à vérifier à l'œil** (gras et trait, gris, infobulle, bouton Détails). Macro en quotidien (#15) faite le 2026-12-23 (D34). Lisibilité de l'écran (#16) faite le 2026-12-23 (légende, absent en `--faint`, dates collantes, détails en retrait,
 lecteur d'écran, définitions en langage courant). Déploiement Docker (#17) fait le 2026-12-23 (`deploy/compose.yaml`, D35). Vue annuelle sur 12 mois (#18) faite le 2026-12-23 (D36). Téléphone et clavier (#11) faits : deux touchers ou Entrée
-sur deux en-têtes choisissent une plage, panneau en feuille du bas sous 1024 px. Langues (#12)
+sur deux en-têtes choisissent une plage, panneau en feuille du bas sous 1024 px. Détail de période avec fondamentaux (#20) et CI/CD (#24, D39) faits le 2026-12-25.
+Langues (#12)
 faites le 2026-12-25 (D38) : bouton « English / Français » dans la barre ; remarques de relecture (#7) closes. Le panneau « Period detail » n'affiche rien sur les fondamentaux : à décider
 après avoir vu la grille.
 

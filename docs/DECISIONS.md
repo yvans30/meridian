@@ -395,3 +395,18 @@ _2026-12-25 · statut : active · ticket #12_
 - **Compromis :** les textes des lignes vivent en deux langues dans `timeline/service.py` ; une nouvelle ligne doit
   avoir son anglais (test `test_every_row_has_an_english_text`). Le texte de la ligne de commande reste en anglais.
 
+
+## D39 — CI sur GitHub Actions, livraison par images sur ghcr.io
+_2026-12-25 · statut : active · ticket #24_
+
+- **Décision :** un workflow `ci.yml`, trois jobs : `backend` (ruff, pytest avec testcontainers), `frontend`
+  (contrat des types, Vitest, build), `images` (sur `main` au vert seulement : API, écran et migrations poussées sur
+  ghcr.io, tag du commit et `latest`). Le compose de déploiement tire ces images via `compose.images.yaml`.
+- **Raison :** le dépôt est sur GitHub, Actions et ghcr.io viennent sans service de plus ; les runners Ubuntu ont
+  Docker, donc les tests SQL tournent comme en local sur un vrai PostgreSQL (D11). Il n'y a pas encore de serveur :
+  la livraison s'arrête au registre, le déploiement reste un `pull` sur la machine cible.
+- **Alternatives écartées :** déploiement SSH automatique vers un VPS (pas de serveur aujourd'hui) ; construire les
+  images à chaque pull request (lent, rien à publier) ; migrations montées depuis le dépôt en production (la machine
+  cible n'aurait pas besoin du code).
+- **Compromis :** les paquets ghcr.io sont privés par défaut (connexion nécessaire pour tirer) ; `latest` bouge à chaque
+  push sur `main`, figer `MERIDIAN_TAG` pour une version stable.

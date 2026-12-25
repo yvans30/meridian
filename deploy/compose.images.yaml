@@ -1,0 +1,16 @@
+# Runs the images published by CI instead of building on the spot:
+#   docker compose -f compose.yaml -f compose.images.yaml pull && docker compose -f compose.yaml -f compose.images.yaml up -d
+
+services:
+  migrate:
+    image: ghcr.io/yvans30/meridian-migrations:${MERIDIAN_TAG:-latest}
+    volumes: !reset []
+  api:
+    image: ghcr.io/yvans30/meridian-api:${MERIDIAN_TAG:-latest}
+    build: !reset null
+  web:
+    image: ghcr.io/yvans30/meridian-web:${MERIDIAN_TAG:-latest}
+    build: !reset null
+  jobs:
+    image: ghcr.io/yvans30/meridian-api:${MERIDIAN_TAG:-latest}
+    build: !reset null
