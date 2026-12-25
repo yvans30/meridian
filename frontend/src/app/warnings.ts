@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { I18nService } from './i18n.service';
 import { MatrixService } from './matrix.service';
 
 @Component({
@@ -7,8 +8,8 @@ import { MatrixService } from './matrix.service';
     @if (matrix.matrix()?.warnings; as warnings) {
       @if (warnings.length > 0) {
         <ul data-warnings class="border-b border-line bg-warn-bg px-4 py-2 text-sm text-warn-ink">
-          @for (warning of warnings; track warning) {
-            <li>{{ warning }}</li>
+          @for (warning of warnings; track $index) {
+            <li>{{ i18n.notice('warning', warning) }}</li>
           }
         </ul>
       }
@@ -17,4 +18,5 @@ import { MatrixService } from './matrix.service';
 })
 export class Warnings {
   protected readonly matrix = inject(MatrixService);
+  protected readonly i18n = inject(I18nService);
 }

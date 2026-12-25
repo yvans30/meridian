@@ -4,6 +4,7 @@ import {
   Granularity, Group, coverage, formatValue, groupOf, intensity, isDetail, markTitle, periodLabel, unitLabel,
 } from './format';
 import { FundamentalsService } from './fundamentals.service';
+import { I18nService } from './i18n.service';
 import { MatrixService } from './matrix.service';
 import { OrderService } from './order.service';
 import { SelectionService } from './selection.service';
@@ -12,12 +13,7 @@ import { SummaryService } from './summary.service';
 type Row = MatrixOut['rows'][number];
 type Mark = Row['marks'][number];
 
-const GROUP_ORDER: Group[] = ['PERFORMANCE', 'MARCHÉ', 'FONDAMENTAUX', 'MACRO · US', 'AUTRES'];
-const YEARLY_NOTE =
-  "Vue annuelle : cumul des 4 derniers trimestres déposés à la fin de l'année affichée, pas l'exercice fiscal ; " +
-  "l'exercice complet apparaît dans la colonne de l'année suivante.";
-const NOTE =
-  'Dates de dépôt auprès de la SEC ; le communiqué de résultats précède en général de 1 à 3 jours.';
+const GROUP_ORDER: Group[] = ['performance', 'market', 'fundamentals', 'macro', 'other'];
 const HEAT_CLASS: Record<string, string> = {
   'low-up': 'bg-heat-low-up',
   'medium-up': 'bg-heat-mid-up',
@@ -33,8 +29,8 @@ const HEAT_CLASS: Record<string, string> = {
     @if (view(); as data) {
       @if (marked()) {
         <p data-legend class="px-3 pb-2 font-sans text-xs text-muted">
-          <strong class="font-bold text-ink">gras</strong> : publié dans la colonne · gris : dernier chiffre connu,
-          repris d'avant · <span class="text-faint">—</span> : aucune donnée
+          <strong class="font-bold text-ink">{{ i18n.t('grid.legendBold') }}</strong>
+          {{ i18n.t('grid.legendText') }} <span class="text-faint">—</span> {{ i18n.t('grid.legendNone') }}
         </p>
       }
       <div class="max-h-[calc(100vh-10rem)] overflow-auto" [class.select-none]="selection.dragging()">
@@ -46,7 +42,7 @@ const HEAT_CLASS: Record<string, string> = {
           <thead>
             <tr>
               <th class="sticky left-0 top-0 z-20 bg-surface px-3 py-2 text-left font-sans font-medium text-muted">
-                Métrique
+                {{ i18n.t('grid.metric') }}
               </th>
               @for (period of data.periods; track period.start; let column = $index) {
                 <th
@@ -65,7 +61,7 @@ const HEAT_CLASS: Record<string, string> = {
                 >
                   {{ label(data.granularity, period.start) }}{{ period.partial ? '*' : '' }}
                   @if (period.partial) {
-                    <span class="block font-sans text-[10px] font-normal">partielle</span>
+                    <span class="block font-sans text-[10px] font-normal">{{ i18n.t('grid.partial') }}</span>
                   }
                 </th>
               }
@@ -78,28 +74,28 @@ const HEAT_CLASS: Record<string, string> = {
                   [attr.colspan]="data.periods.length + 1"
                   class="bg-panel px-3 py-1 text-left font-sans text-xs tracking-wider text-muted"
                 >
-                  {{ group.name }}
-                  @if (group.name === 'FONDAMENTAUX') {
+                  {{ i18n.t(group.label) }}
+                  @if (group.name === 'fundamentals') {
                     <button
                       type="button"
                       data-details-toggle
                       class="ml-4 cursor-pointer font-sans text-xs text-muted underline"
                       [attr.aria-expanded]="fundamentals.details()"
                       (click)="fundamentals.toggle()"
-                    >Détails {{ fundamentals.details() ? '▾' : '▸' }}</button>
+                    >{{ i18n.t('grid.details') }} {{ fundamentals.details() ? '▾' : '▸' }}</button>
                   }
                 </th>
               </tr>
-              @if (group.name === 'FONDAMENTAUX') {
+              @if (group.name === 'fundamentals') {
                 <tr>
                   <td
                     data-fundamentals-note
                     [attr.colspan]="data.periods.length + 1"
                     class="px-3 py-1 font-sans text-xs text-muted"
                   >
-                    {{ note }}
+                    {{ i18n.t('grid.note') }}
                     @if (data.granularity === 'year') {
-                      <span data-yearly-note class="block">{{ yearlyNote }}</span>
+                      <span data-yearly-note class="block">{{ i18n.t('grid.yearlyNote') }}</span>
                     }
                   </td>
                 </tr>
@@ -132,7 +128,7 @@ const HEAT_CLASS: Record<string, string> = {
                       }}</span>
                     }
                     @if (row.marks[column]; as mark) {
-                      <span class="sr-only">{{ mark.is_new ? 'nouvelle valeur' : 'valeur reportée' }}</span>
+                      <span class="sr-only">{{ i18n.t(mark.is_new ? 'grid.newValue' : 'grid.carriedValue') }}</span>
                     }
                   </td>
                   }
@@ -151,6 +147,7 @@ export class MatrixGrid {
   protected readonly fundamentals = inject(FundamentalsService);
   private readonly order = inject(OrderService);
   private readonly summary = inject(SummaryService);
+  protected readonly i18n = inject(I18nService);
   protected readonly busy = computed(() => this.matrix.state().kind === 'loading');
   // The API is oldest first; the view follows the order the user picked.
   protected readonly view = computed<MatrixOut | null>(() => {
@@ -168,9 +165,9 @@ export class MatrixGrid {
     const showDetails = this.fundamentals.details();
     const granularity = this.view()?.granularity ?? 'month';
     const rows = (this.view()?.rows ?? []).filter((row) => showDetails || !isDetail(row.key, granularity));
-    return GROUP_ORDER.map((name) => ({ name, rows: rows.filter((row) => groupOf(row.key) === name) })).filter(
-      (group) => group.rows.length > 0,
-    );
+    return GROUP_ORDER.map((name) => ({
+      name, label: `group.${name}` as const, rows: rows.filter((row) => groupOf(row.key) === name),
+    })).filter((group) => group.rows.length > 0);
   });
 
   protected selected(column: number): boolean {
@@ -234,16 +231,20 @@ export class MatrixGrid {
     this.summary.show(shown.map((period) => period.start).sort()[0], shown.map((period) => period.end).sort().at(-1)!);
   }
 
-  protected readonly note = NOTE;
   protected readonly detail = isDetail;
-  protected readonly cover = coverage;
-  protected readonly yearlyNote = YEARLY_NOTE;
   protected readonly marked = computed(() => !!this.view()?.rows.some((row) => row.marks.some((mark) => mark)));
   protected label = periodLabel;
-  protected unit = unitLabel;
+
+  protected unit(unit: string): string {
+    return unitLabel(unit, this.i18n.lang());
+  }
+
+  protected cover(mark: Mark | undefined, granularity: Granularity): string | null {
+    return coverage(mark, granularity, this.i18n.lang());
+  }
 
   protected show(row: Row, value: number | null): string {
-    return formatValue(row.key, row.unit, value);
+    return formatValue(row.key, row.unit, value, this.i18n.lang());
   }
 
   protected heat(granularity: Granularity, value: number | null): string {
@@ -259,7 +260,7 @@ export class MatrixGrid {
 
   protected title(mark: Mark | undefined, period: MatrixOut['periods'][number]): string | null {
     if (!mark) return null;
-    return markTitle(mark, period.partial ? this.today() : period.end);
+    return markTitle(mark, period.partial ? this.today() : period.end, this.i18n.lang());
   }
 
   protected cellClass(row: Row, value: number | null, granularity: Granularity, mark?: Mark): string {

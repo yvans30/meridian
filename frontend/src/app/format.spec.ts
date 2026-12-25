@@ -4,21 +4,21 @@ import {
 
 describe('formatValue', () => {
   it('shows signs on return and spread only, with a real minus', () => {
-    expect(formatValue('return', 'percent', 20)).toBe('+20.00');
-    expect(formatValue('return', 'percent', -3.8486)).toBe('−3.85');
-    expect(formatValue('spread', 'points', -4.0436)).toBe('−4.0');
-    expect(formatValue('us10y', 'percent', 4.02)).toBe('4.02');
-    expect(formatValue('close', 'usd', 107.58)).toBe('107.58');
+    expect(formatValue('return', 'percent', 20)).toBe('+20,00');
+    expect(formatValue('return', 'percent', -3.8486)).toBe('−3,85');
+    expect(formatValue('spread', 'points', -4.0436)).toBe('−4,0');
+    expect(formatValue('us10y', 'percent', 4.02)).toBe('4,02');
+    expect(formatValue('close', 'usd', 107.58)).toBe('107,58');
   });
 
   it('never shows a signed zero', () => {
-    expect(formatValue('return', 'percent', -0.004)).toBe('0.00');
-    expect(formatValue('return', 'percent', 0.004)).toBe('0.00');
+    expect(formatValue('return', 'percent', -0.004)).toBe('0,00');
+    expect(formatValue('return', 'percent', 0.004)).toBe('0,00');
   });
 
   it('shows volume in millions and a missing value as a dash', () => {
-    expect(formatValue('volume', 'shares', 1021014340)).toBe('1021.0');
-    expect(formatValue('volume', 'shares', 12000)).toBe('0.0');
+    expect(formatValue('volume', 'shares', 1021014340)).toBe('1021,0');
+    expect(formatValue('volume', 'shares', 12000)).toBe('0,0');
     expect(formatValue('return', 'percent', null)).toBe('—');
   });
 });
@@ -31,17 +31,17 @@ describe('fundamentals formats', () => {
   });
 
   it('signs year-over-year changes and leaves the margin unsigned', () => {
-    expect(formatValue('revenue_yoy', 'percent', 17.61)).toBe('+17.61');
-    expect(formatValue('revenue_yoy', 'percent', -3.2)).toBe('−3.20');
-    expect(formatValue('operating_margin_ttm', 'percent', 20.5)).toBe('20.50');
+    expect(formatValue('revenue_yoy', 'percent', 17.61)).toBe('+17,61');
+    expect(formatValue('revenue_yoy', 'percent', -3.2)).toBe('−3,20');
+    expect(formatValue('operating_margin_ttm', 'percent', 20.5)).toBe('20,50');
     expect(formatValue('revenue', 'usd_total', null)).toBe('—');
   });
 
   it('puts all 22 rows in their own group and tells the details apart', () => {
-    expect(groupOf('capex_ttm')).toBe('FONDAMENTAUX');
-    expect(groupOf('operating_margin_ttm')).toBe('FONDAMENTAUX');
-    expect(groupOf('eps_diluted')).toBe('FONDAMENTAUX');
-    expect(groupOf('volume')).toBe('MARCHÉ');
+    expect(groupOf('capex_ttm')).toBe('fundamentals');
+    expect(groupOf('operating_margin_ttm')).toBe('fundamentals');
+    expect(groupOf('eps_diluted')).toBe('fundamentals');
+    expect(groupOf('volume')).toBe('market');
     expect(['revenue_ttm', 'net_income_yoy', 'operating_margin_ttm'].every((key) => isDetail(key))).toBe(true);
     expect(['revenue', 'eps_diluted', 'free_cash_flow'].some((key) => isDetail(key))).toBe(false);
   });
@@ -84,9 +84,29 @@ describe('markTitle', () => {
   });
 });
 
+describe('English formats', () => {
+  it('writes numbers with a decimal point and a thousands comma', () => {
+    expect(formatValue('revenue', 'usd_total', 11_510_310_000, 'en')).toBe('11,510');
+    expect(formatValue('return', 'percent', -3.8486, 'en')).toBe('−3.85');
+    expect(formatValue('close', 'usd', 107.58, 'en')).toBe('107.58');
+    expect(formatValue('revenue', 'usd_total', 11_510_310_000)).toBe('11\u202f510');
+    expect(formatValue('close', 'usd', 107.58)).toBe('107,58');
+  });
+
+  it('writes the filing age, the coverage and the units in English', () => {
+    const mark = { label: 'Q4 2025', published_at: '2026-01-23', is_new: true };
+    expect(markTitle(mark, '2026-02-28', 'en')).toBe('Q4 2025 · filed on 2026-01-23 (36 days ago)');
+    expect(markTitle(mark, '2026-01-24', 'en')).toBe('Q4 2025 · filed on 2026-01-23 (1 day ago)');
+    expect(markTitle(mark, '2026-01-23', 'en')).toBe('Q4 2025 · filed on 2026-01-23 (0 days ago)');
+    expect(coverage(mark, 'year', 'en')).toBe('as of end Q4 2025');
+    expect(unitLabel('usd_total', 'en')).toBe('$M');
+  });
+});
+
 describe('unitLabel', () => {
   it('shortens the units of the API', () => {
-    expect(['usd', 'usd_total', 'percent', 'points', 'shares'].map(unitLabel)).toEqual(['$', 'M$', '%', 'pts', 'M']);
+    const units = ['usd', 'usd_total', 'percent', 'points', 'shares'];
+    expect(units.map((unit) => unitLabel(unit))).toEqual(['$', 'M$', '%', 'pts', 'M']);
   });
 });
 
@@ -104,10 +124,10 @@ describe('periodLabel', () => {
 
 describe('groupOf', () => {
   it('groups rows and keeps unknown ones visible', () => {
-    expect(groupOf('spread')).toBe('PERFORMANCE');
-    expect(groupOf('volume')).toBe('MARCHÉ');
-    expect(groupOf('inflation')).toBe('MACRO · US');
-    expect(groupOf('something_new')).toBe('AUTRES');
+    expect(groupOf('spread')).toBe('performance');
+    expect(groupOf('volume')).toBe('market');
+    expect(groupOf('inflation')).toBe('macro');
+    expect(groupOf('something_new')).toBe('other');
   });
 });
 

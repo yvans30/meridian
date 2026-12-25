@@ -9,6 +9,7 @@ import nflxSummary from '../testing/nflx-summary.json';
 import { AssetOut, MatrixOut, SummaryOut } from './api/types';
 import { App } from './app';
 import { FundamentalsService } from './fundamentals.service';
+import { EN, FR } from './i18n';
 import { OrderService } from './order.service';
 
 const NFLX_MONTH = nflxMonth as MatrixOut;
@@ -17,6 +18,9 @@ const NFLX_YEAR = nflxYear as MatrixOut;
 const SUMMARY = nflxSummary as SummaryOut;
 const SUMMARY_APR_SEP = '/api/assets/AAPL/summary?from=2026-04-01&to=2026-09-30';
 const MATRIX_URL = '/api/assets/AAPL/matrix?granularity=month';
+const STALE = {
+  code: 'series_stale' as const, params: { series: 'US_CPI_NSA', last: '2026-10-31' }, message: 'US_CPI_NSA stops',
+};
 
 describe('App', () => {
   let http: HttpTestingController;
@@ -74,15 +78,16 @@ describe('App', () => {
     expect(screen.querySelectorAll('th[data-period]').length).toBe(12);
     expect(screen.querySelector('th[data-period]')?.textContent).toContain('2026-01');
     expect(rows()[0].textContent).toContain('Clôture ajustée');
-    expect(cells('close')[11].textContent?.trim()).toBe('58.57');
+    expect(cells('close')[11].textContent?.trim()).toBe('58,57');
   });
 
   it('marks the partial period and shows the API warnings', async () => {
-    await open({ ...NFLX_MONTH, warnings: ['inflation stops at 2026-10'] });
+    await open({ ...NFLX_MONTH, warnings: [STALE] });
     const last = [...screen.querySelectorAll('th[data-period]')].at(-1)!;
     expect(last.textContent).toContain('2026-12*');
     expect(last.textContent).toContain('partielle');
-    expect(screen.querySelector('[data-warnings]')?.textContent).toContain('inflation stops at 2026-10');
+    expect(screen.querySelector('[data-warnings]')?.textContent).toContain(
+      "US_CPI_NSA s'arrête au 2026-10-31 : lance python -m meridian.ingest US_CPI_NSA.");
   });
 
   it('shows no warning banner when there is no warning', async () => {
@@ -115,16 +120,17 @@ describe('App', () => {
 
   it('shows the detail of an API error and keeps the toolbar', async () => {
     await open(null);
-    const detail = 'no prices for AAPL: run market add';
-    http.expectOne(MATRIX_URL).flush({ detail }, { status: 404, statusText: 'x' });
+    const body = { detail: 'no prices for AAPL', code: 'asset_untracked', params: { ticker: 'AAPL' } };
+    http.expectOne(MATRIX_URL).flush(body, { status: 404, statusText: 'x' });
     fixture.detectChanges();
-    expect(screen.querySelector('[role="alert"]')?.textContent).toContain('no prices for AAPL: run market add');
+    expect(screen.querySelector('[role="alert"]')?.textContent).toContain(
+      "AAPL n'a aucun cours : lance python -m meridian.market add AAPL.");
     expect(screen.querySelector('select')).not.toBeNull();
     expect(screen.querySelectorAll('[data-granularity]').length).toBe(5);
   });
 
   it('shows no grid nor warnings of an older matrix once a request fails', async () => {
-    await open({ ...NFLX_MONTH, warnings: ['old warning'] });
+    await open({ ...NFLX_MONTH, warnings: [STALE] });
     const select = screen.querySelector('select')!;
     select.value = 'SPY';
     select.dispatchEvent(new Event('change'));
@@ -204,10 +210,10 @@ describe('App', () => {
       drag(3, 8);
       http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
       await settle();
-      expect(field('return')).toBe('−27.63 %');
-      expect(field('benchmark')).toBe('+17.27 %');
-      expect(field('spread')).toBe('−44.90 pts');
-      expect(macro('us10y')).toContain('4.30 → 5.29');
+      expect(field('return')).toBe('−27,63 %');
+      expect(field('benchmark')).toBe('+17,27 %');
+      expect(field('spread')).toBe('−44,90 pts');
+      expect(macro('us10y')).toContain('4,30 → 5,29');
       expect(panel()?.textContent).toContain('2026-04 → 2026-09');
       expect(selectedHeaders()).toBe(6);
     });
@@ -275,7 +281,7 @@ describe('App', () => {
       http.expectOne('/api/assets/AAPL/summary?from=2026-01-01&to=2026-02-28').flush({ ...SUMMARY, return: 1.5 });
       expect(slow.cancelled).toBe(true);
       await settle();
-      expect(field('return')).toBe('+1.50 %');
+      expect(field('return')).toBe('+1,50 %');
       expect(selectedHeaders()).toBe(2);
     });
 
@@ -313,11 +319,15 @@ describe('App', () => {
       http.expectOne(SUMMARY_APR_SEP).flush(SUMMARY);
       drag(0, 1);
       http.expectOne('/api/assets/AAPL/summary?from=2026-01-01&to=2026-02-28').flush(
-        { detail: 'no close before 2026-01-01' },
+        {
+          detail: 'no prices', code: 'no_prices_between',
+          params: { ticker: 'AAPL', from: '2026-01-01', to: '2026-02-28' },
+        },
         { status: 404, statusText: 'x' },
       );
       await settle();
-      expect(panel()?.querySelector('[role="alert"]')?.textContent).toContain('no close before 2026-01-01');
+      expect(panel()?.querySelector('[role="alert"]')?.textContent).toContain(
+        'Aucun cours pour AAPL entre le 2026-01-01 et le 2026-02-28.');
       expect(field('return')).toBeUndefined();
     });
 
@@ -328,14 +338,15 @@ describe('App', () => {
         ...SUMMARY,
         return: null,
         spread: null,
-        warnings: ['spy is missing'],
+        warnings: [{ code: 'benchmark_untracked', params: { ticker: 'SPY' }, message: 'SPY is not tracked' }],
         macro: SUMMARY.macro.map((row) => ({ ...row, after: null })),
       });
       await settle();
       expect(field('return')).toBe('—');
       expect(field('spread')).toBe('—');
-      expect(macro('us10y')).toContain('4.30 → —');
-      expect(panel()?.querySelector('[data-warnings]')?.textContent).toContain('spy is missing');
+      expect(macro('us10y')).toContain('4,30 → —');
+      expect(panel()?.querySelector('[data-warnings]')?.textContent).toContain(
+        "SPY n'est pas suivi : lance market add SPY.");
       expect(panel()?.textContent).not.toContain('NaN');
     });
 
@@ -493,7 +504,7 @@ describe('App', () => {
       expect(revenue[1].classList).not.toContain('font-bold');
       expect(revenue[3].hasAttribute('data-new')).toBe(true);
       const eps = cells('eps_diluted');
-      expect(eps[0].querySelector('[data-value]')?.textContent?.trim()).toBe('0.59');
+      expect(eps[0].querySelector('[data-value]')?.textContent?.trim()).toBe('0,59');
       expect(eps[0].hasAttribute('data-carried')).toBe(true);
     });
 
@@ -757,5 +768,70 @@ describe('App', () => {
     const before = document.documentElement.dataset['theme'];
     screen.querySelector<HTMLButtonElement>('[data-theme-toggle]')!.click();
     expect(document.documentElement.dataset['theme']).not.toBe(before);
+  });
+
+  describe('languages', () => {
+    afterEach(() => localStorage.clear());
+
+    const settle = async () => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    // Every piece of a French sentence that English does not share, placeholders cut out.
+    const frenchPieces = (Object.keys(FR) as (keyof typeof FR)[]).flatMap((key) =>
+      FR[key].split(/\{\w+\}/).map((piece) => piece.trim())
+        .filter((piece) => piece.length > 3 && !EN[key].includes(piece)),
+    );
+    const shownText = () => [
+      screen.textContent ?? '',
+      ...[...screen.querySelectorAll('[title], [aria-label]')].flatMap((element) => [
+        element.getAttribute('title') ?? '', element.getAttribute('aria-label') ?? '',
+      ]),
+    ].join('\n');
+
+    it('leaves no French text of the screen in English: grid, legend, notes, panel and warnings', async () => {
+      localStorage.setItem('meridian-lang', 'en');
+      // The API answers in English when asked: the French labels of the recorded answer are not the screen's.
+      const english = NFLX_YEAR.rows.map((row) => ({ ...row, label: row.key, description: row.key }));
+      await open({ ...NFLX_YEAR, granularity: 'month', rows: english, warnings: [STALE] });
+      screen.querySelector<HTMLButtonElement>('[data-details-toggle]')!.click();
+      fixture.detectChanges();
+      mouse('mousedown', header(0));
+      mouse('mouseup', document);
+      const gaps = { code: 'benchmark_gaps' as const, params: { ticker: 'SPY' }, message: 'SPY lacks closes' };
+      http.expectOne((request) => request.url.endsWith('/summary')).flush({
+        ...SUMMARY, partial: true, warnings: [gaps],
+        macro: SUMMARY.macro.map((row) => ({ ...row, label: row.key, description: row.key })),
+      });
+      await settle();
+      expect(screen.textContent).toContain('Metric');
+      expect(screen.textContent).toContain('US_CPI_NSA stops at 2026-10-31: run python -m meridian.ingest US_CPI_NSA.');
+      expect(frenchPieces.filter((piece) => shownText().includes(piece))).toEqual([]);
+      expect(cells('close')[0].textContent?.trim()).toMatch(/^\d+\.\d\d$/);
+    });
+
+    it('writes the errors of the matrix and of the panel in English', async () => {
+      localStorage.setItem('meridian-lang', 'en');
+      await open(null);
+      const body = { detail: 'no prices for AAPL', code: 'asset_untracked', params: { ticker: 'AAPL' } };
+      http.expectOne(MATRIX_URL).flush(body, { status: 404, statusText: 'x' });
+      fixture.detectChanges();
+      expect(screen.querySelector('[role="alert"]')?.textContent).toContain(
+        'No prices for AAPL: run python -m meridian.market add AAPL.');
+      expect(frenchPieces.filter((piece) => shownText().includes(piece))).toEqual([]);
+    });
+
+    it('switches from French to English and asks the matrix again in English', async () => {
+      await open();
+      expect(screen.textContent).toContain('Métrique');
+      screen.querySelector<HTMLButtonElement>('[data-lang-toggle]')!.click();
+      await settle();
+      const again = http.expectOne(MATRIX_URL);
+      expect(again.request.headers.get('Accept-Language')).toBe('en');
+      again.flush(NFLX_MONTH);
+      await settle();
+      expect(screen.textContent).toContain('Metric');
+      expect(document.documentElement.lang).toBe('en');
+    });
   });
 });

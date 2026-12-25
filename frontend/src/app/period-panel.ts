@@ -1,5 +1,6 @@
 import { Component, computed, inject, output } from '@angular/core';
 import { formatValue, rangeLabel, unitLabel } from './format';
+import { I18nService } from './i18n.service';
 import { MatrixService } from './matrix.service';
 import { SelectionService } from './selection.service';
 import { SummaryService } from './summary.service';
@@ -13,12 +14,13 @@ import { SummaryService } from './summary.service';
           <div class="font-semibold">{{ matrix.ticker() }}</div>
           <div class="font-mono text-sm text-muted">{{ range() }}</div>
           @if (summary.summary()?.partial) {
-            <div class="text-xs text-muted">partielle</div>
+            <div class="text-xs text-muted">{{ i18n.t('grid.partial') }}</div>
           }
         </div>
         <button
           type="button"
           data-close
+          [attr.aria-label]="i18n.t('panel.close')"
           class="rounded px-2 text-muted hover:text-ink"
           (click)="closed.emit()"
         >✕</button>
@@ -26,23 +28,23 @@ import { SummaryService } from './summary.service';
       @if (summary.state(); as state) {
         @if (state.kind === 'error') {
           <p role="alert" class="rounded border border-line bg-warn-bg px-3 py-2 text-sm text-warn-ink">
-            {{ state.detail }}
+            {{ i18n.notice('error', state) }}
           </p>
         } @else if (!summary.summary()) {
-          <p class="text-muted">Chargement…</p>
+          <p class="text-muted">{{ i18n.t('app.loading') }}</p>
         }
       }
       @if (summary.summary(); as data) {
         <div class="transition-opacity" [class.opacity-50]="summary.state().kind === 'loading'">
           <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 font-mono text-sm">
-            <dt class="font-sans text-muted">Rendement</dt>
+            <dt class="font-sans text-muted">{{ i18n.t('panel.return') }}</dt>
             <dd data-field="return" class="text-right">{{ percent('return', data.return) }}</dd>
             <dt class="font-sans text-muted">S&P 500</dt>
             <dd data-field="benchmark" class="text-right">{{ percent('return', data.benchmark_return) }}</dd>
-            <dt class="font-sans text-muted">Écart</dt>
+            <dt class="font-sans text-muted">{{ i18n.t('panel.spread') }}</dt>
             <dd data-field="spread" class="text-right" [class]="spreadClass(data.spread)">{{ spread(data.spread) }}</dd>
           </dl>
-          <h3 class="mb-1 mt-4 text-xs tracking-wider text-muted">MACRO · US</h3>
+          <h3 class="mb-1 mt-4 text-xs tracking-wider text-muted">{{ i18n.t('group.macro') }}</h3>
           <table class="w-full font-mono text-sm">
             @for (row of data.macro; track row.key) {
               <tr [attr.data-macro]="row.key">
@@ -57,8 +59,8 @@ import { SummaryService } from './summary.service';
           </table>
           @if (data.warnings.length > 0) {
             <ul data-warnings class="mt-4 rounded bg-warn-bg px-3 py-2 text-sm text-warn-ink">
-              @for (warning of data.warnings; track warning) {
-                <li>{{ warning }}</li>
+              @for (warning of data.warnings; track $index) {
+                <li>{{ i18n.notice('warning', warning) }}</li>
               }
             </ul>
           }
@@ -71,6 +73,7 @@ export class PeriodPanel {
   protected readonly matrix = inject(MatrixService);
   protected readonly summary = inject(SummaryService);
   private readonly selection = inject(SelectionService);
+  protected readonly i18n = inject(I18nService);
   readonly closed = output<void>();
 
   protected readonly range = computed(() => {
@@ -82,11 +85,11 @@ export class PeriodPanel {
   });
 
   protected percent(key: string, value: number | null): string {
-    return value === null ? '—' : `${formatValue(key, 'percent', value)} ${unitLabel('percent')}`;
+    return value === null ? '—' : `${formatValue(key, 'percent', value, this.i18n.lang())} ${unitLabel('percent')}`;
   }
 
   protected spread(value: number | null): string {
-    return value === null ? '—' : `${formatValue('spread', 'percent', value)} ${unitLabel('points')}`;
+    return value === null ? '—' : `${formatValue('spread', 'percent', value, this.i18n.lang())} ${unitLabel('points')}`;
   }
 
   protected spreadClass(value: number | null): string {
@@ -94,9 +97,11 @@ export class PeriodPanel {
     return value >= 0 ? 'text-up-ink' : 'text-down-ink';
   }
 
-  protected unit = unitLabel;
+  protected unit(unit: string): string {
+    return unitLabel(unit, this.i18n.lang());
+  }
 
   protected show(key: string, unit: string, value: number | null): string {
-    return formatValue(key, unit, value);
+    return formatValue(key, unit, value, this.i18n.lang());
   }
 }

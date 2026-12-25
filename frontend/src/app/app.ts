@@ -1,5 +1,6 @@
 import { Component, HostListener, effect, inject } from '@angular/core';
 import { Granularity } from './format';
+import { I18nService } from './i18n.service';
 import { MatrixGrid } from './matrix-grid';
 import { MatrixService } from './matrix.service';
 import { PeriodPanel } from './period-panel';
@@ -22,13 +23,13 @@ const TYPING = new Set(['SELECT', 'INPUT', 'TEXTAREA']);
       }
       @case ('empty') {
         <p class="m-4 text-muted">
-          Aucune action suivie. Ajoute-en une avec
-          <code class="font-mono text-ink">python -m meridian.market add TICKER</code>, puis recharge la page.
+          {{ i18n.t('app.emptyBefore') }}
+          <code class="font-mono text-ink">python -m meridian.market add TICKER</code>{{ i18n.t('app.emptyAfter') }}
         </p>
       }
       @case ('loading') {
         @if (!matrix.matrix()) {
-          <p class="m-4 text-muted">Chargement…</p>
+          <p class="m-4 text-muted">{{ i18n.t('app.loading') }}</p>
         }
       }
     }
@@ -51,6 +52,7 @@ export class App {
   protected readonly matrix = inject(MatrixService);
   protected readonly selection = inject(SelectionService);
   protected readonly summary = inject(SummaryService);
+  protected readonly i18n = inject(I18nService);
 
   constructor() {
     effect(() => {
@@ -60,7 +62,7 @@ export class App {
 
   protected detail(): string {
     const state = this.matrix.state();
-    return state.kind === 'error' ? state.detail : '';
+    return state.kind === 'error' ? this.i18n.notice('error', state) : '';
   }
 
   @HostListener('document:keydown', ['$event'])

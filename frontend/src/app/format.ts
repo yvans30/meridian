@@ -1,7 +1,8 @@
 import { CellMarkOut } from './api/types';
+import { Lang, translate } from './i18n';
 
 export type Granularity = 'day' | 'week' | 'month' | 'quarter' | 'year';
-export type Group = 'PERFORMANCE' | 'MARCHÉ' | 'FONDAMENTAUX' | 'MACRO · US' | 'AUTRES';
+export type Group = 'performance' | 'market' | 'fundamentals' | 'macro' | 'other';
 export type Intensity = 'none' | 'low' | 'medium' | 'strong';
 
 const AMOUNTS = [
@@ -11,33 +12,43 @@ const FUNDAMENTALS = [...AMOUNTS, ...AMOUNTS.flatMap((key) => [`${key}_yoy`, `${
 const FUNDAMENTAL_KEYS = new Set(FUNDAMENTALS);
 const SIGNED = new Set(['return', 'spread', ...AMOUNTS.map((key) => `${key}_yoy`)]);
 const GROUPS: Record<string, Group> = {
-  close: 'PERFORMANCE', return: 'PERFORMANCE', spread: 'PERFORMANCE', volume: 'MARCHÉ',
-  fed_funds: 'MACRO · US', us10y: 'MACRO · US', inflation: 'MACRO · US', unemployment: 'MACRO · US',
-  ...Object.fromEntries(FUNDAMENTALS.map((key) => [key, 'FONDAMENTAUX' as Group])),
+  close: 'performance', return: 'performance', spread: 'performance', volume: 'market',
+  fed_funds: 'macro', us10y: 'macro', inflation: 'macro', unemployment: 'macro',
+  ...Object.fromEntries(FUNDAMENTALS.map((key) => [key, 'fundamentals' as Group])),
 };
-const UNITS: Record<string, string> = { usd: '$', usd_total: 'M$', percent: '%', points: 'pts', shares: 'M' };
+const UNITS: Record<string, string> = { usd: '$', percent: '%', points: 'pts', shares: 'M' };
 const THRESHOLDS: Record<Granularity, [number, number]> = {
   day: [1.5, 4], week: [3, 8], month: [5, 15], quarter: [10, 30], year: [20, 80],
 };
 
-export function formatValue(key: string, unit: string, value: number | null): string {
+const SEPARATORS: Record<Lang, { decimal: string; thousands: string }> = {
+  fr: { decimal: ',', thousands: '\u202f' }, en: { decimal: '.', thousands: ',' },
+};
+
+export function formatValue(key: string, unit: string, value: number | null, lang: Lang = 'fr'): string {
   if (value === null) return '—';
   const scaled = unit === 'shares' || unit === 'usd_total' ? value / 1_000_000 : value;
   const digits = unit === 'usd_total' ? 0 : unit === 'points' || unit === 'shares' ? 1 : 2;
-  const text = thousands(Math.abs(scaled).toFixed(digits), unit === 'usd_total');
-  if (Number(text) === 0) return text;
+  const fixed = Math.abs(scaled).toFixed(digits);
+  const text = localized(fixed, unit === 'usd_total', lang);
+  if (Number(fixed) === 0) return text;
   if (scaled < 0) return `−${text}`;
   return SIGNED.has(key) ? `+${text}` : text;
 }
 
-function thousands(text: string, apply: boolean): string {
-  return apply ? text.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') : text;
+function localized(fixed: string, grouped: boolean, lang: Lang): string {
+  const { decimal, thousands } = SEPARATORS[lang];
+  const [whole, fraction] = fixed.split('.');
+  const digits = grouped ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands) : whole;
+  return fraction === undefined ? digits : `${digits}${decimal}${fraction}`;
 }
 
-export function markTitle(mark: CellMarkOut, until: string): string {
+export function markTitle(mark: CellMarkOut, until: string, lang: Lang = 'fr'): string {
   const days = Math.max(0, Math.round((Date.parse(until) - Date.parse(mark.published_at)) / 86_400_000));
-  const age = `il y a ${days} ${days > 1 ? 'jours' : 'jour'}`;
-  return `${mark.label ? `${mark.label} · ` : ''}publié le ${mark.published_at} (${age})`;
+  const one = new Intl.PluralRules(lang).select(days) === 'one';
+  const age = translate(lang, one ? 'mark.dayAgo' : 'mark.daysAgo', { days });
+  const filed = translate(lang, 'mark.filed', { date: mark.published_at });
+  return `${mark.label ? `${mark.label} · ` : ''}${filed} (${age})`;
 }
 
 // In the yearly view a quarter is not the size of a column: the twelve-month rows take its place.
@@ -47,14 +58,16 @@ export function isDetail(key: string, granularity: Granularity = 'month'): boole
   return granularity === 'year' ? !twelveMonths : twelveMonths || key.endsWith('_yoy');
 }
 
-export function coverage(mark: CellMarkOut | null | undefined, granularity: Granularity): string | null {
+export function coverage(
+  mark: CellMarkOut | null | undefined, granularity: Granularity, lang: Lang = 'fr',
+): string | null {
   if (!mark?.label) return null;
   if (granularity === 'quarter') return mark.label;
-  return granularity === 'year' ? `à fin ${mark.label}` : null;
+  return granularity === 'year' ? translate(lang, 'mark.asOfEnd', { label: mark.label }) : null;
 }
 
-export function unitLabel(unit: string): string {
-  return UNITS[unit] ?? unit;
+export function unitLabel(unit: string, lang: Lang = 'fr'): string {
+  return unit === 'usd_total' ? translate(lang, 'unit.usd_total') : (UNITS[unit] ?? unit);
 }
 
 export function periodLabel(granularity: Granularity, start: string): string {
@@ -80,7 +93,7 @@ function isoWeek(date: string): [number, number] {
 }
 
 export function groupOf(key: string): Group {
-  return GROUPS[key] ?? 'AUTRES';
+  return GROUPS[key] ?? 'other';
 }
 
 export function intensity(granularity: Granularity, value: number | null): Intensity {

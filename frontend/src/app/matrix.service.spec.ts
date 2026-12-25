@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import assets from '../testing/assets.json';
 import nflxMonth from '../testing/nflx-month.json';
 import { AssetOut, MatrixOut } from './api/types';
+import { I18nService } from './i18n.service';
 import { MatrixService } from './matrix.service';
 
 const ASSETS = assets as AssetOut[];
@@ -18,7 +19,10 @@ describe('MatrixService', () => {
     return TestBed.inject(MatrixService);
   }
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
 
   it('loads the assets, selects the first one and asks for its monthly matrix', () => {
     const service = start();
@@ -64,18 +68,34 @@ describe('MatrixService', () => {
     http.expectOne('/api/assets/AAPL/matrix?granularity=day').flush(NFLX_MONTH);
   });
 
-  it('turns an API error into its detail', () => {
+  it('turns an API error into its code, parameters and English sentence', () => {
     const service = start();
     http.expectOne('/api/assets').flush(ASSETS);
-    const detail = 'no prices for AAPL: run python -m meridian.market add AAPL';
-    http.expectOne('/api/assets/AAPL/matrix?granularity=month').flush({ detail }, { status: 404, statusText: 'x' });
-    expect(service.state()).toEqual({ kind: 'error', detail });
+    const body = { detail: 'no prices for AAPL', code: 'asset_untracked', params: { ticker: 'AAPL' } };
+    http.expectOne('/api/assets/AAPL/matrix?granularity=month').flush(body, { status: 404, statusText: 'x' });
+    expect(service.state()).toEqual({ kind: 'error', ...body });
+  });
+
+  it('asks the matrix in the language of the screen, and again when it changes', () => {
+    const service = start();
+    http.expectOne('/api/assets').flush(ASSETS);
+    const first = http.expectOne('/api/assets/AAPL/matrix?granularity=month');
+    expect(first.request.headers.get('Accept-Language')).toBe(TestBed.inject(I18nService).lang());
+    first.flush(NFLX_MONTH);
+    TestBed.inject(I18nService).set('en');
+    TestBed.tick();
+    const again = http.expectOne('/api/assets/AAPL/matrix?granularity=month');
+    expect(again.request.headers.get('Accept-Language')).toBe('en');
+    again.flush(NFLX_MONTH);
+    expect(service.state().kind).toBe('ready');
   });
 
   it('explains an answer that is not from the API', () => {
     const service = start();
     http.expectOne('/api/assets').flush('Bad Gateway', { status: 502, statusText: 'Bad Gateway' });
-    expect(service.state()).toEqual({ kind: 'error', detail: 'The API does not answer (HTTP 502). Is it running?' });
+    expect(service.state()).toEqual({
+      kind: 'error', code: 'api_unreachable', params: { status: '502' }, detail: 'The API does not answer (HTTP 502)',
+    });
   });
 
   it('asks for the assets again when the first call failed', () => {

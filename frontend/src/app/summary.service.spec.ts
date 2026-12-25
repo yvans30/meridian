@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import nflxSummary from '../testing/nflx-summary.json';
 import { SummaryOut } from './api/types';
+import { I18nService } from './i18n.service';
 import { MatrixService } from './matrix.service';
 import { SummaryService } from './summary.service';
 
@@ -26,7 +27,10 @@ describe('SummaryService', () => {
     service = TestBed.inject(SummaryService);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
 
   const ask = (from: string, to: string) => {
     service.show(from, to);
@@ -40,6 +44,19 @@ describe('SummaryService', () => {
     http.expectOne(`${URL}?from=2026-04-01&to=2026-09-30`).flush(SUMMARY);
     expect(service.state().kind).toBe('ready');
     expect(service.summary()?.return).toBeCloseTo(-27.63, 2);
+  });
+
+  it('asks the open range again in the new language, and nothing once closed', () => {
+    ask('2026-04-01', '2026-09-30').flush(SUMMARY);
+    TestBed.inject(I18nService).set('en');
+    TestBed.tick();
+    const again = http.expectOne(`${URL}?from=2026-04-01&to=2026-09-30`);
+    expect(again.request.headers.get('Accept-Language')).toBe('en');
+    again.flush(SUMMARY);
+    service.close();
+    TestBed.inject(I18nService).set('fr');
+    TestBed.tick();
+    http.expectNone(() => true);
   });
 
   it('keeps only the answer to the latest request', () => {
@@ -60,8 +77,9 @@ describe('SummaryService', () => {
 
   it('turns an error into its detail and drops the previous summary', () => {
     ask('2026-04-01', '2026-09-30').flush(SUMMARY);
-    ask('2026-09-30', '2026-04-01').flush({ detail: 'from is after to' }, { status: 422, statusText: 'x' });
-    expect(service.state()).toEqual({ kind: 'error', detail: 'from is after to' });
+    const body = { detail: 'from is after to', code: 'range_reversed', params: {} };
+    ask('2026-09-30', '2026-04-01').flush(body, { status: 422, statusText: 'x' });
+    expect(service.state()).toEqual({ kind: 'error', ...body });
     expect(service.summary()).toBeNull();
   });
 
