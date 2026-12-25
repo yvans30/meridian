@@ -8,11 +8,12 @@ import pytest
 from meridian import matrix as cli
 from meridian.domain.models import CellMark, Matrix, MatrixPeriod, MatrixRow
 from meridian.matrix import main, parse_args, render
+from meridian.domain.notices import Notice
 from meridian.timeline.service import NoPrices
 
 PERIOD = MatrixPeriod(start=date(2025, 10, 1), end=date(2025, 12, 31), partial=True)
 SAMPLE = Matrix(
-    ticker="ZZA", granularity="quarter", periods=(PERIOD,), warnings=("run market refresh",),
+    ticker="ZZA", granularity="quarter", periods=(PERIOD,), warnings=(Notice("benchmark_gaps", ticker="SPY"),),
     rows=(MatrixRow(key="volume", label="Volume ajusté", description="d", unit="shares", values=(Decimal("12340000"),)),
           MatrixRow(key="close", label="Clôture ajustée", description="d", unit="usd", values=(None,)),
           MatrixRow(key="return", label="Rendement", description="d", unit="percent", values=(Decimal("1"),)),
@@ -61,11 +62,12 @@ def run(monkeypatch):
 def test_the_matrix_and_its_warnings_are_printed(run, capsys):
     assert run(["ZZA"], SAMPLE) == 0
     output = capsys.readouterr()
-    assert "Clôture ajustée" in output.out and "warning: run market refresh" in output.err
+    assert "Clôture ajustée" in output.out
+    assert "warning: SPY lacks closes on some dates: run market refresh" in output.err
 
 
 def test_nothing_to_show_exits_with_a_message(run, capsys):
-    assert run(["NOPE"], NoPrices("no prices for NOPE")) == 1
+    assert run(["NOPE"], NoPrices("asset_untracked", ticker="NOPE")) == 1
     assert "no prices for NOPE" in capsys.readouterr().err
 
 

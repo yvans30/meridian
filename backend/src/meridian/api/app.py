@@ -5,13 +5,15 @@ from datetime import date
 from typing import Annotated
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BeforeValidator
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from meridian.api.schemas import AssetOut, AssetRef, ErrorOut, Granularity, MatrixOut, SummaryOut
 from meridian.sql_loader import load_sql
+from meridian.domain.notices import Notice
 from meridian.timeline.service import NoPrices, build_matrix
 from meridian.timeline.summary import build_summary
 
@@ -37,34 +39,55 @@ def year_month_day(value: str) -> str:
     return value
 
 
+def get_lang(response: Response, accept_language: Annotated[str | None, Header()] = None) -> str:
+    tags = [part.split(";")[0].strip().lower()[:2] for part in (accept_language or "").split(",")]
+    lang = next((tag for tag in tags if tag in ("fr", "en")), "fr")
+    response.headers["Content-Language"] = lang
+    response.headers["Vary"] = "Accept-Language"
+    return lang
+
+
 IsoDate = Annotated[date, BeforeValidator(year_month_day)]
+Lang = Annotated[str, Depends(get_lang)]
 Conn = Annotated[psycopg.Connection, Depends(get_conn)]
 Today = Annotated[date, Depends(get_today)]
 
 
-def error(status: int, detail: str) -> JSONResponse:
-    return JSONResponse({"detail": detail}, status_code=status)
+def error(status: int, detail: str, code: str, params: dict[str, str] | None = None) -> JSONResponse:
+    return JSONResponse({"detail": detail, "code": code, "params": params or {}}, status_code=status)
+
+
+def warnings_out(warnings: tuple[Notice, ...]) -> list[dict]:
+    return [{"code": notice.code, "params": notice.params, "message": str(notice)} for notice in warnings]
 
 
 @app.exception_handler(RequestValidationError)
 def invalid_request(request: Request, exception: RequestValidationError) -> JSONResponse:
-    return error(422, "; ".join(f"invalid parameter {e['loc'][-1]}: {e['msg']}" for e in exception.errors()))
+    errors = exception.errors()
+    detail = "; ".join(f"invalid parameter {e['loc'][-1]}: {e['msg']}" for e in errors)
+    return error(422, detail, "invalid_parameter", {"name": str(errors[0]["loc"][-1])})
+
+
+@app.exception_handler(StarletteHTTPException)
+def http_error(request: Request, exception: StarletteHTTPException) -> JSONResponse:
+    return error(exception.status_code, str(exception.detail), "not_found" if exception.status_code == 404
+                 else "invalid_request")
 
 
 @app.exception_handler(NoPrices)
 def no_prices(request: Request, exception: NoPrices) -> JSONResponse:
-    return error(404, str(exception))
+    return error(404, str(exception), exception.notice.code, exception.notice.params)
 
 
 @app.exception_handler(psycopg.OperationalError)
 def database_unavailable(request: Request, exception: psycopg.OperationalError) -> JSONResponse:
     # The message can echo parts of the URL, password included.
-    return error(503, "database unavailable")
+    return error(503, "database unavailable", "database_unavailable")
 
 
 @app.exception_handler(Exception)
 def unexpected_failure(request: Request, exception: Exception) -> JSONResponse:
-    return error(500, "internal error")
+    return error(500, "internal error", "internal_error")
 
 
 def asset_ref(conn: psycopg.Connection, ticker: str) -> AssetRef:
@@ -80,20 +103,21 @@ def assets(conn: Conn):
 
 @app.get("/assets/{ticker}/matrix", response_model=MatrixOut, responses=ERRORS)
 def matrix(
-    ticker: str, conn: Conn, today: Today, granularity: Granularity = "month",
+    ticker: str, conn: Conn, today: Today, lang: Lang, granularity: Granularity = "month",
     periods: Annotated[int, Query(ge=1, le=10000)] = 12, until: IsoDate | None = None,
 ):
-    built = build_matrix(conn, ticker, granularity, periods, until, today, with_fundamentals=True)
-    content = built.model_dump(exclude={"ticker"})
-    return {"asset": asset_ref(conn, built.ticker), **content}
+    built = build_matrix(conn, ticker, granularity, periods, until, today, with_fundamentals=True, lang=lang)
+    content = built.model_dump(exclude={"ticker", "warnings"})
+    return {"asset": asset_ref(conn, built.ticker), **content, "warnings": warnings_out(built.warnings)}
 
 
 @app.get("/assets/{ticker}/summary", response_model=SummaryOut, responses=ERRORS)
 def summary(
-    ticker: str, conn: Conn, today: Today, start: Annotated[IsoDate, Query(alias="from")],
+    ticker: str, conn: Conn, today: Today, lang: Lang, start: Annotated[IsoDate, Query(alias="from")],
     end: Annotated[IsoDate, Query(alias="to")],
 ):
     if start > end:
-        raise HTTPException(422, "invalid parameter from: it is after to")
-    built = build_summary(conn, ticker, start, end, today)
-    return {"asset": asset_ref(conn, built.ticker), **built.model_dump(exclude={"ticker"})}
+        return error(422, "invalid parameter from: it is after to", "range_reversed")
+    built = build_summary(conn, ticker, start, end, today, lang)
+    content = built.model_dump(exclude={"ticker", "warnings"})
+    return {"asset": asset_ref(conn, built.ticker), **content, "warnings": warnings_out(built.warnings)}

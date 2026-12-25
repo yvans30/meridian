@@ -9,8 +9,23 @@ Granularity = Literal["day", "week", "month", "quarter", "year"]
 UNIT_HELP = "percent and points are in percentage points: 20.0 means 20 %"
 
 
+WarningCode = Literal["benchmark_untracked", "benchmark_gaps", "series_missing", "series_stale"]
+ErrorCode = Literal[
+    "asset_untracked", "no_prices_until", "no_prices_between", "range_reversed", "invalid_parameter", "not_found",
+    "invalid_request", "database_unavailable", "internal_error",
+]
+
+
 class ErrorOut(BaseModel):
-    detail: str
+    detail: str = Field(description="English sentence, for logs; a screen translates code and params")
+    code: ErrorCode
+    params: dict[str, str]
+
+
+class WarningOut(BaseModel):
+    code: WarningCode
+    params: dict[str, str]
+    message: str = Field(description="English sentence, for logs; a screen translates code and params")
 
 
 class AssetRef(BaseModel):
@@ -51,7 +66,7 @@ class MatrixOut(BaseModel):
     granularity: Granularity
     periods: list[PeriodOut]
     rows: list[RowOut]
-    warnings: list[str]
+    warnings: list[WarningOut]
 
 
 class MacroOut(BaseModel):
@@ -72,4 +87,4 @@ class SummaryOut(BaseModel):
     benchmark_return: float | None
     spread: float | None
     macro: list[MacroOut]
-    warnings: list[str]
+    warnings: list[WarningOut]

@@ -40,7 +40,8 @@ def test_the_matrix_comes_by_rows_with_numbers(client, market):
         "rows": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": unit, "values": [value],
                   "marks": []}
                  for key, label, unit, value in rows],
-        "warnings": ["US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"]}
+        "warnings": [{"code": "series_stale", "params": {"series": "US_UNEMPLOYMENT", "last": "2025-09-30"},
+                      "message": "US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"}]}
 
 
 def test_the_summary_of_a_range(client, market):
@@ -51,7 +52,8 @@ def test_the_summary_of_a_range(client, market):
         "partial": False, "return": 20.0, "benchmark_return": 2.0, "spread": 18.0,
         "macro": [{"key": key, "label": label, "description": DESCRIPTIONS[key], "unit": "percent",
                   "before": before, "after": after} for key, label, before, after in macro],
-        "warnings": ["US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"]}
+        "warnings": [{"code": "series_stale", "params": {"series": "US_UNEMPLOYMENT", "last": "2025-09-30"},
+                      "message": "US_UNEMPLOYMENT stops at 2025-09-30: run python -m meridian.ingest US_UNEMPLOYMENT"}]}
 
 
 @pytest.mark.parametrize("url, status, text", [
@@ -71,10 +73,24 @@ def test_errors_are_a_sentence(client, zza, url, status, text):
     assert response.status_code == status and text in response.json()["detail"]
 
 
+@pytest.mark.parametrize("url, code, params", [
+    ("/assets/NOPE/matrix", "asset_untracked", {"ticker": "NOPE"}),
+    ("/assets/ZZA/matrix?until=2020-01-01", "no_prices_until", {"ticker": "ZZA", "until": "2020-01-01"}),
+    ("/assets/ZZA/summary?from=2025-11-29&to=2025-11-29", "no_prices_between",
+     {"ticker": "ZZA", "from": "2025-11-29", "to": "2025-11-29"}),
+    ("/assets/ZZA/summary?from=2025-11-30&to=2025-11-01", "range_reversed", {}),
+    ("/assets/ZZA/matrix?periods=0", "invalid_parameter", {"name": "periods"}),
+    ("/nothing", "not_found", {})])
+def test_errors_carry_a_code_for_the_screen_to_translate(client, zza, url, code, params):
+    body = client.get(url).json()
+    assert (body["code"], body["params"]) == (code, params)
+
+
 def test_an_unreachable_database_is_a_503_without_its_address(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:hunter2@127.0.0.1:1/x?connect_timeout=2")
     response = TestClient(app).get("/assets")
-    assert (response.status_code, response.json()) == (503, {"detail": "database unavailable"})
+    assert (response.status_code, response.json()) == (
+        503, {"detail": "database unavailable", "code": "database_unavailable", "params": {}})
 
 
 def test_the_contract_is_the_committed_one():
@@ -93,7 +109,8 @@ def test_a_date_is_written_year_month_day(client, zza, url):
 def test_an_unexpected_failure_is_still_a_sentence(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     response = TestClient(app, raise_server_exceptions=False).get("/assets")
-    assert (response.status_code, response.json()) == (500, {"detail": "internal error"})
+    assert (response.status_code, response.json()) == (
+        500, {"detail": "internal error", "code": "internal_error", "params": {}})
 
 
 def test_the_contract_lists_the_allowed_values():
@@ -143,3 +160,34 @@ def test_descriptions_explain_without_repeating_the_label(client, facts):
         assert "connu à la fin de la période" not in description, row["key"]
         assert len(description) > len(row["label"]) + 40, row["key"]
         assert not {"bon", "mauvais", "élevé", "faible"} & set(description.replace(",", " ").split()), row["key"]
+
+
+def test_english_is_asked_with_the_accept_language_header(client, facts):
+    english = {"Accept-Language": "en-GB,en;q=0.9"}
+    response = client.get("/assets/ZZA/matrix?periods=2&until=2025-11-30", headers=english)
+    rows = {row["key"]: row for row in response.json()["rows"]}
+    assert rows["close"]["label"] == "Adjusted close"
+    assert rows["revenue_ttm"]["label"] == "Revenue, 12 months"
+    assert "split" in rows["close"]["description"] and "clôture" not in rows["close"]["description"]
+    assert rows["revenue"]["marks"][1]["label"] == "Q4 2025"
+    assert (response.headers["content-language"], response.headers["vary"]) == ("en", "Accept-Language")
+
+
+def test_french_is_the_default_language(client, facts):
+    response = client.get("/assets/ZZA/matrix?periods=2&until=2025-11-30", headers={"Accept-Language": "de"})
+    rows = {row["key"]: row for row in response.json()["rows"]}
+    assert (rows["close"]["label"], rows["revenue"]["marks"][1]["label"]) == ("Clôture ajustée", "T4 2025")
+    assert response.headers["content-language"] == "fr"
+
+
+def test_the_summary_follows_the_language(client, market):
+    response = client.get("/assets/ZZA/summary?from=2025-11-01&to=2025-11-30", headers={"Accept-Language": "en"})
+    assert [m["label"] for m in response.json()["macro"]] == [
+        "Fed funds rate", "10-year yield", "Inflation over a year", "Unemployment"]
+
+
+def test_every_row_has_an_english_text(client, facts):
+    english = client.get("/assets/ZZA/matrix?periods=2", headers={"Accept-Language": "en"}).json()["rows"]
+    french = client.get("/assets/ZZA/matrix?periods=2").json()["rows"]
+    assert all(e["label"] != f["label"] or e["key"] == "free_cash_flow" for e, f in zip(english, french))
+    assert all(e["description"] != f["description"] for e, f in zip(english, french))

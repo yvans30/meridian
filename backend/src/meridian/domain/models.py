@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from meridian.domain.notices import Notice
+
 PublishedAtSource = Literal["source", "collected"]
 AsOfMode = Literal["strict", "soft"]
 ActionType = Literal["split"]
@@ -157,7 +159,7 @@ class Matrix(Frozen):
     granularity: str
     periods: tuple[MatrixPeriod, ...]
     rows: tuple[MatrixRow, ...]
-    warnings: tuple[str, ...] = ()
+    warnings: tuple[Notice, ...] = ()
 
 
 class MacroChange(Frozen):
@@ -178,4 +180,4 @@ class Summary(Frozen):
     benchmark_return: Decimal | None
     spread: Decimal | None
     macro: tuple[MacroChange, ...]
-    warnings: tuple[str, ...] = ()
+    warnings: tuple[Notice, ...] = ()

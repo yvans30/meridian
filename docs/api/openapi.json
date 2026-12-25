@@ -106,6 +106,22 @@
               ],
               "title": "Until"
             }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accept-Language"
+            }
           }
         ],
         "responses": {
@@ -194,6 +210,22 @@
               "type": "string",
               "format": "date",
               "title": "To"
+            }
+          },
+          {
+            "name": "accept-language",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accept-Language"
             }
           }
         ],
@@ -370,12 +402,37 @@
         "properties": {
           "detail": {
             "type": "string",
-            "title": "Detail"
+            "title": "Detail",
+            "description": "English sentence, for logs; a screen translates code and params"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "asset_untracked",
+              "no_prices_until",
+              "no_prices_between",
+              "range_reversed",
+              "invalid_parameter",
+              "not_found",
+              "invalid_request",
+              "database_unavailable",
+              "internal_error"
+            ],
+            "title": "Code"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
           }
         },
         "type": "object",
         "required": [
-          "detail"
+          "detail",
+          "code",
+          "params"
         ],
         "title": "ErrorOut"
       },
@@ -471,7 +528,7 @@
           },
           "warnings": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/WarningOut"
             },
             "type": "array",
             "title": "Warnings"
@@ -639,7 +696,7 @@
           },
           "warnings": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/WarningOut"
             },
             "type": "array",
             "title": "Warnings"
@@ -658,6 +715,39 @@
           "warnings"
         ],
         "title": "SummaryOut"
+      },
+      "WarningOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "benchmark_untracked",
+              "benchmark_gaps",
+              "series_missing",
+              "series_stale"
+            ],
+            "title": "Code"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "English sentence, for logs; a screen translates code and params"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "params",
+          "message"
+        ],
+        "title": "WarningOut"
       }
     }
   }

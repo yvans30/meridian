@@ -11,26 +11,28 @@ MACRO = {"fed_funds": ("level", "FED_FUNDS"), "us10y": ("level", "US10Y"), "infl
          "unemployment": ("level", "UNEMPLOYMENT")}
 
 
-def build_summary(conn: psycopg.Connection, ticker: str, start: date, end: date, today: date) -> Summary:
+def build_summary(
+    conn: psycopg.Connection, ticker: str, start: date, end: date, today: date, lang: str = "fr"
+) -> Summary:
     ticker = ticker.upper()
     params = {"asset_id": tracked_asset_id(conn, ticker), "benchmark_id": find_asset_id(conn, BENCHMARK),
               "start": start, "end": end, "today": today}
     found = conn.execute(load_sql("summary/price"), params).fetchone()
     if found is None:
-        raise NoPrices(f"no prices for {ticker} between {start} and {end}")
+        raise NoPrices("no_prices_between", ticker=ticker, **{"from": start, "to": end})
     price_return, benchmark_return, partial = found
     both = price_return is not None and benchmark_return is not None
     lacking = price_return is not None and benchmark_return is None
     return Summary(
         ticker=ticker, start=start, end=end, partial=partial, price_return=price_return,
         benchmark_return=benchmark_return, spread=price_return - benchmark_return if both else None,
-        macro=tuple(_change(conn, row, params) for row in ROWS if row.key in MACRO),
+        macro=tuple(_change(conn, row, params, lang) for row in ROWS if row.key in MACRO),
         warnings=warnings_for(conn, params["benchmark_id"], lacking, min(end, today - timedelta(days=1)), "month"))
 
 
-def _change(conn: psycopg.Connection, row, params: dict) -> MacroChange:
+def _change(conn: psycopg.Connection, row, params: dict, lang: str) -> MacroChange:
     query, metric = MACRO[row.key]
     before, after = conn.execute(
         load_sql(f"summary/{query}"), params | {"series": row.series, "metric": metric}).fetchone()
-    return MacroChange(key=row.key, label=row.label, description=row.description, unit=row.unit, before=before,
-                       after=after)
+    label, description = row.text(lang)
+    return MacroChange(key=row.key, label=label, description=description, unit=row.unit, before=before, after=after)

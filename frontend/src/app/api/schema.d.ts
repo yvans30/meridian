@@ -106,8 +106,20 @@ export interface components {
         };
         /** ErrorOut */
         ErrorOut: {
-            /** Detail */
+            /**
+             * Detail
+             * @description English sentence, for logs; a screen translates code and params
+             */
             detail: string;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "asset_untracked" | "no_prices_until" | "no_prices_between" | "range_reversed" | "invalid_parameter" | "not_found" | "invalid_request" | "database_unavailable" | "internal_error";
+            /** Params */
+            params: {
+                [key: string]: string;
+            };
         };
         /** MacroOut */
         MacroOut: {
@@ -141,7 +153,7 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["RowOut"][];
             /** Warnings */
-            warnings: string[];
+            warnings: components["schemas"]["WarningOut"][];
         };
         /** PeriodOut */
         PeriodOut: {
@@ -204,7 +216,24 @@ export interface components {
             /** Macro */
             macro: components["schemas"]["MacroOut"][];
             /** Warnings */
-            warnings: string[];
+            warnings: components["schemas"]["WarningOut"][];
+        };
+        /** WarningOut */
+        WarningOut: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "benchmark_untracked" | "benchmark_gaps" | "series_missing" | "series_stale";
+            /** Params */
+            params: {
+                [key: string]: string;
+            };
+            /**
+             * Message
+             * @description English sentence, for logs; a screen translates code and params
+             */
+            message: string;
         };
     };
     responses: never;
@@ -260,7 +289,9 @@ export interface operations {
                 periods?: number;
                 until?: string | null;
             };
-            header?: never;
+            header?: {
+                "accept-language"?: string | null;
+            };
             path: {
                 ticker: string;
             };
@@ -321,7 +352,9 @@ export interface operations {
                 from: string;
                 to: string;
             };
-            header?: never;
+            header?: {
+                "accept-language"?: string | null;
+            };
             path: {
                 ticker: string;
             };
