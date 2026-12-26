@@ -459,3 +459,19 @@ _2026-12-26 · statut : active · ticket #25 · choisie avec l'utilisateur_
   comparaisons ancien/nouveau SQL sur les données réelles, aucune différence ; test de cohérence colonne par colonne.
 - **Reste :** US10Y (0,34 s, série quotidienne) et `known_values` calculé sur toute la base (inflation 0,16 s).
   Mesure : `backend/scripts/profile_matrix.py NFLX day 500`.
+
+## D43 — Page de présentation : dossier `site/` statique, captures sans cours
+_2026-12-26 · statut : active · ticket #26_
+
+- **Décision :** page de présentation en HTML et CSS dans `site/` (français à la racine, anglais dans `en/`), sans
+  script, sans police ni requête externe, publiable ensuite par GitHub Pages. Bouton principal vers le dépôt ; pas de
+  bouton « Ouvrir l'application » tant qu'il n'existe pas de démo publique. Trois captures de l'application réelle
+  (grille, période sélectionnée, « connu au »), en sombre et en clair, FR et EN, produites par `site/tools/capture.mjs`.
+- **Raison :** l'application est réservée à un usage local (D35) ; la page doit donc vivre à part. Public visé : futurs
+  utilisateurs. Structure et textes écrits avec un sous-agent web designer et rédacteur, qui a déconseillé la vidéo.
+- **Alternatives écartées :** route dans l'application Angular (aussi locale qu'elle) ; artifact (privé, hors du dépôt) ;
+  bascule de langue en JavaScript ; vidéo ou GIF du glissé ; inscription par e-mail (stockage et vie privée).
+- **Compromis :** les lignes issues des cours sont masquées sur les captures, faute d'avoir vérifié les conditions de
+  redistribution de Massive alors que le dépôt est public. Tokens et logo sont des copies, comparées à leur source par
+  `site/tests/site.test.mjs`. `--faint` du front diffère de `brand-tokens.css` : il n'est pas utilisé sur le site.
+  La page n'est pas publiée : l'activation de GitHub Pages reste à l'utilisateur.
