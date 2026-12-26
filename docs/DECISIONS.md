@@ -442,3 +442,20 @@ _2026-12-25 · statut : active · ticket #22 · avis d'un sous-agent architecte 
 - **Compromis :** une tâche perdue au redémarrage de l'API laisse `pending` jusqu'au rafraîchissement de la nuit, qui
   recharge les dépôts de toutes les actions suivies ; l'API détient maintenant les clés des sources ; un seul worker
   uvicorn tant que les tâches tournent dans le processus. Pas de plafond d'actions suivies (un utilisateur).
+
+## D42 — La vue jour calcule une fois par publication, pas une fois par colonne
+_2026-12-26 · statut : active · ticket #25 · choisie avec l'utilisateur_
+
+- **Mesure :** vue jour NFLX sur 500 colonnes, 8,07 s dont 8,00 s de SQL et 0,07 s d'assemblage Python. Les lignes
+  de fondamentaux et la macro mensuelle rappelaient leur fonction pour chaque colonne alors que la valeur ne change
+  qu'à une publication (8 publications du chiffre d'affaires en deux ans).
+- **Décision :** chaque requête lit une fois les dates de publication (`fund_publications`, `macro_publications`),
+  donne à chaque colonne la dernière date connue à sa fin, calcule une fois par date distincte et rejoint. Calcul à
+  la volée conservé, `as_of` inchangé.
+- **Alternatives écartées :** table matérialisée (donnée dérivée qui peut diverger de sa source, bitemporel à
+  stocker) ; cache de la réponse (ne corrige ni le premier appel ni une nouvelle date `as_of`, règle « mesure
+  avant cache »).
+- **Résultat :** de bout en bout 8,4 s → 0,96 s (vue jour), 0,35 s → 0,21 s (vue mois). Contrôle : 700
+  comparaisons ancien/nouveau SQL sur les données réelles, aucune différence ; test de cohérence colonne par colonne.
+- **Reste :** US10Y (0,34 s, série quotidienne) et `known_values` calculé sur toute la base (inflation 0,16 s).
+  Mesure : `backend/scripts/profile_matrix.py NFLX day 500`.

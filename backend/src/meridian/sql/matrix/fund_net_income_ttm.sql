@@ -1,8 +1,17 @@
+with pub as materialized (
+  select published from fund_publications(%(asset_id)s, array['NET_INCOME'])
+), p as (
+  select p.*, (select max(published) from pub where published <= least(p.period_end, %(today)s)) as known
+  from matrix_periods(%(asset_id)s, %(granularity)s, %(count)s, %(until)s, %(today)s) p
+), f as (
+  select d.known, t.* from (select distinct known from p where known is not null) d
+  cross join lateral (
+    select * from fund_ttm(%(asset_id)s, 'NET_INCOME', d.known, %(today)s)
+  ) t
+)
 select p.period_start, f.value, fiscal_label(f.period_end, c.fiscal_year_end) as label, f.published_at,
        f.published_at between p.period_start and p.period_end as is_new
-from matrix_periods(%(asset_id)s, %(granularity)s, %(count)s, %(until)s, %(today)s) p
+from p
 left join asset_fiscal_calendar c on c.asset_id = %(asset_id)s
-left join lateral (
-  select * from fund_ttm(%(asset_id)s, 'NET_INCOME', least(p.period_end, %(today)s), %(today)s)
-) f on true
+left join f on f.known = p.known
 order by p.period_start;

@@ -119,3 +119,9 @@ Libellés sans doublon d'unité avec définitions au survol (D27), bouton de sen
 - `compose.yaml` : `${MERIDIAN_REFRESH_AT:-23:30}` est lu dans l'environnement de compose, avant `../.env`.
 - CI : images construites pour amd64 seulement ; `!reset` demande Compose ≥ 2.24.
 - Barre : le `max` du champ date est figé au chargement ; le bandeau affiche la date au format ISO brut.
+
+## Performance de la vue jour (#25, D42) — 2026-12-26
+
+Vue jour NFLX sur 500 colonnes : 8,4 s → 0,96 s de bout en bout ; vue mois 0,35 s → 0,21 s. Chaque ligne de
+fondamentaux et de macro mensuelle calcule une fois par publication. Prochaine piste, à décider ensemble après
+mesure : US10Y (0,34 s) et `known_values` sur toute la base. Outil : `backend/scripts/profile_matrix.py`.
