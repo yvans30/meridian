@@ -478,7 +478,7 @@ _2026-12-26 · statut : active · ticket #26_
 
 ### D44 — Accueil en trois scènes (variante B du banc)
 
-Après comparaison des accueils A, B et C (`docs/site-bench/`), la page garde **B · Scènes** : trois gestes (lire, choisir, remonter),
+Après comparaison des accueils A, B et C (banc jetable, retiré ensuite ; il reste dans l'historique git, commit `956f66e`), la page garde **B · Scènes** : trois gestes (lire, choisir, remonter),
 texte collant à gauche et une capture réelle par scène. Raison : chaque scène montre une capture de l'application et un geste du produit.
 L'apparition au défilement est en CSS seul (`animation-timeline: view()`, opacité plancher 0,3, désactivée avec `prefers-reduced-motion`),
-donc la page reste sans script. Le banc reste hors de `site/` car il contient un script.
+donc la page reste sans script. Le banc contenait un script, d'où sa place hors de `site/`.
