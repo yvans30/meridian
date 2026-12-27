@@ -122,3 +122,23 @@ footer img { height: 24px; width: auto; }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
 .button, nav.links a { transition: background 80ms, color 80ms; }
+
+/* Scenes : texte collant, une capture par geste. Apparition au défilement en CSS seul (sans script). */
+.steps { display: flex; gap: var(--space-5); list-style: none; padding: 0; margin: var(--space-5) 0 0; font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); counter-reset: s; }
+.steps li { counter-increment: s; }
+.steps li::before { content: counter(s) " "; color: var(--selection); }
+.hero h1 { max-width: 20ch; }
+.scene .wrap { display: grid; gap: var(--space-5); }
+.scene .copy { max-width: var(--measure); }
+.scene figure { margin: 0; min-width: 0; }
+.status-h { margin-top: var(--space-6); }
+@media (min-width: 1040px) {
+  .scene .wrap { grid-template-columns: 22rem minmax(0, 1fr); gap: var(--space-7); }
+  .scene .copy { position: sticky; top: var(--space-6); align-self: start; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+    @keyframes rise { from { opacity: 0.3; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  }
+}

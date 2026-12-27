@@ -475,3 +475,10 @@ _2026-12-26 · statut : active · ticket #26_
   redistribution de Massive alors que le dépôt est public. Tokens et logo sont des copies, comparées à leur source par
   `site/tests/site.test.mjs`. `--faint` du front diffère de `brand-tokens.css` : il n'est pas utilisé sur le site.
   La page n'est pas publiée : l'activation de GitHub Pages reste à l'utilisateur.
+
+### D44 — Accueil en trois scènes (variante B du banc)
+
+Après comparaison des accueils A, B et C (`docs/site-bench/`), la page garde **B · Scènes** : trois gestes (lire, choisir, remonter),
+texte collant à gauche et une capture réelle par scène. Raison : chaque scène montre une capture de l'application et un geste du produit.
+L'apparition au défilement est en CSS seul (`animation-timeline: view()`, opacité plancher 0,3, désactivée avec `prefers-reduced-motion`),
+donc la page reste sans script. Le banc reste hors de `site/` car il contient un script.

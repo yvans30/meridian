@@ -22,75 +22,20 @@
 </header>
 </div>
 <main id="content">
-<section class="hero"><div class="wrap">
-  <div class="intro">
-  <h1>Everything, at the same moment.</h1>
-  <p class="lede">Meridian shows a US stock as a matrix: metrics in rows, time in columns. Prices, published earnings, interest rates and inflation read on the same grid, from one day to one year.</p>
-  </div>
+<section class="hero"><div class="wrap"><h1>Everything, at the same moment.</h1>
+  <p class="lede">Three gestures to read a US stock at a given date: metrics in rows, time in columns.</p>
+  <ol class="steps" aria-hidden="true"><li>Read</li><li>Choose</li><li>Go back</li></ol>
   <div class="actions"><a class="button" href="https://github.com/yvans30/meridian">View the repository on GitHub</a></div>
-  <p class="note">Work in progress. It runs locally only, with no online version for now.</p>
-  <figure>
-    <div class="shot" role="region" aria-label="Screenshot of the application, scrolls horizontally" tabindex="0"><picture><source media="(prefers-color-scheme: light)" srcset="../assets/img/grid-light-en.webp"><img src="../assets/img/grid-dark-en.webp" width="1440" height="569" alt="Screenshot of Meridian: Apple's monthly grid over twelve months, with quarterly fundamentals and four US macroeconomic series."></picture></div>
-    <figcaption class="caption">Apple (AAPL), monthly view. Rows that come from prices (Performance, Market) are hidden in this screenshot; they are in the application. Captured on 26 December 2026.</figcaption>
-  </figure>
-</div></section>
-
-<section id="grid"><div class="wrap">
-  <p class="eyebrow">The grid</p>
-  <h2>An asset and its context, on a single grid.</h2>
-  <p>Each row is a metric, each column a period. You read what the stock did and what was happening around it, in the same month or quarter. Two figures side by side are placed together: Meridian claims no link between them.</p>
-  <div class="matrix" role="list">
-    <div class="row" role="listitem"><h3>Performance</h3><p>Adjusted close, return, gap to the S&amp;P 500.</p></div>
-    <div class="row" role="listitem"><h3>Market</h3><p>Adjusted volume.</p></div>
-    <div class="row" role="listitem"><h3>Fundamentals</h3><p>Revenue, net income, earnings per share, operating income, operating cash flow, capital expenditure, free cash flow. Quarterly figures, trailing 12 months, change over one year.</p></div>
-    <div class="row" role="listitem"><h3>US macro</h3><p>Fed funds rate, 10-year rate, 12-month inflation, unemployment.</p></div>
-  </div>
-</div></section>
-
-<section id="period"><div class="wrap"><div class="split">
-  <div>
-    <p class="eyebrow">The period</p>
-    <h2>Choose a period.</h2>
-    <p>Drag across the column header and a detail panel opens on the right. Five granularities, one button to switch: day, week, month, quarter, year.</p>
-    <ul class="grain" aria-label="Available granularities, month selected"><li>Day</li><li>Week</li><li aria-current="true">Month</li><li>Quarter</li><li>Year</li></ul>
-  </div>
-  <figure>
-    <div class="shot" role="region" aria-label="Screenshot of the application, scrolls horizontally" tabindex="0"><picture><source media="(prefers-color-scheme: light)" srcset="../assets/img/period-light-en.webp"><img src="../assets/img/period-dark-en.webp" width="1440" height="569" alt="Screenshot of Meridian: three months selected on the grid header, with the detail panel open on the right, summarising the macro series, the trailing twelve-month figures and the SEC filings of the range." loading="lazy"></picture></div>
-    <figcaption class="caption">Three months selected in the monthly view. The detail panel is open on the right. Captured on 26 December 2026.</figcaption>
-  </figure>
-</div></div></section>
-
-<section id="known"><div class="wrap"><div class="split reverse">
-  <div>
-    <p class="eyebrow">Known on</p>
-    <h2>Reread the screen as it was known.</h2>
-    <p>A figure is published, then sometimes revised. The &ldquo;Known on&rdquo; field shows the grid with the values known on a past date. A fundamentals figure is bold in the column where it was just published, then grey when the last known figure is carried forward. A missing value shows &ldquo;—&rdquo;: Meridian fills it with nothing.</p>
-  </div>
-  <figure>
-    <div class="shot" role="region" aria-label="Screenshot of the application, scrolls horizontally" tabindex="0"><picture><source media="(prefers-color-scheme: light)" srcset="../assets/img/known-light-en.webp"><img src="../assets/img/known-dark-en.webp" width="1440" height="605" alt="Screenshot of Meridian: the same grid with the Known on field set to 15 October 2026, and a banner saying that only what had been published that day appears." loading="lazy"></picture></div>
-    <figcaption class="caption">Same stock, Known on set to 15 October 2026. Bold: published in the column. Grey: last known figure, carried forward. Captured on 26 December 2026.</figcaption>
-  </figure>
-</div></div></section>
-
-<section id="facts"><div class="wrap">
-  <p class="eyebrow">Principle</p>
-  <h2>Facts, without recommendation.</h2>
-  <p>Meridian states what is, since when, and according to which source. It recommends nothing, predicts nothing and judges no price. The conclusions are yours.</p>
+  <p class="note">Work in progress. It runs locally only, with no online version yet.</p></div></section>
+<section class="scene"><div class="wrap"><div class="copy reveal"><p class="eyebrow">1 · Read</p><h2>A stock and its context, on a single grid.</h2><p>Each row is a metric, each column a period: prices, published results, interest rates and inflation. Bold means the figure was just published; grey means it is the last known figure, carried over. Two figures side by side are placed together: Meridian claims no link between them.</p></div>
+  <figure class="reveal"><div class="shot" role="region" aria-label="Screenshot of the application, scrolls horizontally" tabindex="0"><picture><source media="(prefers-color-scheme: light)" srcset="../assets/img/grid-light-en.webp"><img src="../assets/img/grid-dark-en.webp" width="1440" height="569" alt="Screenshot of Meridian: Apple's monthly grid over twelve months, with quarterly fundamentals and four US macroeconomic series."></picture></div><figcaption class="caption">Apple (AAPL), monthly view. Rows that come from prices (Performance, Market) are hidden in this screenshot; they are in the application. Captured on 26 December 2026.</figcaption></figure></div></section><section class="scene"><div class="wrap"><div class="copy reveal"><p class="eyebrow">2 · Choose</p><h2>Drag across the header.</h2><p>Drag across the column header and a detail panel opens on the right, with the macro series, twelve-month figures and the SEC filings of the range. Five granularities, one button to switch: day, week, month, quarter, year.</p></div>
+  <figure class="reveal"><div class="shot" role="region" aria-label="Screenshot of the application, scrolls horizontally" tabindex="0"><picture><source media="(prefers-color-scheme: light)" srcset="../assets/img/period-light-en.webp"><img src="../assets/img/period-dark-en.webp" width="1440" height="569" alt="Screenshot of Meridian: three months selected on the grid header, with the detail panel open on the right, summarising the macro series, twelve-month figures and SEC filings for the range." loading="lazy"></picture></div><figcaption class="caption">Three months selected in the monthly view. Captured on 26 December 2026.</figcaption></figure></div></section><section class="scene"><div class="wrap"><div class="copy reveal"><p class="eyebrow">3 · Go back</p><h2>Reread the screen as it was known.</h2><p>Set "Known on" to 15 October 2026 and only what had been published that day appears. A figure is published, then sometimes revised. A missing value shows "—": Meridian fills it with nothing.</p></div>
+  <figure class="reveal"><div class="shot" role="region" aria-label="Screenshot of the application, scrolls horizontally" tabindex="0"><picture><source media="(prefers-color-scheme: light)" srcset="../assets/img/known-light-en.webp"><img src="../assets/img/known-dark-en.webp" width="1440" height="605" alt="Screenshot of Meridian: the same grid with "Known on" set to 15 October 2026, and a banner saying only what was published that day appears." loading="lazy"></picture></div><figcaption class="caption">Same stock, "Known on" set to 15 October 2026. Captured on 26 December 2026.</figcaption></figure></div></section>
+<section id="facts"><div class="wrap"><p class="eyebrow">Principle</p><h2>Facts, without recommendation.</h2><p>Meridian says what is, since when and according to which source. It recommends nothing, predicts nothing and judges no price. The conclusions are yours.</p>
   <p class="sources">Prices: Massive · Macro series: FRED · Fundamentals: SEC (EDGAR)</p>
-</div></section>
-
-<section id="status"><div class="wrap">
-  <p class="eyebrow">Project status</p>
-  <h2>Where Meridian stands.</h2>
-  <ul class="status">
-    <li>It runs locally. There is no online version for now.</li>
-    <li>One person uses it today.</li>
-    <li>You can follow or remove a stock. Light and dark themes, interface in French and English.</li>
-    <li>No valuation or events in the matrix yet.</li>
-    <li>The code is public.</li>
-  </ul>
-  <div class="actions"><a class="button" href="https://github.com/yvans30/meridian">View the repository on GitHub</a></div>
-</div></section>
+  <p class="eyebrow status-h">Project status</p>
+  <ul class="status"><li>Work in progress. It runs locally only, with no online version yet.</li><li>One person uses it today.</li><li>No valuation or events in the matrix yet.</li><li>The code is public.</li></ul>
+  <div class="actions"><a class="button" href="https://github.com/yvans30/meridian">View the repository on GitHub</a></div></div></section>
 </main>
 <footer><div class="wrap"><div class="row">
   <a href="../" aria-label="Meridian"><picture><source media="(prefers-color-scheme: light)" srcset="../assets/logo/lockup-light.svg"><img src="../assets/logo/lockup-dark.svg" alt="Meridian"></picture></a>
