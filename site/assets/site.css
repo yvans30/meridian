@@ -90,10 +90,14 @@ figure { margin: var(--space-6) 0 0; }
 .shot { border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; background: var(--panel); }
 .shot picture, .shot img { min-width: 900px; width: 100%; }
 
-.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
-.groups li { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); }
-.groups h3 { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.groups p { margin-top: var(--space-2); font-size: 0.9375rem; }
+.matrix { margin-top: var(--space-6); border-top: 1px solid var(--line-strong); }
+.matrix .row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--space-5); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+.matrix h3 { font-family: var(--mono); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; color: var(--muted); padding-top: 2px; }
+.matrix p { margin: 0; font-size: 0.9375rem; }
+.grain { display: flex; flex-wrap: wrap; gap: 0; margin: var(--space-5) 0 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 8px; width: fit-content; font-family: var(--mono); font-size: 0.8125rem; }
+.grain li { padding: var(--space-2) var(--space-4); color: var(--muted); border-left: 1px solid var(--line); }
+.grain li:first-child { border-left: 0; }
+.grain li[aria-current] { color: var(--selection); box-shadow: inset 0 -2px 0 var(--selection); }
 
 .sources { font-family: var(--mono); font-size: 0.875rem; color: var(--muted); margin-top: var(--space-5); }
 .status { margin: var(--space-5) 0 0; padding: 0; list-style: none; max-width: var(--measure); }
@@ -106,10 +110,13 @@ footer img { height: 24px; width: auto; }
 
 @media (min-width: 1040px) {
   section { padding: 96px 0; }
+  .hero h1 { font-size: 2.5rem; max-width: 14ch; }
+  .hero .intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-7); align-items: start; }
+  .hero .lede { margin-top: var(--space-2); }
 }
 
 @media (max-width: 640px) {
-  .groups { grid-template-columns: 1fr; }
+  .matrix .row { grid-template-columns: 1fr; gap: var(--space-1); }
   nav.links { gap: var(--space-4); }
 }
 
