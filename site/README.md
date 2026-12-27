@@ -31,3 +31,8 @@ Les captures demandent l'application lancée (`http://localhost:4200/`, voir le 
 - Pas de bouton « Ouvrir l'application » : il viendra avec une démo publique.
 - Rien n'est publié : activer GitHub Pages (source : dossier `site/`) rendrait la page publique.
 - Si la charte change, mettre à jour les tokens de `site.css` : le test échoue tant qu'ils diffèrent.
+
+## Publication
+
+`.github/workflows/pages.yml` teste puis publie `site/` sur GitHub Pages à chaque push qui le touche.
+Réglage à faire une fois sur GitHub : Settings, Pages, Source : GitHub Actions.
